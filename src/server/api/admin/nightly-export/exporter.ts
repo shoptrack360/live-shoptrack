@@ -179,6 +179,11 @@ export interface ExportResult {
   totalRows: number;
   emailedTo: string[];
   skippedEmail: boolean;
+  skipReason?: string;
+  recipientCount: number;
+  attachmentCount: number;
+  emailAccepted: boolean;
+  messageId?: string;
 }
 
 export async function runNightlyExport(): Promise<ExportResult[]> {
@@ -355,7 +360,7 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
         });
 
         emailedTo.push(...recipients);
-        console.log(`[nightly-export] ${dateLabel} | tenant: ${tenant.name} (${tenant.id}) | rows: ${totalRows} | emailed to: ${recipients.join(', ')} | file: ${xlsxFilename}`);
+        console.log(`[nightly-export] accepted | tenant: ${tenant.id} (${tenant.name}) | date: ${dateLabel} | recipients: ${recipients.length} | attachments: 1 | rows: ${totalRows} | file: ${xlsxFilename}`);
       }
 
       results.push({
@@ -367,6 +372,10 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
         totalRows: manifest.totalRows,
         emailedTo,
         skippedEmail,
+        skipReason: skippedEmail ? (recipients.length === 0 ? 'no_recipients_configured' : undefined) : undefined,
+        recipientCount: recipients.length,
+        attachmentCount: skippedEmail ? 0 : 1,
+        emailAccepted: !skippedEmail,
       });
 
     } catch (tenantErr) {

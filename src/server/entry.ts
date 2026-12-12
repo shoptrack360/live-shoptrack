@@ -95,6 +95,7 @@ import admin__migrate__rec_ncr_cols__post from "./api/admin/migrate/rec-ncr-cols
 import admin__migrate__rescue_rncr__post from "./api/admin/migrate/rescue-rncr/POST";
 import admin__migrate__wo_steps__post from "./api/admin/migrate/wo-steps/POST";
 import admin__nightly_export__get_fb25 from "./api/admin/nightly-export/GET";
+import admin__nightly_export__verify__post from "./api/admin/nightly-export/verify/POST";
 import admin__owner_credentials__post from "./api/admin/owner-credentials/POST";
 import admin__planner_auth__post from "./api/admin/planner-auth/POST";
 import admin__planning_history__get from "./api/admin/planning-history/GET";
@@ -422,6 +423,7 @@ app.post("/api/admin/migrate/rec-ncr-cols", admin__migrate__rec_ncr_cols__post);
 app.post("/api/admin/migrate/rescue-rncr", admin__migrate__rescue_rncr__post);
 app.post("/api/admin/migrate/wo-steps", admin__migrate__wo_steps__post);
 app.get("/api/admin/nightly-export", admin__nightly_export__get_fb25);
+app.post("/api/admin/nightly-export/verify", admin__nightly_export__verify__post);
 app.post("/api/admin/owner-credentials", admin__owner_credentials__post);
 app.post("/api/admin/planner-auth", admin__planner_auth__post);
 app.get("/api/admin/planning-history", admin__planning_history__get);
