@@ -40,7 +40,7 @@ function InstructionSection({ section, accentVar }: { section: SectionData; acce
         className="w-full flex items-center gap-3 px-5 py-3 text-left transition-colors"
         style={{ background: open ? `hsl(var(${accentVar}) / 0.06)` : 'transparent' }}>
         <div className="w-0.5 self-stretch rounded-full flex-shrink-0"
-          style={{ background: 'hsl(var(--role-qa))' }} />
+          style={{ background: accent }} />
         <div className="flex-1 min-w-0">
           <p className="text-[12.5px] font-semibold leading-snug" style={{ color: 'hsl(var(--foreground))' }}>
             {section.title}
@@ -63,9 +63,9 @@ function InstructionSection({ section, accentVar }: { section: SectionData; acce
           <ol className="space-y-2">
             {section.steps.map((s, i) => (
               <li key={i} className="flex gap-3 rounded-md px-3 py-2.5"
-                style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--role-qa) / 0.45)' }}>
+                style={{ background: 'hsl(var(--muted) / 0.3)', border: `1px solid ${accent.replace(')', ' / 0.45)')}` }}>
                 <span className="flex-shrink-0 w-5 h-5 rounded-sm flex items-center justify-center text-[9px] font-bold mt-0.5"
-                  style={{ background: 'hsl(var(--role-qa) / 0.15)', color: 'hsl(var(--role-qa))' }}>
+                  style={{ background: accent.replace(')', ' / 0.15)'), color: accent }}>
                   {i + 1}
                 </span>
                 <div className="min-w-0">
@@ -77,9 +77,9 @@ function InstructionSection({ section, accentVar }: { section: SectionData; acce
           </ol>
           {section.footer && (
             <div className="mt-3 flex gap-2.5 rounded-md px-3 py-2.5"
-              style={{ background: 'hsl(var(--role-qa) / 0.06)', border: '1px solid hsl(var(--role-qa) / 0.45)' }}>
+              style={{ background: accent.replace(')', ' / 0.06)'), border: `1px solid ${accent.replace(')', ' / 0.45)')}` }}>
               <span className="flex-shrink-0 text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-sm h-fit mt-0.5 tracking-widest"
-                style={{ background: 'hsl(var(--role-qa) / 0.15)', color: 'hsl(var(--role-qa))' }}>NOTE</span>
+                style={{ background: accent.replace(')', ' / 0.15)'), color: accent }}>NOTE</span>
               <p className="text-[11px] leading-relaxed" style={{ color: 'hsl(var(--foreground))' }}>{section.footer}</p>
             </div>
           )}

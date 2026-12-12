@@ -16873,6 +16873,26 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "ceec7e18-de8f-4e9a-93a6-e9d9461bdc8d",
       "storedUploadFilename": "e8miftci25_1797113428853_file_NIingbE4Zm.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#6B46C1",
+        "#22C55E"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a documentation/admin interface showing bulk import and data loading sections with color-coded headers (green and purple). User is referencing the green section's styling logic to be applied to purple sections.",
+      "fileName": "screenshot-2026-12-12T22-20-06.jpg",
+      "classifiedAt": 1797115050034,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "f9c279c2-efaa-4c7a-a2f7-25301b9d33aa",
+      "storedUploadFilename": "e8miftci25_1797114007125_file_SJ9FJe7soP.jpg"
     }
   ]
 }
