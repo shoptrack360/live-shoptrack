@@ -63,9 +63,9 @@ function InstructionSection({ section, accentVar }: { section: SectionData; acce
           <ol className="space-y-2">
             {section.steps.map((s, i) => (
               <li key={i} className="flex gap-3 rounded-md px-3 py-2.5"
-                style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border))' }}>
+                style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--role-qa) / 0.45)' }}>
                 <span className="flex-shrink-0 w-5 h-5 rounded-sm flex items-center justify-center text-[9px] font-bold mt-0.5"
-                  style={{ background: `hsl(var(${accentVar}) / 0.15)`, color: accent }}>
+                  style={{ background: 'hsl(var(--role-qa) / 0.15)', color: 'hsl(var(--role-qa))' }}>
                   {i + 1}
                 </span>
                 <div className="min-w-0">
