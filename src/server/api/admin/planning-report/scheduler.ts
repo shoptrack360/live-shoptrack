@@ -45,6 +45,7 @@ async function runDailyReport(targetDate?: string) {
 
     const slot1 = getSecret('COMPLIANCE_RECIPIENTS_1');
     const slot2 = getSecret('PLANNING_REPORT_EMAIL');
+    const slot3 = getSecret('QA_MANAGER_EMAIL');
     // Validate each address: strip control chars, trim, check basic mailbox format,
     // deduplicate. The gateway returns "request invalid" (HTTP 400) when any
     // recipient in the array fails its mailbox check.
@@ -65,7 +66,7 @@ async function runDailyReport(targetDate?: string) {
       return dot > at + 1 && dot < addr.length - 1;
     }
     const recipients: string[] = [...new Set(
-      [slot1, slot2]
+      [slot1, slot2, slot3]
         .map(sanitizeEmail)
         .filter((r) => r.length > 0 && isValidEmail(r))
     )];
