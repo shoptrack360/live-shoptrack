@@ -16916,6 +16916,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "ffc1bfbf-b6c9-4a60-8e90-4cdf36025776",
       "storedUploadFilename": "e8miftci25_1797115470664_file_En8-KWhvUx.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of ShopTrack 360 dashboard showing a complex operational interface with multiple modules, panels, and navigation elements. User is reporting a bug (FAQs button opens visitor guide instead) and asking for verification of the interface state.",
+      "fileName": "screenshot-2026-12-12T23-47-03.jpg",
+      "classifiedAt": 1797119400542,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "46622177-02a5-4c24-ac27-52cae43711b1",
+      "storedUploadFilename": "e8miftci25_1797119224341_file_TiK4GJRuR3.jpg"
     }
   ]
 }
