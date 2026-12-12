@@ -1,0 +1,60 @@
+Deployment failed                                                                                                                                              
+ERROR: (gcloud.run.deploy) INVALID_ARGUMENT: Invalid build request. could not resolve source: googleapi: Error 403: 327740342973-compute@developer.gserviceaccou
+nt.com does not have storage.objects.get access to the Google Cloud Storage object. Permission 'storage.objects.get' denied on resource '//storage.googleapis.co
+m/projects/_/buckets/run-sources-prime-radio-509600-e0-us-west1/objects/services/shoptrack360/1797039799.678671-72e4b2fc43b94bd38b7911240b0488ec.zip' (or it may
+ not exist)., forbidden
+admin_@cloudshell:~/Live_ShopTrack_v2 (prime-radio-509600-e0)$ gsutil iam ch serviceAccount:327740342973-compute@developer.gserviceaccount.com:objectViewer gs://run-sources-prime-radio-509600-e0-us-west1 && echo "--- Storage permission granted ---"
+Google recommends using Gcloud storage CLI (https://docs.cloud.google.com/storage/docs/discover-object-storage-gcloud) instead of gsutil. Please refer to migrat
+ion guide (https://docs.cloud.google.com/storage/docs/gsutil-transition-to-gcloud) for assistance.
+--- Storage permission granted ---
+admin_@cloudshell:~/Live_ShopTrack_v2 (prime-radio-509600-e0)$ gcloud run deploy shoptrack360 --source . --region us-west1
+Building using Dockerfile and deploying container to Cloud Run service [shoptrack360] in project [prime-radio-509600-e0] region [us-west1]
+X  Building and deploying... Building Container.                                                                                                               
+  OK Validating configuration...                                                                                                                               
+  OK Uploading sources...                                                                                                                                      
+  -  Building Container... Logs are available at [ https://console.cloud.google.com/cloud-build/builds;region=us-west1/39fca2d8-9f03-4dc8-973a-5df227280435?pro
+  ject=327740342973 ].                                                                                                                                         
+  .  Creating Revision...                                                                                                                                      
+  .  Routing traffic...                                                                                                                                        
+Deployment failed                                                                                                                                              
+ERROR: (gcloud.run.deploy) Build failed; check build logs for details
+admin_@cloudshell:~/Live_ShopTrack_v2 (prime-radio-509600-e0)$ gcloud builds log 39fca2d8-9f03-4dc8-973a-5df227280435 --region us-west1 2>&1 | tail -60
+--------------------------------------------------------------------- REMOTE BUILD OUTPUT ----------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+admin_@cloudshell:~/Live_ShopTrack_v2 (prime-radio-509600-e0)$ gcloud builds describe 39fca2d8-9f03-4dc8-973a-5df227280435 --region us-west1 2>&1 | grep -A5 -i "fail\|error\|step\|status"
+failureInfo:
+  detail: 'Build step failure: build step 0 "gcr.io/cloud-builders/docker" failed:
+    step exited with non-zero status: 1'
+  type: USER_BUILD_STEP
+finishTime: '2026-12-12T01:48:19.634764Z'
+id: 39fca2d8-9f03-4dc8-973a-5df227280435
+images:
+- us-west1-docker.pkg.dev/prime-radio-509600-e0/cloud-run-source-deploy/shoptrack360:latest
+logUrl: https://console.cloud.google.com/cloud-build/builds;region=us-west1/39fca2d8-9f03-4dc8-973a-5df227280435?project=327740342973
+--
+  buildStepImages:
+  - sha256:3aec31447a9396fe31802f3fcc2f12ce5898070fc501bb6a2b91932d6686b8b0
+  buildStepOutputs:
+  - ''
+  buildStepResults:
+    run-docker-build: {}
+  resourceUsage:
+    averageCpuUtilization: 0.747487
+    averageMemoryUtilization: 0.178546
+    peakCpuUtilization: 0.98995
+--
+status: FAILURE
+steps:
+- args:
+  - build
+  - --network
+  - cloudbuild
+  - --no-cache
+--
+  status: FAILURE
+  timing:
+    endTime: '2026-12-12T01:48:09.442222727Z'
+    startTime: '2026-12-12T01:45:16.325989586Z'
+tags:
+- p-run
+admin_@cloudshell:~/Live_ShopTrack_v2 (prime-radio-509600-e0)$
