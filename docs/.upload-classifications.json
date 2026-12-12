@@ -16893,6 +16893,29 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "f9c279c2-efaa-4c7a-a2f7-25301b9d33aa",
       "storedUploadFilename": "e8miftci25_1797114007125_file_SJ9FJe7soP.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00D9FF",
+        "#1E88E5",
+        "#FF6B6B",
+        "#4CAF50",
+        "#FFA726"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a dashboard showing monthly labor hours and NCR activity charts with a dark theme and cyan/blue accent colors. User is asking for design feedback, not requesting placement or generation.",
+      "fileName": "screenshot-2026-12-12T22-44-30.jpg",
+      "classifiedAt": 1797115514274,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "ffc1bfbf-b6c9-4a60-8e90-4cdf36025776",
+      "storedUploadFilename": "e8miftci25_1797115470664_file_En8-KWhvUx.jpg"
     }
   ]
 }
