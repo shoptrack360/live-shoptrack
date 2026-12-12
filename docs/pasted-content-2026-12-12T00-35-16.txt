@@ -1,0 +1,82 @@
+ BUILD_ID=$(gcloud builds list --region us-west1 --limit 1 --format="value(id)") && gcloud builds log $BUILD_ID --region us-west1 2>&1 | tail -80
+  inflating: /workspace/src/content/pages/support_kb.json
+  inflating: /workspace/src/content/pages/system_status.json
+  inflating: /workspace/src/content/pages/qr_generate.json
+  inflating: /workspace/src/content/pages/workspace_concept.json
+  inflating: /workspace/src/content/pages/reports.json
+  inflating: /workspace/src/content/pages/tenant_admin.json
+  inflating: /workspace/src/content/pages/wo_template.json
+  inflating: /workspace/src/content/pages/onboarding.json
+  inflating: /workspace/src/content/pages/instructions.json
+  inflating: /workspace/src/content/pages/timesheet.json
+  inflating: /workspace/src/content/pages/metrics.json
+  inflating: /workspace/src/content/pages/tooling_cert.json
+  inflating: /workspace/src/layouts/Website.tsx
+  inflating: /workspace/src/layouts/Website.md
+  inflating: /workspace/src/layouts/Dashboard.md
+  inflating: /workspace/src/layouts/RootLayout.tsx
+  inflating: /workspace/src/layouts/RootLayout.md
+  inflating: /workspace/src/layouts/Dashboard.tsx
+  inflating: /workspace/src/layouts/parts/Footer.tsx
+  inflating: /workspace/src/layouts/parts/Header.tsx
+  inflating: /workspace/src/lib/status-report.ts
+  inflating: /workspace/src/lib/seo-routes.ts
+  inflating: /workspace/src/lib/json-ld-site-url-context.tsx
+  inflating: /workspace/src/lib/organization-json-ld.ts
+  inflating: /workspace/src/lib/format-overrides-store.ts
+  inflating: /workspace/src/lib/site-meta.ts
+  inflating: /workspace/src/lib/format-overrides.ts
+  inflating: /workspace/src/lib/analytics-consent.ts
+  inflating: /workspace/src/lib/woTrackerPrint.ts
+  inflating: /workspace/src/lib/utils.ts
+  inflating: /workspace/src/lib/api-client.ts
+  inflating: /workspace/src/lib/__tests__/organization-json-ld.test.ts
+  inflating: /workspace/src/lib/__tests__/format-overrides-plugin.test.ts
+  inflating: /workspace/src/lib/__tests__/analytics-consent.test.ts
+  inflating: /workspace/src/lib/__tests__/airo-video-slots-reverse.test.ts
+  inflating: /workspace/src/lib/__tests__/format-overrides.test.ts
+  inflating: /workspace/src/lib/__tests__/format-overrides-store.test.ts
+  inflating: /workspace/src/deployment/bootstrap.mjs
+  inflating: /workspace/src/deployment/README.md
+  inflating: /workspace/src/deployment/Dockerfile
+  inflating: /workspace/src/deployment/prepare-deploy.sh
+  inflating: /workspace/src/deployment/gcp-secrets/src/index.ts
+  inflating: /workspace/src/hooks/useRedTaggedTools.ts
+  inflating: /workspace/src/hooks/useMetrics.ts
+  inflating: /workspace/src/hooks/useInactivityTimeout.ts
+  inflating: /workspace/src/hooks/usePasskey.ts
+  inflating: /workspace/src/hooks/useLiveKpis.ts
+  inflating: /workspace/src/hooks/useGDash.ts
+  inflating: /workspace/src/__tests__/App.test.tsx
+  inflating: /workspace/format-overrides/shared.json
+  inflating: /workspace/format-overrides/pages/tooling-cert.json
+BUILD
+Already have image (with digest): gcr.io/cloud-builders/docker
+Sending build context to Docker daemon  15.33MB
+Step 1/21 : FROM node:22-alpine AS builder
+22-alpine: Pulling from library/node
+916b0eb93fde: Already exists
+0de6aaa42d02: Pulling fs layer
+7f77bbae202f: Pulling fs layer
+46f952fc30ff: Pulling fs layer
+46f952fc30ff: Verifying Checksum
+46f952fc30ff: Download complete
+7f77bbae202f: Verifying Checksum
+7f77bbae202f: Download complete
+0de6aaa42d02: Verifying Checksum
+0de6aaa42d02: Download complete
+0de6aaa42d02: Pull complete
+7f77bbae202f: Pull complete
+46f952fc30ff: Pull complete
+Digest: sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498
+Status: Downloaded newer image for node:22-alpine
+ 8438e8b5ab61
+Step 2/21 : WORKDIR /app
+ Running in d92e720e1bc0
+Removing intermediate container d92e720e1bc0
+ 82f49906f862
+Step 3/21 : COPY package.json package-lock.json* yarn.lock* ./
+ 7cd441d05b65
+Step 4/21 : RUN npm install --frozen-lockfile 2>/dev/null || npm install
+ Running in 1ba87823a910
+mike81132@cloudshell:~/Live_ShopTrack_v2 (live-shoptrack-bq)$ 
