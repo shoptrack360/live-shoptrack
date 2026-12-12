@@ -16739,6 +16739,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "161660d2-7651-4db3-838f-23498d9d3f6e",
       "storedUploadFilename": "e8miftci25_1797017723906_file_DClao-tlwa.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "content_doc",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A reference document listing 9 KPIs (Key Performance Indicators) for a Chief Operating Officer role, with definitions and formulas. The user is asking for review and adjustment of existing KPI tiles on their site to match this list.",
+      "fileName": "Screenshot_20261212_101707_LinkedIn.jpg",
+      "classifiedAt": 1797107521426,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "9b8d37a7-bb2c-4d8d-b2e7-786d4b50e8bd",
+      "storedUploadFilename": "e8miftci25_1797107515318_file_7M1--ccqQ_.jpg"
     }
   ]
 }
