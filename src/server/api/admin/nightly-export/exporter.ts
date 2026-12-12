@@ -259,10 +259,30 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
       // Slot 3: per-tenant QA email (tenant.qa_email) — in addition to slot 2
       const slot1 = getSecret('COMPLIANCE_RECIPIENTS_1');
       const slot2 = getSecret('PLANNING_REPORT_EMAIL');
-      const slot3 = typeof tenant.qa_email === 'string' ? tenant.qa_email.trim() : '';
-      const recipients: string[] = [slot1, slot2, slot3]
-        .filter((r): r is string => typeof r === 'string' && r.trim().length > 0)
-        .map(r => r.trim());
+      const slot3 = typeof tenant.qa_email === 'string' ? tenant.qa_email : '';
+      // Validate each address: strip control chars, trim, check basic mailbox format,
+      // deduplicate. The gateway returns "request invalid" (HTTP 400) when any
+      // recipient in the array fails its mailbox check.
+      function sanitizeEmailAddr(raw: string | undefined): string {
+        if (typeof raw !== 'string') return '';
+        let s = '';
+        for (let i = 0; i < raw.length; i++) {
+          const c = raw.charCodeAt(i);
+          if (c !== 13 && c !== 10 && c !== 9) s += raw[i];
+        }
+        return s.trim();
+      }
+      function isValidEmailAddr(addr: string): boolean {
+        const at = addr.indexOf('@');
+        if (at < 1) return false;
+        const dot = addr.lastIndexOf('.');
+        return dot > at + 1 && dot < addr.length - 1;
+      }
+      const recipients: string[] = [...new Set(
+        [slot1, slot2, slot3]
+          .map(sanitizeEmailAddr)
+          .filter((r) => r.length > 0 && isValidEmailAddr(r))
+      )];
 
       const emailedTo: string[] = [];
       let skippedEmail = false;

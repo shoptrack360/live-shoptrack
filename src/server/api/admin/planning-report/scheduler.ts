@@ -45,8 +45,30 @@ async function runDailyReport(targetDate?: string) {
 
     const slot1 = getSecret('COMPLIANCE_RECIPIENTS_1');
     const slot2 = getSecret('PLANNING_REPORT_EMAIL');
-    const recipients: string[] = [slot1, slot2]
-      .filter((r): r is string => typeof r === 'string' && r.trim().length > 0);
+    // Validate each address: strip control chars, trim, check basic mailbox format,
+    // deduplicate. The gateway returns "request invalid" (HTTP 400) when any
+    // recipient in the array fails its mailbox check.
+    function sanitizeEmail(raw: string | undefined): string {
+      if (typeof raw !== 'string') return '';
+      // Remove CR, LF, TAB that can sneak in from env var storage
+      let s = '';
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw.charCodeAt(i);
+        if (c !== 13 && c !== 10 && c !== 9) s += raw[i];
+      }
+      return s.trim();
+    }
+    function isValidEmail(addr: string): boolean {
+      const at = addr.indexOf('@');
+      if (at < 1) return false;
+      const dot = addr.lastIndexOf('.');
+      return dot > at + 1 && dot < addr.length - 1;
+    }
+    const recipients: string[] = [...new Set(
+      [slot1, slot2]
+        .map(sanitizeEmail)
+        .filter((r) => r.length > 0 && isValidEmail(r))
+    )];
 
     const activeTenants = await db
       .select({ id: tenants.id, name: tenants.name })
