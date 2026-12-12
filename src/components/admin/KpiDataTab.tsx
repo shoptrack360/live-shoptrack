@@ -77,7 +77,7 @@ const PERF_METRICS: {
 }[] = [
   { key: 'on_time_delivery',     label: 'On-Time Delivery',     actualPlaceholder: 'e.g. 94.2%',     targetPlaceholder: 'e.g. ≥ 95.0%',    trendPlaceholder: 'e.g. ↑ +1.2%'      },
   { key: 'schedule_adherence',   label: 'Schedule Adherence',   actualPlaceholder: 'e.g. 91.8%',     targetPlaceholder: 'e.g. ≥ 90.0%',    trendPlaceholder: 'e.g. → 0.0%'       },
-  { key: 'mro_cycle_time',       label: 'MRO Cycle Time',       actualPlaceholder: 'e.g. 11.4 days', targetPlaceholder: 'e.g. ≤ 14 days',  trendPlaceholder: 'e.g. ↓ -0.8 days'  },
+  { key: 'mro_cycle_time',       label: 'Order Cycle Time',     actualPlaceholder: 'e.g. 11.4 days', targetPlaceholder: 'e.g. ≤ 14 days',  trendPlaceholder: 'e.g. ↓ -0.8 days'  },
   { key: 'customer_satisfaction',label: 'Customer Satisfaction',actualPlaceholder: 'e.g. 4.7 / 5',  targetPlaceholder: 'e.g. ≥ 4.5 / 5', trendPlaceholder: 'e.g. ↑ +0.1'       },
 ];
 
