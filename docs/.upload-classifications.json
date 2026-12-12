@@ -16778,6 +16778,38 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "d70c449d-e277-41a7-bc91-c84f632ac8a3",
       "storedUploadFilename": "e8miftci25_1797108556072_file_xWam5QBZz9.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0a1428",
+        "#00d4ff",
+        "#1e90ff",
+        "#32cd32",
+        "#ffa500",
+        "#c0c0c0"
+      ],
+      "extractedPages": [
+        "Platform Instructions",
+        "Getting Started",
+        "Bulk Import & Data Loading",
+        "Product Structure & Catalog",
+        "Compliance & Records",
+        "Admin Panel",
+        "Module Overview"
+      ],
+      "summary": "A platform documentation/instruction guide with a dark theme color scheme (navy, cyan, blue, green, orange accents). The user is asking for color code confirmation, indicating this is a reference for visual compliance rather than a file to be placed on the site.",
+      "fileName": "screenshot-2026-12-12T21-00-15.jpg",
+      "classifiedAt": 1797109298099,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "3025859a-3b65-450f-9d64-caadb87a2d9e",
+      "storedUploadFilename": "e8miftci25_1797109215399_file_s_nvN3aZ_P.jpg"
     }
   ]
 }
