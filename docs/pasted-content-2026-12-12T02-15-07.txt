@@ -1,0 +1,174 @@
+ cd ~/Live_ShopTrack_v2 && npm install 2>&1 | tail -5 && npm run build 2>&1 | tail -30
+
+Some issues need review, and may require choosing
+a different dependency.
+
+Run `npm audit` for details.
+    <stdin>:2880:2:
+      2880 │   -: .TZ;
+           ╵   ^
+
+
+computing gzip size...
+dist/client/index.html                           1.30 kB │ gzip:   0.59 kB
+dist/client/assets/index-Dul-KaQK.css           68.77 kB │ gzip:  12.75 kB
+dist/client/assets/radix-ui-C6A2Tu6k.js          3.28 kB │ gzip:   1.54 kB
+dist/client/assets/react-vendor-C-zWn88Y.js      3.89 kB │ gzip:   1.52 kB
+dist/client/assets/CookieBanner-PpMaHoof.js      6.77 kB │ gzip:   2.85 kB
+dist/client/assets/query-YQf5_TCb.js            37.31 kB │ gzip:  11.83 kB
+dist/client/assets/index-BWJxn2p3.js         2,567.58 kB │ gzip: 618.89 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 19.09s
+vite v6.4.6 building SSR bundle for production...
+transforming...
+✓ 4092 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) /home/admin_/Live_ShopTrack_v2/export-plugins/airo-secrets.ts is dynamically imported by /home/admin_/Live_ShopTrack_v2/src/server/bigquery-sync/scheduler.t
+s but also statically imported by /home/admin_/Live_ShopTrack_v2/src/server/api/admin/admin-auth/POST.ts, /home/admin_/Live_ShopTrack_v2/src/server/api/admin/ai
+rcraft-upsert-sn/POST.ts, /home/admin_/Live_ShopTrack_v2/src/server/api/admin/nightly-export/exporter.ts, /home/admin_/Live_ShopTrack_v2/src/server/api/admin/ow
+ner-credentials/POST.ts, /home/admin_/Live_ShopTrack_v2/src/server/api/admin/planner-auth/POST.ts, /home/admin_/Live_ShopTrack_v2/src/server/api/admin/planning-
+report/scheduler.ts, /home/admin_/Live_ShopTrack_v2/src/server/api/datastream/notify/POST.ts, /home/admin_/Live_ShopTrack_v2/src/server/api/ncr/auth/POST.ts, /h
+ome/admin_/Live_ShopTrack_v2/src/server/api/ncr/sign-verify/POST.ts, /home/admin_/Live_ShopTrack_v2/src/server/api/portal/auth/POST.ts, /home/admin_/Live_ShopTr
+ack_v2/src/server/api/wo-template/[id]/sign/PUT.ts, /home/admin_/Live_ShopTrack_v2/src/server/api/wo-template/seed-tracker/POST.ts, /home/admin_/Live_ShopTrack_
+v2/src/server/api/wo-tracker/fix-hours/POST.ts, /home/admin_/Live_ShopTrack_v2/src/server/bigquery-sync/bq-client.ts, /home/admin_/Live_ShopTrack_v2/src/server/
+db/index.ts, /home/admin_/Live_ShopTrack_v2/src/server/db/migrate-super-admin.ts, /home/admin_/Live_ShopTrack_v2/src/server/db/seed-owner.ts, /home/admin_/Live_
+ShopTrack_v2/src/server/lib/featureFlags.ts, /home/admin_/Live_ShopTrack_v2/src/server/middleware/super-admin-auth.ts, dynamic import will not move module into 
+another chunk.
+
+dist/bin/index-Bl_jbMMI.js             4.48 kB
+dist/server.bundle.mjs             4,131.97 kB
+dist/bin/entry-server-7J4AXmvk.js  5,945.57 kB
+✓ built in 33.13s
+admin_@cloudshell:~/Live_ShopTrack_v2 (prime-radio-509600-e0)$ cd ~/Live_ShopTrack_v2 && cp src/deployment/Dockerfile . && gcloud run deploy shoptrack360 --source . --region us-west1
+Building using Dockerfile and deploying container to Cloud Run service [shoptrack360] in project [prime-radio-509600-e0] region [us-west1]
+X  Building and deploying... Building Container.                                                                                                               
+  OK Validating configuration...                                                                                                                               
+  OK Uploading sources...                                                                                                                                      
+  -  Building Container... Logs are available at [ https://console.cloud.google.com/cloud-build/builds;region=us-west1/03b973f0-e197-4a53-9f4d-4239f3e4cea8?pro
+  ject=327740342973 ].                                                                                                                                         
+  .  Creating Revision...                                                                                                                                      
+  .  Routing traffic...                                                                                                                                        
+Deployment failed                                                                                                                                              
+ERROR: (gcloud.run.deploy) Build failed; check build logs for details
+admin_@cloudshell:~/Live_ShopTrack_v2 (prime-radio-509600-e0)$ gcloud beta builds log 03b973f0-e197-4a53-9f4d-4239f3e4cea8 --region us-west1 2>&1 | grep -v "^$" | tail -100
+--------------------------------------------------------------------- REMOTE BUILD OUTPUT ----------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+admin_@cloudshell:~/Live_ShopTrack_v2 (prime-radio-509600-e0)$ cd ~/Live_ShopTrack_v2 && docker build -t shoptrack-test . 2>&1 | tail -50
+cd ~/Live_ShopTrack_v2 && docker build -t shoptrack-test . 2>&1 | tail -50
+#11 25.47 dist/client/assets/react-vendor-C-zWn88Y.js      3.89 kB │ gzip:   1.52 kB
+#11 25.47 dist/client/assets/CookieBanner-PpMaHoof.js      6.77 kB │ gzip:   2.85 kB
+#11 25.47 dist/client/assets/query-YQf5_TCb.js            37.31 kB │ gzip:  11.83 kB
+#11 25.47 dist/client/assets/index-BWJxn2p3.js         2,567.58 kB │ gzip: 618.89 kB
+#11 25.47 
+#11 25.47 (!) Some chunks are larger than 500 kB after minification. Consider:
+#11 25.47 - Using dynamic import() to code-split the application
+#11 25.47 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+#11 25.47 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#11 25.47 ✓ built in 23.82s
+#11 26.06 vite v6.4.6 building SSR bundle for production...
+#11 26.61 transforming...
+#11 50.28 ✓ 4092 modules transformed.
+#11 52.21 rendering chunks...
+#11 54.23 [plugin vite:reporter] 
+#11 54.23 (!) /app/export-plugins/airo-secrets.ts is dynamically imported by /app/src/server/bigquery-sync/scheduler.ts but also statically imported by /app/src
+/server/api/admin/admin-auth/POST.ts, /app/src/server/api/admin/aircraft-upsert-sn/POST.ts, /app/src/server/api/admin/nightly-export/exporter.ts, /app/src/serve
+r/api/admin/owner-credentials/POST.ts, /app/src/server/api/admin/planner-auth/POST.ts, /app/src/server/api/admin/planning-report/scheduler.ts, /app/src/server/a
+pi/datastream/notify/POST.ts, /app/src/server/api/ncr/auth/POST.ts, /app/src/server/api/ncr/sign-verify/POST.ts, /app/src/server/api/portal/auth/POST.ts, /app/s
+rc/server/api/wo-template/[id]/sign/PUT.ts, /app/src/server/api/wo-template/seed-tracker/POST.ts, /app/src/server/api/wo-tracker/fix-hours/POST.ts, /app/src/ser
+ver/bigquery-sync/bq-client.ts, /app/src/server/db/index.ts, /app/src/server/db/migrate-super-admin.ts, /app/src/server/db/seed-owner.ts, /app/src/server/lib/fe
+atureFlags.ts, /app/src/server/middleware/super-admin-auth.ts, dynamic import will not move module into another chunk.
+#11 54.23 
+#11 55.57 dist/bin/index-Bl_jbMMI.js             4.48 kB
+#11 55.57 dist/server.bundle.mjs             4,131.97 kB
+#11 55.57 dist/bin/entry-server-7J4AXmvk.js  5,945.57 kB
+#11 55.57 ✓ built in 29.49s
+#11 DONE 56.0s
+
+#12 [builder 7/7] RUN echo "BUILD_SHA=$(date -u +%Y%m%dT%H%M%SZ)-shoptrack360" > /app/dist/client/build-fingerprint.txt &&     cat /app/dist/client/build-finger
+print.txt
+#12 0.314 BUILD_SHA=20261212T021415Z-shoptrack360
+#12 DONE 0.3s
+
+#13 [production 5/7] COPY --from=builder /app/dist ./dist
+#13 CACHED
+
+#14 [production 6/7] COPY --from=builder /app/gcp-secrets ./gcp-secrets
+#14 ERROR: failed to calculate checksum of ref j4rvwozapx8eij6vgm214o829::dom5ximvl1bqtaz0bcfkwloz1: "/app/gcp-secrets": not found
+
+#15 [production 7/7] COPY --from=builder /app/bootstrap.mjs ./bootstrap.mjs
+#15 ERROR: failed to calculate checksum of ref j4rvwozapx8eij6vgm214o829::dom5ximvl1bqtaz0bcfkwloz1: "/app/bootstrap.mjs": not found
+------
+ > [production 6/7] COPY --from=builder /app/gcp-secrets ./gcp-secrets:
+------
+------
+ > [production 7/7] COPY --from=builder /app/bootstrap.mjs ./bootstrap.mjs:
+------
+Dockerfile:43
+--------------------
+  41 |     
+  42 |     # Copy bootstrap script (creates /local/config.json from env vars before bundle loads)
+  43 | >>> COPY --from=builder /app/bootstrap.mjs ./bootstrap.mjs
+  44 |     
+  45 |     # Cloud Run sets PORT env var — default to 8080
+--------------------
+ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref j4rvwozapx8eij6vgm214o829::dom5ximvl1bqtaz0bcfkwloz1: 
+"/app/bootstrap.mjs": not found
+admin_@cloudshell:~/Live_ShopTrack_v2 (prime-radio-509600-e0)$ cd ~/Live_ShopTrack_v2 && docker build -t shoptrack-test . 2>&1 | tail -50
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 4.44MB 3.5s done
+#5 DONE 3.6s
+
+#6 [builder 3/7] COPY package.json package-lock.json* yarn.lock* ./
+#6 CACHED
+
+#7 [builder 2/7] WORKDIR /app
+#7 CACHED
+
+#8 [production 4/7] RUN npm install --omit=dev --frozen-lockfile 2>/dev/null || npm install --omit=dev
+#8 CACHED
+
+#9 [builder 5/7] COPY . .
+#9 CACHED
+
+#10 [builder 6/7] RUN npm run build
+#10 CACHED
+
+#11 [builder 4/7] RUN npm install --frozen-lockfile 2>/dev/null || npm install
+#11 CACHED
+
+#12 [builder 7/7] RUN echo "BUILD_SHA=$(date -u +%Y%m%dT%H%M%SZ)-shoptrack360" > /app/dist/client/build-fingerprint.txt &&     cat /app/dist/client/build-finger
+print.txt
+#12 CACHED
+
+#13 [production 5/7] COPY --from=builder /app/dist ./dist
+#13 CACHED
+
+#14 [production 7/7] COPY --from=builder /app/bootstrap.mjs ./bootstrap.mjs
+#14 ERROR: failed to calculate checksum of ref j4rvwozapx8eij6vgm214o829::dom5ximvl1bqtaz0bcfkwloz1: "/app/bootstrap.mjs": not found
+
+#15 [production 6/7] COPY --from=builder /app/gcp-secrets ./gcp-secrets
+#15 ERROR: failed to calculate checksum of ref j4rvwozapx8eij6vgm214o829::dom5ximvl1bqtaz0bcfkwloz1: "/app/gcp-secrets": not found
+------
+ > [production 6/7] COPY --from=builder /app/gcp-secrets ./gcp-secrets:
+------
+------
+ > [production 7/7] COPY --from=builder /app/bootstrap.mjs ./bootstrap.mjs:
+------
+Dockerfile:43
+--------------------
+  41 |     
+  42 |     # Copy bootstrap script (creates /local/config.json from env vars before bundle loads)
+  43 | >>> COPY --from=builder /app/bootstrap.mjs ./bootstrap.mjs
+  44 |     
+  45 |     # Cloud Run sets PORT env var — default to 8080
+--------------------
+ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref j4rvwozapx8eij6vgm214o829::dom5ximvl1bqtaz0bcfkwloz1: 
+"/app/bootstrap.mjs": not found
+admin_@cloudshell:~/Live_ShopTrack_v2 (prime-radio-509600-e0)$ 
