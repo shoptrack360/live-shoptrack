@@ -754,7 +754,7 @@ export default function PirBookPage() {
             </div>
 
             {/* Section 1 — Production Summary */}
-            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+            <div className="pir-section rounded-xl p-6 mb-6" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
               <SectionHeader icon={<BarChart3 size={16} />} title="Section 1 — Production Summary" />
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                 <StatCard label="Total Labor Hours" value={data.productionSummary.totalHours} sub="all entries" />
@@ -771,7 +771,7 @@ export default function PirBookPage() {
             </div>
 
             {/* Section 2 — Aircraft Identity */}
-            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+            <div className="pir-section rounded-xl p-6 mb-6" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
               <SectionHeader icon={<FileText size={16} />} title="Section 2 — Aircraft Identity" />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
