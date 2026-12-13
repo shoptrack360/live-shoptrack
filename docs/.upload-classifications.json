@@ -17000,6 +17000,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "7efb08dc-4793-44a2-809e-c5e1adfa1594",
       "storedUploadFilename": "e8miftci25_1797186753667_file_xwmWhWUhOv.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a navigation/button bar showing dashboard menu items (Looker, C-Dash, Pulse Dash, E-Dash Monitor, KPI-Dash, Looker Metrics). User is asking for feedback or modification to this UI element.",
+      "fileName": "screenshot-2026-12-13T19-07-16.jpg",
+      "classifiedAt": 1797189026330,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "2b4f89fd-98fb-4b96-b419-ecbdd5d9fb35",
+      "storedUploadFilename": "e8miftci25_1797188837060_file_tMenzH-slT.jpg"
     }
   ]
 }

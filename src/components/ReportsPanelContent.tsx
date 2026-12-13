@@ -9,7 +9,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  X, ExternalLink, Mail,
+  X, Mail,
 } from 'lucide-react';
 
 // openWoTrackerPrint and WoTrackerPivotData are not needed here — WoTrackerHoursReport
@@ -414,14 +414,6 @@ export default function ReportsPanelContent({
     { group: 'Build Records', ids: ['pir-book'] },
   ] as { group: string; ids: string[] }[];
 
-  const DASH_LINKS = [
-    { label: 'Looker G-Dash', href: 'https://datastudio.google.com/embed/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9/page/dQAuF?rm=minimal', color: 'hsl(var(--primary))', external: true },
-    { label: 'Pulse Dash', href: '/metrics', color: 'hsl(var(--portal-status-amber))', external: false },
-    { label: 'G-Dash Monitor', href: '/gdash', color: 'hsl(var(--portal-status-green))', external: false },
-    { label: 'KPIs-Dash', href: '/kpis-dash', color: 'hsl(var(--portal-status-blue))', external: false },
-    { label: 'Looker Metrics', href: 'https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977', color: 'hsl(var(--portal-status-amber))', external: true },
-  ] as { label: string; href: string; color: string; external: boolean }[];
-
   return (
     <div
       className="flex flex-col min-h-screen pt-3"
@@ -463,34 +455,8 @@ export default function ReportsPanelContent({
         )}
       </div>
 
-      {/* ── Dashboard links sub-bar ── */}
-      <div
-        className="flex items-center gap-4 px-5 shrink-0 flex-wrap"
-        style={{
-          height: '36px',
-          background: 'hsl(var(--card) / 0.6)',
-          borderBottom: '1px solid hsl(var(--primary) / 0.12)',
-        }}
-      >
-        {DASH_LINKS.map(({ label, href, color, external }) => (
-          external ? (
-            <a key={label} href={href} target="_blank" rel="noopener noreferrer"
-              className="flex items-center gap-1 text-[9px] font-mono font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-opacity hover:opacity-100 opacity-70"
-              style={{ color }}>
-              <ExternalLink size={9} />{label}
-            </a>
-          ) : (
-            <button key={label} type="button" onClick={() => navigate(href)}
-              className="flex items-center gap-1 text-[9px] font-mono font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-opacity hover:opacity-100 opacity-70"
-              style={{ color }}>
-              <ExternalLink size={9} />{label}
-            </button>
-          )
-        ))}
-      </div>
-
       {/* ── Body: left nav sidebar + right content ── */}
-      <div className="flex flex-1 overflow-hidden" style={{ minHeight: 0, height: 'calc(100vh - 82px)' }}>
+      <div className="flex flex-1 overflow-hidden" style={{ minHeight: 0, height: 'calc(100vh - 46px)' }}>
 
         {/* ── Left nav sidebar ── */}
         <div
