@@ -17072,6 +17072,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "c17d9f3d-3d47-40f6-a50d-0e2888a668a8",
       "storedUploadFilename": "e8miftci25_1797191380611_file_5ARqLf_rB2.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a back button UI element from a reporting interface, provided as a reference to highlight inconsistency with other back buttons on the page and to inform the design of two distinct navigation buttons.",
+      "fileName": "screenshot-2026-12-13T19-55-46.jpg",
+      "classifiedAt": 1797191854437,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "2f23066e-1d0d-48b2-9200-31f534bdff54",
+      "storedUploadFilename": "e8miftci25_1797191746684_file_qzOIQfkDoH.jpg"
     }
   ]
 }

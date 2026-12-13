@@ -609,11 +609,19 @@ export default function PirBookPage() {
           style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--border) / 0.4)' }}>
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() => navigate('/')}
             className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-md transition-colors"
             style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
             <ArrowLeft size={13} />
-            Back
+            Workspace
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/reports')}
+            className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-md transition-colors"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+            <ArrowLeft size={13} />
+            All Reports
           </button>
 
           <div className="flex items-center gap-2">
