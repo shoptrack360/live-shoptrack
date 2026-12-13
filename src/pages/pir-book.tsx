@@ -376,16 +376,8 @@ export default function PirBookPage() {
             margin-top: 1.5cm;
           }
 
-          /* ── Reset all dark-mode surfaces to white/black ────── */
-          *,
-          *::before,
-          *::after {
-            background: white !important;
-            background-color: white !important;
-            color: black !important;
-            border-color: #ccc !important;
-            box-shadow: none !important;
-            text-shadow: none !important;
+          /* ── Color-adjust hint (must be on * to propagate) ─── */
+          * {
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
           }
@@ -399,6 +391,26 @@ export default function PirBookPage() {
             color: black !important;
             font-size: 10pt;
             line-height: 1.4;
+          }
+
+          /* ── Targeted surface reset — only layout containers ── */
+          div, section, article, aside, header, footer, main,
+          span, p, h1, h2, h3, h4, h5, h6, li, ul, ol, label {
+            background: transparent !important;
+            background-color: transparent !important;
+            color: black !important;
+            border-color: #ccc !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+          }
+
+          /* ── Print wrapper must be visible ─────────────────── */
+          .pir-print-root {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            background: white !important;
+            color: black !important;
           }
 
           /* ── Page breaks ────────────────────────────────────── */
@@ -437,8 +449,10 @@ export default function PirBookPage() {
             border: 1.5pt solid #333 !important;
             border-radius: 0 !important;
             padding: 14pt 16pt !important;
-            margin-bottom: 0 !important;
+            margin-bottom: 12pt !important;
             background: white !important;
+            background-color: white !important;
+            display: block !important;
           }
 
           /* ── Section headings ───────────────────────────────── */
@@ -458,7 +472,9 @@ export default function PirBookPage() {
             border: 1pt solid #999 !important;
             padding: 6pt 8pt !important;
             background: white !important;
+            background-color: white !important;
             border-radius: 0 !important;
+            display: block !important;
           }
           .pir-stat-label {
             font-size: 7pt;
@@ -482,8 +498,10 @@ export default function PirBookPage() {
             padding: 32pt 24pt !important;
             text-align: center;
             background: white !important;
+            background-color: white !important;
             page-break-after: always;
             break-after: page;
+            display: block !important;
           }
           .pir-cover h1 {
             font-size: 28pt;
@@ -535,8 +553,10 @@ export default function PirBookPage() {
             padding: 8pt 10pt !important;
             margin-bottom: 8pt !important;
             background: white !important;
+            background-color: white !important;
             page-break-inside: avoid;
             break-inside: avoid;
+            display: block !important;
           }
           .pir-ncr-header {
             font-size: 9pt;
@@ -689,7 +709,7 @@ export default function PirBookPage() {
 
         {/* PIR Document */}
         {data && (
-          <div ref={_printRef} className="max-w-5xl mx-auto px-4 pb-16">
+          <div ref={_printRef} className="pir-print-root max-w-5xl mx-auto px-4 pb-16">
 
             {/* Cover Page */}
             <div className="pir-cover rounded-xl p-8 mb-6 text-center relative overflow-hidden"
