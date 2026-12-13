@@ -363,6 +363,7 @@ export default function PirBookPage() {
         <title>PIR E-Book — Permanent Inspection Records — ShopTrack 360</title>
         <meta name="description" content="ShopTrack 360 PIR E-Book: per-S/N Permanent Inspection Records for AS9100 and FAA compliance." />
         <meta name="robots" content="noindex, nofollow" />
+        <style>{'body { background: hsl(240 10% 4%); }'}</style>
       </Helmet>
 
       <style>{`

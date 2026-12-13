@@ -17017,6 +17017,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "2b4f89fd-98fb-4b96-b419-ecbdd5d9fb35",
       "storedUploadFilename": "e8miftci25_1797188837060_file_tMenzH-slT.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a PIR E-Book interface showing a modal dialog with an 'Open PIR E-Book' button. User is reporting a visual issue (white flash on click) for debugging or design refinement.",
+      "fileName": "screenshot-2026-12-13T19-16-15.jpg",
+      "classifiedAt": 1797189525920,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "f453dd57-e1dc-4bce-90a9-e73113158851",
+      "storedUploadFilename": "e8miftci25_1797189375467_file_mBwmHKVurr.jpg"
     }
   ]
 }
