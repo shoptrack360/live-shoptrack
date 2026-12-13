@@ -348,7 +348,7 @@ class PirPdf {
   }
 
   private section2(a: AircraftInfo) {
-    this.gap(6);
+    this.newPage();
     this.heading('Section 2 — Aircraft Identity');
     const half = CONTENT_W / 2;
     const pairs: [string, string][] = [
