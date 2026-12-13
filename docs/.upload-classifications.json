@@ -16978,6 +16978,28 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "444c84e9-d9ca-42a0-b9ba-a8a2d2b06e37",
       "storedUploadFilename": "e8miftci25_1797186490610_file_KCA8zVlvx4.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0066CC",
+        "#00D4FF",
+        "#1A1A1A",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a task/timesheet management dashboard (Sheetlock 360) showing a reporting interface with filters, task tracking, and multiple navigation sections. Provides visual reference for a data-driven application UI structure and color scheme.",
+      "fileName": "screenshot-2026-12-13T18-32-33.jpg",
+      "classifiedAt": 1797186760907,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "7efb08dc-4793-44a2-809e-c5e1adfa1594",
+      "storedUploadFilename": "e8miftci25_1797186753667_file_xwmWhWUhOv.jpg"
     }
   ]
 }
