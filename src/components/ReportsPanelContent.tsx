@@ -35,6 +35,7 @@ import {
   NcrFormReport,
   WoFormReport,
   TeamHoursRollupReport,
+  PirBookLinkCard,
   REPORTS,
 } from '@/components/ReportsSection';
 import type { ReportId, PeriodId, FilterState, TaskTotals } from '@/components/ReportsSection';
@@ -390,6 +391,7 @@ export default function ReportsPanelContent({
       case 'ncr-form': return <NcrFormReport />;
       case 'wo-form': return <WoFormReport />;
       case 'team-hours-rollup': return <TeamHoursRollupReport filters={filters} period={activePeriod} />;
+      case 'pir-book': return <PirBookLinkCard />;
       default: return <PlaceholderReport label={activeReportDef.label} />;
     }
   }

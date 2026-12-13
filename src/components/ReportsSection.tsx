@@ -241,7 +241,7 @@ type FilterKey = keyof FilterState;
 
 // ─── PIR E-Book link card ────────────────────────────────────────────────────
 
-function PirBookLinkCard() {
+export function PirBookLinkCard() {
   return (
     <div className="flex flex-col items-center justify-center h-full py-16 px-8 text-center">
       <div className="rounded-xl p-8 max-w-md w-full"
