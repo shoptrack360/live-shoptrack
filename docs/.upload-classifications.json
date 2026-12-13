@@ -17034,6 +17034,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "f453dd57-e1dc-4bce-90a9-e73113158851",
       "storedUploadFilename": "e8miftci25_1797189375467_file_mBwmHKVurr.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a PDF document (QF-2001 Permanent Inspection Records) showing a black background with white and cyan text. User is asking a question about the PDF's appearance, not requesting any site build or asset placement.",
+      "fileName": "screenshot-2026-12-13T19-39-41.jpg",
+      "classifiedAt": 1797190839809,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "a598a925-6f94-4e8b-b048-a05776e00f2d",
+      "storedUploadFilename": "e8miftci25_1797190781577_file_d6BVElio4M.jpg"
     }
   ]
 }

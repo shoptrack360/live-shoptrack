@@ -123,15 +123,15 @@ const PAGE_H = 297;
 const MARGIN = 14;
 const CONTENT_W = PAGE_W - MARGIN * 2;
 
-// Colors (RGB)
-const C_BG:      [number,number,number] = [10, 11, 15];
-const C_CARD:    [number,number,number] = [22, 24, 32];
+// Colors (RGB) — white document theme
+const C_BG:      [number,number,number] = [255, 255, 255];
+const C_CARD:    [number,number,number] = [241, 243, 247];
 const C_PRIMARY: [number,number,number] = [14, 165, 233];
-const C_TEXT:    [number,number,number] = [240, 242, 246];
-const C_MUTED:   [number,number,number] = [140, 150, 170];
-const C_BORDER:  [number,number,number] = [40, 50, 65];
-const C_REWORK:  [number,number,number] = [234, 88, 12];
-const C_GREEN:   [number,number,number] = [34, 197, 94];
+const C_TEXT:    [number,number,number] = [20, 22, 30];
+const C_MUTED:   [number,number,number] = [100, 110, 130];
+const C_BORDER:  [number,number,number] = [200, 210, 220];
+const C_REWORK:  [number,number,number] = [200, 60, 10];
+const C_GREEN:   [number,number,number] = [22, 160, 70];
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
