@@ -244,7 +244,7 @@ class PirPdf {
       this.doc.setFont('helvetica', 'normal');
       this.doc.text(s.label.toUpperCase(), x + 2, y + 4, { maxWidth: cellW - 4 });
       this.doc.setFontSize(10);
-      this.doc.setTextColor(...C_PRIMARY);
+      this.doc.setTextColor(...C_TEXT);
       this.doc.setFont('helvetica', 'bold');
       this.doc.text(String(s.value), x + 2, y + 11, { maxWidth: cellW - 4 });
     });

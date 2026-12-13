@@ -17051,6 +17051,27 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "a598a925-6f94-4e8b-b048-a05776e00f2d",
       "storedUploadFilename": "e8miftci25_1797190781577_file_d6BVElio4M.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#003366",
+        "#FFFFFF",
+        "#0099CC"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a production summary dashboard showing labor metrics and QA data. User is referencing this page's current styling to request a color correction on the numeric values across the site.",
+      "fileName": "screenshot-2026-12-13T19-49-40.jpg",
+      "classifiedAt": 1797191526654,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "c17d9f3d-3d47-40f6-a50d-0e2888a668a8",
+      "storedUploadFilename": "e8miftci25_1797191380611_file_5ARqLf_rB2.jpg"
     }
   ]
 }
