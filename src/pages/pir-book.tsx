@@ -417,7 +417,12 @@ export default function PirBookPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => window.print()}
+                  onClick={() => {
+                    const prev = document.title;
+                    document.title = `PIR-${selectedSn}-${new Date().toISOString().slice(0,10)}`;
+                    window.print();
+                    setTimeout(() => { document.title = prev; }, 1000);
+                  }}
                   className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-md transition-colors"
                   style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
                   <Download size={13} />
