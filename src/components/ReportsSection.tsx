@@ -1,7 +1,7 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail, Printer, Warehouse, Users } from 'lucide-react';
+import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail, Printer, Warehouse, Users, BookOpen } from 'lucide-react';
 
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 import { openWoTrackerPrint } from '@/lib/woTrackerPrint';
@@ -239,6 +239,42 @@ type PeriodId = 'all-time' | 'daily' | 'last7' | 'weekly' | 'cum-monthly' | 'cum
 
 type FilterKey = keyof FilterState;
 
+// ─── PIR E-Book link card ────────────────────────────────────────────────────
+
+function PirBookLinkCard() {
+  return (
+    <div className="flex flex-col items-center justify-center h-full py-16 px-8 text-center">
+      <div className="rounded-xl p-8 max-w-md w-full"
+        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.4)' }}>
+        <div className="flex items-center justify-center w-14 h-14 rounded-xl mx-auto mb-5"
+          style={{ background: 'hsl(var(--primary) / 0.15)' }}>
+          <BookOpen size={28} style={{ color: 'hsl(var(--primary))' }} />
+        </div>
+        <h2 className="text-lg font-bold font-mono mb-2" style={{ color: 'hsl(var(--foreground))' }}>
+          PIR E-Book
+        </h2>
+        <p className="text-xs font-mono mb-1 font-semibold tracking-wide" style={{ color: 'hsl(var(--primary))' }}>
+          Permanent Inspection Records
+        </p>
+        <p className="text-xs font-mono mb-6 opacity-60 leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Generate a complete per-S/N record package — labor, WO log, closed NCRs, QA approvals,
+          and compliance summary — with signature blocks. AS9100 / FAA ready. Print or download as PDF.
+        </p>
+        <a
+          href="/pir-book"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-mono font-bold transition-all"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+          <BookOpen size={15} />
+          Open PIR E-Book
+        </a>
+        <p className="text-[9px] font-mono mt-4 opacity-40" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Opens in the same tab · Session required
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export const REPORTS: ReadonlyArray<{
   id: string;
   label: string;
@@ -263,7 +299,8 @@ export const REPORTS: ReadonlyArray<{
 { id: 'wo-form', label: 'WO Form Sample', Icon: ClipboardList, filters: [] },
 { id: 'tooling-cert-status', label: 'Tooling Cert Status', Icon: Wrench, filters: [] },
 { id: 'employee-training-log', label: 'Employee Training Log', Icon: GraduationCap, filters: [] },
-{ id: 'team-hours-rollup', label: 'Team Hours Rollup', Icon: Users, filters: ['sn'] }];
+{ id: 'team-hours-rollup', label: 'Team Hours Rollup', Icon: Users, filters: ['sn'] },
+{ id: 'pir-book', label: 'PIR E-Book', Icon: BookOpen, filters: [] }];
 
 
 type ReportId = string;
@@ -2780,6 +2817,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
       case 'qa-activities':return <QaActivitiesReport filters={filters} period="daily" />;
       case 'tooling-cert-status':return <ToolingCertStatusReport />;
       case 'employee-training-log':return <EmployeeTrainingLogReport />;
+      case 'pir-book':return <PirBookLinkCard />;
       case 'ncr-form':return <NcrFormReport />;
       default:return <PlaceholderReport label={activeReportDef.label} />;
     }
@@ -2899,6 +2937,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                   { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
                   { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] },
                   { group: 'Forms', ids: ['ncr-form', 'wo-form'] },
+                  { group: 'Build Records', ids: ['pir-book'] },
                 ] as { group: string; ids: string[] }[]).map(({ group, ids }) => (
                   <div key={group} className="px-3 pt-4 pb-1">
                     <p className="text-[8px] tracking-[0.25em] uppercase font-mono mb-1.5 px-1" style={{ color: 'hsl(var(--portal-status-amber))' }}>{group}</p>
