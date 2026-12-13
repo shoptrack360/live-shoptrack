@@ -19,7 +19,7 @@ export default function ReportsPage() {
     if (token) setAuthed(true);
   }, []);
 
-  if (!hydrated) return null;
+  if (!hydrated) return <div style={{ minHeight: '100vh', background: 'hsl(var(--background))' }} />;
 
   if (!authed) {
     return (

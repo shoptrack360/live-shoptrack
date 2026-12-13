@@ -410,7 +410,7 @@ export default function MetricsPage() {
   const { tools: redTaggedTools } = useRedTaggedTools(authed);
 
   // ── Auth gate ──────────────────────────────────────────────────────────────
-  if (!hydrated) return null;
+  if (!hydrated) return <div style={{ minHeight: '100vh', background: 'hsl(var(--background))' }} />;
 
   if (!authed) {
     return (

@@ -120,7 +120,7 @@ export default function TeamHoursReportPage() {
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
   }, [authed, fetchData]);
 
-  if (!hydrated) return null;
+  if (!hydrated) return <div style={{ minHeight: '100vh', background: 'hsl(var(--background))' }} />;
 
   // ── Auth gate ──────────────────────────────────────────────────────────────
   if (!authed) {

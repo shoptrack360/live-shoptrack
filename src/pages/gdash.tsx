@@ -402,7 +402,7 @@ export default function GDashPage() {
       .catch(() => {});
   }, [authed, snFilter, lineFilter]);
 
-  if (!hydrated) return null;
+  if (!hydrated) return <div style={{ minHeight: '100vh', background: 'hsl(var(--background))' }} />;
 
   // ── Auth gate ────────────────────────────────────────────────────────────
   if (!authed) {

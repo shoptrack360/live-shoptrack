@@ -92,7 +92,7 @@ export default function RecInspectionReportPage() {
 
   useEffect(() => { void fetchRows(); }, [fetchRows]);
 
-  if (!hydrated) return null;
+  if (!hydrated) return <div style={{ minHeight: '100vh', background: 'hsl(var(--background))' }} />;
   if (!authed) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(var(--background))' }}>
