@@ -124,14 +124,18 @@ const MARGIN = 14;
 const CONTENT_W = PAGE_W - MARGIN * 2;
 
 // Colors (RGB) — white document theme
-const C_BG:      [number,number,number] = [255, 255, 255];
-const C_CARD:    [number,number,number] = [241, 243, 247];
-const C_PRIMARY: [number,number,number] = [14, 165, 233];
-const C_TEXT:    [number,number,number] = [20, 22, 30];
-const C_MUTED:   [number,number,number] = [100, 110, 130];
-const C_BORDER:  [number,number,number] = [200, 210, 220];
-const C_REWORK:  [number,number,number] = [200, 60, 10];
-const C_GREEN:   [number,number,number] = [22, 160, 70];
+const C_BG:       [number,number,number] = [255, 255, 255];
+const C_CARD:     [number,number,number] = [241, 243, 247];
+const C_PRIMARY:  [number,number,number] = [14, 165, 233];
+const C_TEXT:     [number,number,number] = [20, 22, 30];
+const C_MUTED:    [number,number,number] = [100, 110, 130];
+const C_BORDER:   [number,number,number] = [200, 210, 220];
+const C_REWORK:   [number,number,number] = [200, 60, 10];
+const C_GREEN:    [number,number,number] = [22, 160, 70];
+// Brand banner colors
+const C_NAVY:     [number,number,number] = [15, 30, 60];
+const C_CYAN:     [number,number,number] = [14, 165, 233];
+const C_WHITE:    [number,number,number] = [255, 255, 255];
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -174,23 +178,34 @@ class PirPdf {
 
   private addPageFooter() {
     const footerY = PAGE_H - 8;
+    // Cyan footer rule
+    this.doc.setDrawColor(...C_CYAN);
+    this.doc.setLineWidth(0.4);
+    this.doc.line(MARGIN, footerY - 3, PAGE_W - MARGIN, footerY - 3);
     this.doc.setFontSize(7);
     this.doc.setTextColor(...C_MUTED);
     this.doc.text('ShopTrack 360 · PIR E-Book · AS9100 / FAA Compliance Record', MARGIN, footerY);
+    this.doc.setTextColor(...C_NAVY);
+    this.doc.setFont('helvetica', 'bold');
     this.doc.text(`Page ${this.page}`, PAGE_W - MARGIN, footerY, { align: 'right' });
+    this.doc.setFont('helvetica', 'normal');
   }
 
-  private heading(text: string, size = 11) {
-    this.checkY(10);
+  private heading(text: string, size = 10) {
+    this.checkY(12);
+    const barH = size + 4;
+    // Navy filled bar full content width
+    this.doc.setFillColor(...C_NAVY);
+    this.doc.rect(MARGIN, this.y, CONTENT_W, barH, 'F');
+    // Cyan left accent stripe
+    this.doc.setFillColor(...C_CYAN);
+    this.doc.rect(MARGIN, this.y, 2.5, barH, 'F');
+    // White text
     this.doc.setFontSize(size);
-    this.doc.setTextColor(...C_PRIMARY);
+    this.doc.setTextColor(...C_WHITE);
     this.doc.setFont('helvetica', 'bold');
-    this.doc.text(text.toUpperCase(), MARGIN, this.y);
-    this.y += size * 0.5 + 2;
-    this.doc.setDrawColor(...C_PRIMARY);
-    this.doc.setLineWidth(0.3);
-    this.doc.line(MARGIN, this.y, MARGIN + CONTENT_W, this.y);
-    this.y += 4;
+    this.doc.text(text.toUpperCase(), MARGIN + 6, this.y + barH - 3.5);
+    this.y += barH + 4;
   }
 
   private label(text: string, x: number, y: number, w = 40) {
@@ -281,19 +296,46 @@ class PirPdf {
   private cover(d: PirData) {
     const cx = PAGE_W / 2;
 
+    // ── Navy cover banner ──────────────────────────────────────────────────
+    const bannerH = 48;
+    this.doc.setFillColor(...C_NAVY);
+    this.doc.rect(0, 0, PAGE_W, bannerH, 'F');
+    // Cyan accent stripe at bottom of banner
+    this.doc.setFillColor(...C_CYAN);
+    this.doc.rect(0, bannerH - 2, PAGE_W, 2, 'F');
+    // "SHOPTRACK 360" wordmark
+    this.doc.setFontSize(18);
+    this.doc.setTextColor(...C_WHITE);
+    this.doc.setFont('helvetica', 'bold');
+    this.doc.text('SHOPTRACK 360', cx, 18, { align: 'center' });
+    // Tagline
+    this.doc.setFontSize(8);
+    this.doc.setTextColor(...C_CYAN);
+    this.doc.setFont('helvetica', 'normal');
+    this.doc.text('MRO QUALITY & OPERATIONS MANAGEMENT', cx, 26, { align: 'center' });
+    // Badge pill
+    const badgeW = 60; const badgeH = 8; const badgeX = cx - badgeW / 2; const badgeY = 32;
+    this.doc.setFillColor(...C_CYAN);
+    this.doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 2, 2, 'F');
+    this.doc.setFontSize(7);
+    this.doc.setTextColor(...C_NAVY);
+    this.doc.setFont('helvetica', 'bold');
+    this.doc.text('PERMANENT INSPECTION RECORD', cx, badgeY + 5.5, { align: 'center' });
+
+    // ── S/N and aircraft info ──────────────────────────────────────────────
     this.doc.setFontSize(9);
     this.doc.setTextColor(...C_PRIMARY);
     this.doc.setFont('helvetica', 'bold');
-    this.doc.text('PERMANENT INSPECTION RECORDS', cx, 60, { align: 'center' });
+    this.doc.text('SERIAL NUMBER', cx, 65, { align: 'center' });
 
     this.doc.setFontSize(28);
     this.doc.setTextColor(...C_TEXT);
-    this.doc.text(d.aircraft.serialNumber, cx, 75, { align: 'center' });
+    this.doc.text(d.aircraft.serialNumber, cx, 78, { align: 'center' });
 
     this.doc.setFontSize(10);
     this.doc.setTextColor(...C_MUTED);
     this.doc.setFont('helvetica', 'normal');
-    this.doc.text(`${d.aircraft.model}  ·  ${d.aircraft.productLine}`, cx, 83, { align: 'center' });
+    this.doc.text(`${d.aircraft.model}  ·  ${d.aircraft.productLine}`, cx, 86, { align: 'center' });
 
     const infoY = 100;
     const cols = [
@@ -307,14 +349,17 @@ class PirPdf {
       const x = MARGIN + i * cw;
       this.doc.setFillColor(...C_CARD);
       this.doc.roundedRect(x, infoY, cw - 2, 16, 1, 1, 'F');
+      // Cyan top border on each card
+      this.doc.setFillColor(...C_CYAN);
+      this.doc.rect(x, infoY, cw - 2, 1.5, 'F');
       this.doc.setFontSize(6.5);
       this.doc.setTextColor(...C_MUTED);
       this.doc.setFont('helvetica', 'normal');
-      this.doc.text(c.label.toUpperCase(), x + 2, infoY + 5, { maxWidth: cw - 4 });
+      this.doc.text(c.label.toUpperCase(), x + 2, infoY + 6, { maxWidth: cw - 4 });
       this.doc.setFontSize(9);
       this.doc.setTextColor(...C_TEXT);
       this.doc.setFont('helvetica', 'bold');
-      this.doc.text(c.value, x + 2, infoY + 12, { maxWidth: cw - 4 });
+      this.doc.text(c.value, x + 2, infoY + 13, { maxWidth: cw - 4 });
     });
 
     const noteY = 260;
