@@ -336,7 +336,7 @@ export default function PirBookPage() {
     }
   };
 
-  if (!hydrated) return null;
+  if (!hydrated) return <div style={{ minHeight: '100vh', background: 'hsl(var(--background))' }} />;
 
   if (!authed) {
     return (
