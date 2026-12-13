@@ -141,7 +141,7 @@ function fmtNow(): string {
 
 function SectionHeader({ icon, title, count }: { icon: React.ReactNode; title: string; count?: number }) {
   return (
-    <div className="flex items-center gap-3 mb-4 pb-3 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.3)' }}>
+    <div className="pir-section-heading flex items-center gap-3 mb-4 pb-3 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.3)' }}>
       <div className="flex items-center justify-center w-8 h-8 rounded-md" style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>
         {icon}
       </div>
@@ -193,10 +193,10 @@ function DataTable({ headers, rows }: { headers: string[]; rows: (string | React
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
-    <div className="rounded-lg p-4 flex flex-col gap-1" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.3)' }}>
-      <span className="text-[10px] font-mono uppercase tracking-widest opacity-60" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
-      <span className="text-2xl font-bold font-mono" style={{ color: 'hsl(var(--primary))' }}>{value}</span>
-      {sub && <span className="text-[10px] opacity-50" style={{ color: 'hsl(var(--muted-foreground))' }}>{sub}</span>}
+    <div className="pir-stat-card rounded-lg p-4 flex flex-col gap-1" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.3)' }}>
+      <span className="pir-stat-label text-[10px] font-mono uppercase tracking-widest opacity-60" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
+      <span className="pir-stat-value text-2xl font-bold font-mono" style={{ color: 'hsl(var(--primary))' }}>{value}</span>
+      {sub && <span className="pir-stat-sub text-[10px] opacity-50" style={{ color: 'hsl(var(--muted-foreground))' }}>{sub}</span>}
     </div>
   );
 }
@@ -204,11 +204,11 @@ function StatCard({ label, value, sub }: { label: string; value: string | number
 function NcrCard({ ncr, index }: { ncr: NcrEntry; index: number }) {
   const [expanded, setExpanded] = useState(false);
   return (
-    <div className="rounded-lg border mb-4" style={{ borderColor: 'hsl(var(--border) / 0.4)', background: 'hsl(var(--card))' }}>
+    <div className="pir-ncr-card rounded-lg border mb-4" style={{ borderColor: 'hsl(var(--border) / 0.4)', background: 'hsl(var(--card))' }}>
       <button
         type="button"
         onClick={() => setExpanded(e => !e)}
-        className="w-full flex items-center gap-3 px-4 py-3 text-left"
+        className="pir-ncr-header w-full flex items-center gap-3 px-4 py-3 text-left"
       >
         <span className="text-[10px] font-mono opacity-50" style={{ color: 'hsl(var(--muted-foreground))' }}>#{index + 1}</span>
         <span className="font-bold font-mono text-sm" style={{ color: 'hsl(var(--primary))' }}>{ncr.ncrNumber}</span>
@@ -367,12 +367,217 @@ export default function PirBookPage() {
 
       <style>{`
         @media print {
-          body { background: white !important; color: black !important; }
+          /* ── Page setup ─────────────────────────────────────── */
+          @page {
+            size: letter portrait;
+            margin: 2cm 1.8cm 2.2cm 1.8cm;
+          }
+          @page :first {
+            margin-top: 1.5cm;
+          }
+
+          /* ── Reset all dark-mode surfaces to white/black ────── */
+          *,
+          *::before,
+          *::after {
+            background: white !important;
+            background-color: white !important;
+            color: black !important;
+            border-color: #ccc !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+
+          /* ── Hide non-document UI ───────────────────────────── */
           .no-print { display: none !important; }
-          .page-break { page-break-before: always; }
-          table { page-break-inside: avoid; }
-          tr { page-break-inside: avoid; }
-          @page { margin: 1.5cm; }
+
+          /* ── Body & root ────────────────────────────────────── */
+          html, body {
+            background: white !important;
+            color: black !important;
+            font-size: 10pt;
+            line-height: 1.4;
+          }
+
+          /* ── Page breaks ────────────────────────────────────── */
+          .page-break { page-break-before: always; break-before: page; }
+          .page-break-avoid { page-break-inside: avoid; break-inside: avoid; }
+
+          /* ── Tables ─────────────────────────────────────────── */
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            page-break-inside: auto;
+            font-size: 8pt;
+          }
+          thead { display: table-header-group; }
+          tr { page-break-inside: avoid; break-inside: avoid; }
+          th {
+            background: #1a1a2e !important;
+            color: white !important;
+            border: 1px solid #333 !important;
+            padding: 4pt 5pt;
+            font-size: 7.5pt;
+            font-weight: bold;
+            text-align: left;
+          }
+          td {
+            border: 1px solid #ccc !important;
+            padding: 3pt 5pt;
+            vertical-align: top;
+          }
+          tr:nth-child(even) td {
+            background: #f5f5f5 !important;
+          }
+
+          /* ── Section cards ──────────────────────────────────── */
+          .pir-section {
+            border: 1.5pt solid #333 !important;
+            border-radius: 0 !important;
+            padding: 14pt 16pt !important;
+            margin-bottom: 0 !important;
+            background: white !important;
+          }
+
+          /* ── Section headings ───────────────────────────────── */
+          .pir-section-heading {
+            font-size: 11pt;
+            font-weight: bold;
+            color: black !important;
+            border-bottom: 1.5pt solid #333 !important;
+            padding-bottom: 5pt;
+            margin-bottom: 10pt;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+          }
+
+          /* ── Stat grid cards ────────────────────────────────── */
+          .pir-stat-card {
+            border: 1pt solid #999 !important;
+            padding: 6pt 8pt !important;
+            background: white !important;
+            border-radius: 0 !important;
+          }
+          .pir-stat-label {
+            font-size: 7pt;
+            color: #555 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+          }
+          .pir-stat-value {
+            font-size: 14pt;
+            font-weight: bold;
+            color: black !important;
+          }
+          .pir-stat-sub {
+            font-size: 7pt;
+            color: #666 !important;
+          }
+
+          /* ── Cover page ─────────────────────────────────────── */
+          .pir-cover {
+            border: 2pt solid #333 !important;
+            padding: 32pt 24pt !important;
+            text-align: center;
+            background: white !important;
+            page-break-after: always;
+            break-after: page;
+          }
+          .pir-cover h1 {
+            font-size: 28pt;
+            font-weight: 900;
+            color: black !important;
+            margin: 8pt 0 4pt;
+          }
+          .pir-cover-sub {
+            font-size: 11pt;
+            color: #444 !important;
+            margin-bottom: 20pt;
+          }
+          .pir-cover-badge {
+            display: inline-block;
+            border: 1pt solid #333 !important;
+            padding: 3pt 10pt;
+            font-size: 8pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12pt;
+            background: white !important;
+            color: black !important;
+          }
+          .pir-cover-meta {
+            font-size: 7.5pt;
+            color: #666 !important;
+            margin-top: 20pt;
+            border-top: 0.5pt solid #ccc !important;
+            padding-top: 10pt;
+          }
+
+          /* ── KV pairs (Aircraft Identity) ───────────────────── */
+          .pir-kv-label {
+            font-size: 7.5pt;
+            color: #555 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          }
+          .pir-kv-value {
+            font-size: 10pt;
+            font-weight: 600;
+            color: black !important;
+          }
+
+          /* ── NCR cards ──────────────────────────────────────── */
+          .pir-ncr-card {
+            border: 1pt solid #999 !important;
+            padding: 8pt 10pt !important;
+            margin-bottom: 8pt !important;
+            background: white !important;
+            page-break-inside: avoid;
+            break-inside: avoid;
+          }
+          .pir-ncr-header {
+            font-size: 9pt;
+            font-weight: bold;
+            color: black !important;
+            border-bottom: 0.5pt solid #ccc !important;
+            padding-bottom: 4pt;
+            margin-bottom: 6pt;
+          }
+
+          /* ── Status badges ──────────────────────────────────── */
+          .pir-badge-complete {
+            border: 0.5pt solid #333 !important;
+            padding: 1pt 4pt;
+            font-size: 7pt;
+            font-weight: bold;
+            background: white !important;
+            color: black !important;
+          }
+
+          /* ── Running page header/footer via content ─────────── */
+          .pir-print-header {
+            display: block;
+            font-size: 7.5pt;
+            color: #555 !important;
+            border-bottom: 0.5pt solid #ccc !important;
+            padding-bottom: 4pt;
+            margin-bottom: 12pt;
+          }
+
+          /* ── Logo in print ──────────────────────────────────── */
+          img {
+            max-height: 36pt;
+            width: auto;
+          }
+
+          /* ── Suppress decorative elements ───────────────────── */
+          .pir-watermark { display: none !important; }
+
+          /* ── Links ──────────────────────────────────────────── */
+          a { color: black !important; text-decoration: none !important; }
         }
       `}</style>
 
@@ -487,14 +692,14 @@ export default function PirBookPage() {
           <div ref={_printRef} className="max-w-5xl mx-auto px-4 pb-16">
 
             {/* Cover Page */}
-            <div className="rounded-xl p-8 mb-6 text-center relative overflow-hidden"
+            <div className="pir-cover rounded-xl p-8 mb-6 text-center relative overflow-hidden"
               style={{ background: 'hsl(var(--card))', border: '2px solid hsl(var(--primary) / 0.5)' }}>
-              <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none select-none">
+              <div className="pir-watermark absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none select-none">
                 <span className="text-[120px] font-black font-mono" style={{ color: 'hsl(var(--primary))' }}>PIR</span>
               </div>
               <div className="relative">
                 <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-10 w-auto object-contain mx-auto mb-6" />
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4"
+                <div className="pir-cover-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4"
                   style={{ background: 'hsl(var(--primary) / 0.15)', border: '1px solid hsl(var(--primary) / 0.3)' }}>
                   <BookOpen size={14} style={{ color: 'hsl(var(--primary))' }} />
                   <span className="text-xs font-mono font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
@@ -520,7 +725,7 @@ export default function PirBookPage() {
                     </div>
                   ))}
                 </div>
-                <div className="text-[10px] font-mono opacity-40 space-y-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <div className="pir-cover-meta text-[10px] font-mono opacity-40 space-y-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   <p>Generated: {fmtNow()}</p>
                   <p>ShopTrack 360 · AS9100 / FAA Compliance Record</p>
                   <p>This document is a live export — data reflects current database state at time of generation.</p>
@@ -529,7 +734,7 @@ export default function PirBookPage() {
             </div>
 
             {/* Section 1 — Production Summary */}
-            <div className="rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
               <SectionHeader icon={<BarChart3 size={16} />} title="Section 1 — Production Summary" />
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                 <StatCard label="Total Labor Hours" value={data.productionSummary.totalHours} sub="all entries" />
@@ -546,7 +751,7 @@ export default function PirBookPage() {
             </div>
 
             {/* Section 2 — Aircraft Identity */}
-            <div className="rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
               <SectionHeader icon={<FileText size={16} />} title="Section 2 — Aircraft Identity" />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
@@ -567,7 +772,7 @@ export default function PirBookPage() {
             </div>
 
             {/* Section 3 — Team Labor Records */}
-            <div className="rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
               <SectionHeader icon={<Users size={16} />} title="Section 3 — Team Labor Records" count={data.laborRecords.length} />
               <DataTable
                 headers={['Technician', 'Stamp', 'Task #', 'Work Order', 'Clock In', 'Clock Out', 'Hours', 'Status', 'RW']}
@@ -584,7 +789,7 @@ export default function PirBookPage() {
             </div>
 
             {/* Section 4 — Work Order Log */}
-            <div className="rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
               <SectionHeader icon={<Wrench size={16} />} title="Section 4 — Work Order Log" count={data.woLog.length} />
               <DataTable
                 headers={['Technician', 'Stamp', 'Work Order', 'Step', 'Clock In', 'Clock Out', 'Hours', 'Status', 'RW']}
@@ -601,7 +806,7 @@ export default function PirBookPage() {
             </div>
 
             {/* Section 5 — NCR Log */}
-            <div className="rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
               <SectionHeader icon={<AlertTriangle size={16} />} title="Section 5 — NCR Log & Closed Forms" count={data.ncrLog.length} />
               {data.ncrLog.length === 0 ? (
                 <div className="flex items-center gap-2 text-xs font-mono py-4 opacity-50" style={{ color: 'hsl(var(--muted-foreground))' }}>
@@ -629,7 +834,7 @@ export default function PirBookPage() {
             </div>
 
             {/* Section 6 — QA Approvals */}
-            <div className="rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
               <SectionHeader icon={<ShieldCheck size={16} />} title="Section 6 — QA Approvals" count={data.qaApprovals.length} />
               <DataTable
                 headers={['QA Inspector', 'Stamp', 'Task #', 'NCR #', 'Status', 'Date / Time']}
@@ -645,7 +850,7 @@ export default function PirBookPage() {
             </div>
 
             {/* Section 7 — Compliance Summary */}
-            <div className="rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
               <SectionHeader icon={<ClipboardList size={16} />} title="Section 7 — Compliance Summary" />
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
                 <StatCard label="Total Hours" value={data.complianceSummary.totalHours} />
