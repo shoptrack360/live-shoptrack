@@ -42,6 +42,7 @@ import InstructionsPage from './pages/instructions';
 import TeamHoursReportPage from './pages/team-hours-report';
 import DeliveryReadinessPage from './pages/delivery-readiness';
 import HubPrototype from './pages/hub-prototype';
+import PirBookPage from './pages/pir-book';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -175,6 +176,10 @@ export const routes: RouteObject[] = [
   {
     path: '/reports',
     element: <ReportsPage />,
+  },
+  {
+    path: '/pir-book',
+    element: <PirBookPage />,
   },
   {
     path: '/delivery-readiness',

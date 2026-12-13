@@ -1,6 +1,6 @@
 /**
  * Auto-synced registry of publicly-crawlable routes. Consumed by the
- * /sitemap.xml handler in src/server/entry.ts.
+ * /sitemap.xml handler in src/server/sitemap.ts.
  *
  * DO NOT add or remove paths by hand. Static paths are mirrored here from
  * src/routes.tsx automatically whenever that file is edited (any manual
@@ -63,6 +63,7 @@ export const seoRoutes: SeoRoute[] = [
   { path: "/support-kb", changefreq: "monthly", priority: 0.8 },
   { path: "/platform-guide", changefreq: "monthly", priority: 0.8 },
   { path: "/reports", changefreq: "monthly", priority: 0.8 },
+  { path: "/pir-book", changefreq: "monthly", priority: 0.8 },
   { path: "/delivery-readiness", changefreq: "monthly", priority: 0.8 },
   { path: "/system-overview", changefreq: "monthly", priority: 0.8 },
   { path: "/instructions", changefreq: "monthly", priority: 0.8 },
