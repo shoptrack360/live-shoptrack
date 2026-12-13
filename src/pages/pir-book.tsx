@@ -12,6 +12,8 @@ import {
   Users, Wrench, ClipboardList, ShieldCheck, BarChart3,
   Download, Clock, CheckCircle,
 } from 'lucide-react';
+import { downloadPirPdf } from '@/lib/pirPdfGenerator';
+import type { PirData as PirPdfData } from '@/lib/pirPdfGenerator';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -417,12 +419,7 @@ export default function PirBookPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    const prev = document.title;
-                    document.title = `PIR-${selectedSn}-${new Date().toISOString().slice(0,10)}`;
-                    window.print();
-                    setTimeout(() => { document.title = prev; }, 1000);
-                  }}
+                  onClick={() => { if (data) downloadPirPdf(data as PirPdfData); }}
                   className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-md transition-colors"
                   style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
                   <Download size={13} />

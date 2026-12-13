@@ -1,0 +1,547 @@
+/**
+ * PIR E-Book PDF Generator
+ * Builds a downloadable PDF from PirData using jsPDF.
+ * Pure client-side — no server round-trip needed (data already in state).
+ */
+import { jsPDF } from 'jspdf';
+
+// ── Shared types (mirrored from pir-book.tsx) ─────────────────────────────────
+
+interface AircraftInfo {
+  serialNumber: string;
+  model: string;
+  productLine: string;
+  promiseDeliveryDate: string;
+  deliveryDate: string;
+  active: boolean;
+  createdAt: string;
+}
+
+interface ProductionSummary {
+  totalLaborEntries: number;
+  completedEntries: number;
+  uniqueTasks: number;
+  uniqueTechs: number;
+  totalHours: string;
+  reworkHours: string;
+  reworkCount: number;
+  woEntries: number;
+  ncrCount: number;
+  openNcrs: number;
+  qaApprovals: number;
+  qaApproved: number;
+  qaRework: number;
+  firstPassYield: number | null;
+}
+
+interface LaborRecord {
+  name: string;
+  stampNumber: string;
+  taskNumber: string;
+  workOrder: string;
+  rework: boolean;
+  dateTimeIn: string;
+  dateTimeOut: string;
+  totalHours: string;
+  status: string;
+  qaStatus: string;
+  ncrNumber: string | null;
+}
+
+interface WoEntry {
+  name: string;
+  stampNumber: string;
+  workOrderNumber: string;
+  stepNumber: string;
+  rework: boolean;
+  dateTimeIn: string;
+  dateTimeOut: string;
+  totalHours: string;
+  status: string;
+  qaStatus: string;
+}
+
+interface NcrEntry {
+  ncrNumber: string;
+  ncrOrigin: string;
+  taskNumber: string;
+  workOrder: string;
+  ncDescription: string;
+  ncType: string;
+  severity: string;
+  initiatedBy: string;
+  step1SignedBy: string; step1SignedAt: string;
+  step2SignedBy: string; step2SignedAt: string;
+  disposition: string; dispositionNotes: string;
+  rootCauseCategory: string; rootCauseDescription: string;
+  step3SignedBy: string; step3SignedAt: string;
+  correctiveAction: string; responsibleParty: string; dueDate: string;
+  step4SignedBy: string; step4SignedAt: string;
+  techStamp: string;
+  step5SignedBy: string; step5SignedAt: string;
+  qaApprovalStamp: string;
+  step6SignedBy: string; step6SignedAt: string;
+  ncrStatus: string;
+  createdAt: string;
+}
+
+interface QaEntry {
+  name: string;
+  stampNumber: string;
+  taskNumber: string;
+  ncrNumber: string | null;
+  status: string;
+  dateTime: string;
+}
+
+interface ComplianceSummary {
+  totalHours: string;
+  reworkHours: string;
+  reworkPct: string;
+  openNcrs: number;
+  closedNcrs: number;
+  firstPassYield: string;
+  qaApproved: number;
+  qaRework: number;
+}
+
+export interface PirData {
+  generatedAt: string;
+  aircraft: AircraftInfo;
+  productionSummary: ProductionSummary;
+  laborRecords: LaborRecord[];
+  woLog: WoEntry[];
+  ncrLog: NcrEntry[];
+  qaApprovals: QaEntry[];
+  complianceSummary: ComplianceSummary;
+}
+
+// ── Layout constants ───────────────────────────────────────────────────────────
+
+const PAGE_W = 210;
+const PAGE_H = 297;
+const MARGIN = 14;
+const CONTENT_W = PAGE_W - MARGIN * 2;
+
+// Colors (RGB)
+const C_BG:      [number,number,number] = [10, 11, 15];
+const C_CARD:    [number,number,number] = [22, 24, 32];
+const C_PRIMARY: [number,number,number] = [14, 165, 233];
+const C_TEXT:    [number,number,number] = [240, 242, 246];
+const C_MUTED:   [number,number,number] = [140, 150, 170];
+const C_BORDER:  [number,number,number] = [40, 50, 65];
+const C_REWORK:  [number,number,number] = [234, 88, 12];
+const C_GREEN:   [number,number,number] = [34, 197, 94];
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+
+function safe(v: string | null | undefined): string {
+  return v ?? '—';
+}
+
+function fmtDate(s: string | null | undefined): string {
+  if (!s) return '—';
+  try {
+    return new Date(s).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  } catch { return s; }
+}
+
+// ── PDF builder class ──────────────────────────────────────────────────────────
+
+class PirPdf {
+  private doc: jsPDF;
+  private y: number = MARGIN;
+  private page: number = 1;
+
+  constructor() {
+    this.doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    this.doc.setFillColor(...C_BG);
+    this.doc.rect(0, 0, PAGE_W, PAGE_H, 'F');
+  }
+
+  private newPage() {
+    this.doc.addPage();
+    this.page++;
+    this.doc.setFillColor(...C_BG);
+    this.doc.rect(0, 0, PAGE_W, PAGE_H, 'F');
+    this.y = MARGIN;
+    this.addPageFooter();
+  }
+
+  private checkY(needed: number) {
+    if (this.y + needed > PAGE_H - 16) this.newPage();
+  }
+
+  private addPageFooter() {
+    const footerY = PAGE_H - 8;
+    this.doc.setFontSize(7);
+    this.doc.setTextColor(...C_MUTED);
+    this.doc.text('ShopTrack 360 · PIR E-Book · AS9100 / FAA Compliance Record', MARGIN, footerY);
+    this.doc.text(`Page ${this.page}`, PAGE_W - MARGIN, footerY, { align: 'right' });
+  }
+
+  private heading(text: string, size = 11) {
+    this.checkY(10);
+    this.doc.setFontSize(size);
+    this.doc.setTextColor(...C_PRIMARY);
+    this.doc.setFont('helvetica', 'bold');
+    this.doc.text(text.toUpperCase(), MARGIN, this.y);
+    this.y += size * 0.5 + 2;
+    this.doc.setDrawColor(...C_PRIMARY);
+    this.doc.setLineWidth(0.3);
+    this.doc.line(MARGIN, this.y, MARGIN + CONTENT_W, this.y);
+    this.y += 4;
+  }
+
+  private label(text: string, x: number, y: number, w = 40) {
+    this.doc.setFontSize(7);
+    this.doc.setTextColor(...C_MUTED);
+    this.doc.setFont('helvetica', 'normal');
+    this.doc.text(text.toUpperCase(), x, y, { maxWidth: w });
+  }
+
+  private gap(mm = 4) { this.y += mm; }
+
+  private para(text: string, indent = 0) {
+    const lines = this.doc.splitTextToSize(safe(text), CONTENT_W - indent) as string[];
+    this.checkY(lines.length * 4 + 2);
+    this.doc.setFontSize(8);
+    this.doc.setTextColor(...C_TEXT);
+    this.doc.setFont('helvetica', 'normal');
+    this.doc.text(lines, MARGIN + indent, this.y);
+    this.y += lines.length * 4 + 2;
+  }
+
+  private statGrid(stats: { label: string; value: string | number }[], cols = 4) {
+    const cellW = CONTENT_W / cols;
+    const cellH = 14;
+    const rows = Math.ceil(stats.length / cols);
+    this.checkY(rows * (cellH + 2) + 2);
+    stats.forEach((s, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const x = MARGIN + col * cellW;
+      const y = this.y + row * (cellH + 2);
+      this.doc.setFillColor(...C_CARD);
+      this.doc.roundedRect(x, y, cellW - 1, cellH, 1, 1, 'F');
+      this.doc.setFontSize(6.5);
+      this.doc.setTextColor(...C_MUTED);
+      this.doc.setFont('helvetica', 'normal');
+      this.doc.text(s.label.toUpperCase(), x + 2, y + 4, { maxWidth: cellW - 4 });
+      this.doc.setFontSize(10);
+      this.doc.setTextColor(...C_PRIMARY);
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.text(String(s.value), x + 2, y + 11, { maxWidth: cellW - 4 });
+    });
+    this.y += rows * (cellH + 2) + 2;
+  }
+
+  private table(headers: string[], rows: string[][], colWidths?: number[]) {
+    const widths = colWidths ?? headers.map(() => CONTENT_W / headers.length);
+    const rowH = 6;
+    const headerH = 7;
+
+    this.checkY(headerH + rowH);
+    this.doc.setFillColor(...C_PRIMARY);
+    this.doc.rect(MARGIN, this.y, CONTENT_W, headerH, 'F');
+    let cx = MARGIN + 1;
+    headers.forEach((h, i) => {
+      this.doc.setFontSize(6.5);
+      this.doc.setTextColor(255, 255, 255);
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.text(h.toUpperCase(), cx, this.y + 4.5, { maxWidth: widths[i] - 2 });
+      cx += widths[i];
+    });
+    this.y += headerH;
+
+    rows.forEach((row, ri) => {
+      this.checkY(rowH + 1);
+      if (ri % 2 === 0) {
+        this.doc.setFillColor(...C_CARD);
+        this.doc.rect(MARGIN, this.y, CONTENT_W, rowH, 'F');
+      }
+      cx = MARGIN + 1;
+      row.forEach((cell, ci) => {
+        const isRework = cell === 'Yes';
+        this.doc.setFontSize(6.5);
+        this.doc.setTextColor(...(isRework ? C_REWORK : C_TEXT));
+        this.doc.setFont('helvetica', 'normal');
+        this.doc.text(safe(cell), cx, this.y + 4, { maxWidth: widths[ci] - 2 });
+        cx += widths[ci];
+      });
+      this.y += rowH;
+    });
+
+    this.doc.setDrawColor(...C_BORDER);
+    this.doc.setLineWidth(0.2);
+    this.doc.line(MARGIN, this.y, MARGIN + CONTENT_W, this.y);
+    this.y += 4;
+  }
+
+  private cover(d: PirData) {
+    const cx = PAGE_W / 2;
+
+    this.doc.setFontSize(9);
+    this.doc.setTextColor(...C_PRIMARY);
+    this.doc.setFont('helvetica', 'bold');
+    this.doc.text('PERMANENT INSPECTION RECORDS', cx, 60, { align: 'center' });
+
+    this.doc.setFontSize(28);
+    this.doc.setTextColor(...C_TEXT);
+    this.doc.text(d.aircraft.serialNumber, cx, 75, { align: 'center' });
+
+    this.doc.setFontSize(10);
+    this.doc.setTextColor(...C_MUTED);
+    this.doc.setFont('helvetica', 'normal');
+    this.doc.text(`${d.aircraft.model}  ·  ${d.aircraft.productLine}`, cx, 83, { align: 'center' });
+
+    const infoY = 100;
+    const cols = [
+      { label: 'Product Line', value: d.aircraft.productLine },
+      { label: 'Model', value: d.aircraft.model },
+      { label: 'Promise Delivery', value: fmtDate(d.aircraft.promiseDeliveryDate) },
+      { label: 'Status', value: d.aircraft.active ? 'Active' : 'Delivered' },
+    ];
+    const cw = CONTENT_W / 4;
+    cols.forEach((c, i) => {
+      const x = MARGIN + i * cw;
+      this.doc.setFillColor(...C_CARD);
+      this.doc.roundedRect(x, infoY, cw - 2, 16, 1, 1, 'F');
+      this.doc.setFontSize(6.5);
+      this.doc.setTextColor(...C_MUTED);
+      this.doc.setFont('helvetica', 'normal');
+      this.doc.text(c.label.toUpperCase(), x + 2, infoY + 5, { maxWidth: cw - 4 });
+      this.doc.setFontSize(9);
+      this.doc.setTextColor(...C_TEXT);
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.text(c.value, x + 2, infoY + 12, { maxWidth: cw - 4 });
+    });
+
+    const noteY = 260;
+    this.doc.setFontSize(7.5);
+    this.doc.setTextColor(...C_MUTED);
+    this.doc.setFont('helvetica', 'normal');
+    this.doc.text(`Generated: ${new Date(d.generatedAt).toLocaleString('en-US')}`, cx, noteY, { align: 'center' });
+    this.doc.text('ShopTrack 360  ·  AS9100 / FAA Compliance Record', cx, noteY + 5, { align: 'center' });
+    this.doc.text('This document is a live export — data reflects current database state at time of generation.', cx, noteY + 10, { align: 'center' });
+
+    this.addPageFooter();
+  }
+
+  private section1(ps: ProductionSummary) {
+    this.newPage();
+    this.heading('Section 1 — Production Summary');
+    this.statGrid([
+      { label: 'Total Labor Hours', value: ps.totalHours },
+      { label: 'Rework Hours', value: ps.reworkHours },
+      { label: 'Unique Tasks', value: ps.uniqueTasks },
+      { label: 'Unique Techs', value: ps.uniqueTechs },
+      { label: 'Labor Entries', value: ps.totalLaborEntries },
+      { label: 'Completed', value: ps.completedEntries },
+      { label: 'WO Entries', value: ps.woEntries },
+      { label: 'NCR Count', value: ps.ncrCount },
+      { label: 'Open NCRs', value: ps.openNcrs },
+      { label: 'QA Approvals', value: ps.qaApprovals },
+      { label: 'QA Approved', value: ps.qaApproved },
+      { label: 'First-Pass Yield', value: ps.firstPassYield !== null ? `${ps.firstPassYield}%` : '—' },
+    ]);
+  }
+
+  private section2(a: AircraftInfo) {
+    this.gap(6);
+    this.heading('Section 2 — Aircraft Identity');
+    const half = CONTENT_W / 2;
+    const pairs: [string, string][] = [
+      ['Serial Number', a.serialNumber],
+      ['Model', a.model],
+      ['Product Line', a.productLine],
+      ['Status', a.active ? 'Active' : 'Delivered'],
+      ['Promise Delivery', fmtDate(a.promiseDeliveryDate)],
+      ['Actual Delivery', fmtDate(a.deliveryDate)],
+      ['Record Created', fmtDate(a.createdAt)],
+    ];
+    pairs.forEach((p, i) => {
+      const x = i % 2 === 0 ? MARGIN : MARGIN + half;
+      if (i % 2 === 0) this.checkY(12);
+      this.label(p[0], x, this.y);
+      this.doc.setFontSize(8.5);
+      this.doc.setTextColor(...C_TEXT);
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.text(safe(p[1]), x, this.y + 4.5, { maxWidth: half - 4 });
+      if (i % 2 === 1) this.y += 10;
+    });
+    if (pairs.length % 2 !== 0) this.y += 10;
+  }
+
+  private section3(records: LaborRecord[]) {
+    this.newPage();
+    this.heading(`Section 3 — Team Labor Records  (${records.length})`);
+    if (records.length === 0) { this.para('No labor records found.'); return; }
+    this.table(
+      ['Name', 'Stamp', 'Task', 'W/O', 'In', 'Out', 'Hrs', 'Status', 'QA', 'Rework'],
+      records.map(r => [
+        r.name, r.stampNumber, r.taskNumber, r.workOrder,
+        fmtDate(r.dateTimeIn), fmtDate(r.dateTimeOut),
+        r.totalHours, r.status, r.qaStatus,
+        r.rework ? 'Yes' : 'No',
+      ]),
+      [28, 14, 16, 16, 20, 20, 10, 16, 12, 10],
+    );
+  }
+
+  private section4(entries: WoEntry[]) {
+    this.newPage();
+    this.heading(`Section 4 — Work Order Log  (${entries.length})`);
+    if (entries.length === 0) { this.para('No work order entries found.'); return; }
+    this.table(
+      ['Name', 'Stamp', 'W/O', 'Step', 'In', 'Out', 'Hrs', 'Status', 'QA', 'Rework'],
+      entries.map(e => [
+        e.name, e.stampNumber, e.workOrderNumber, e.stepNumber,
+        fmtDate(e.dateTimeIn), fmtDate(e.dateTimeOut),
+        e.totalHours, e.status, e.qaStatus,
+        e.rework ? 'Yes' : 'No',
+      ]),
+      [28, 14, 20, 12, 20, 20, 10, 16, 12, 10],
+    );
+  }
+
+  private section5(ncrs: NcrEntry[]) {
+    this.newPage();
+    this.heading(`Section 5 — NCR Log & Closed Forms  (${ncrs.length})`);
+    if (ncrs.length === 0) { this.para('No NCR records found.'); return; }
+
+    ncrs.forEach((n, idx) => {
+      this.checkY(60);
+      this.doc.setFillColor(...C_CARD);
+      this.doc.roundedRect(MARGIN, this.y, CONTENT_W, 8, 1, 1, 'F');
+      this.doc.setFontSize(8);
+      this.doc.setTextColor(...C_PRIMARY);
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.text(`NCR ${idx + 1}  —  ${n.ncrNumber}`, MARGIN + 2, this.y + 5.5);
+      const statusColor: [number,number,number] = n.ncrStatus === 'CLOSED' ? C_GREEN : C_REWORK;
+      this.doc.setTextColor(...statusColor);
+      this.doc.text(n.ncrStatus, MARGIN + CONTENT_W - 2, this.y + 5.5, { align: 'right' });
+      this.y += 10;
+
+      const half = CONTENT_W / 2;
+      const fields: [string, string][] = [
+        ['NCR Number', n.ncrNumber],
+        ['Origin', n.ncrOrigin],
+        ['Task', n.taskNumber],
+        ['Work Order', n.workOrder],
+        ['Type', n.ncType],
+        ['Severity', n.severity],
+        ['Initiated By', n.initiatedBy],
+        ['Created', fmtDate(n.createdAt)],
+      ];
+      fields.forEach((f, i) => {
+        const x = i % 2 === 0 ? MARGIN : MARGIN + half;
+        if (i % 2 === 0) this.checkY(10);
+        this.label(f[0], x, this.y);
+        this.doc.setFontSize(8);
+        this.doc.setTextColor(...C_TEXT);
+        this.doc.setFont('helvetica', 'bold');
+        this.doc.text(safe(f[1]), x, this.y + 4.5, { maxWidth: half - 4 });
+        if (i % 2 === 1) this.y += 10;
+      });
+      if (fields.length % 2 !== 0) this.y += 10;
+
+      this.checkY(14);
+      this.doc.setFontSize(7);
+      this.doc.setTextColor(...C_MUTED);
+      this.doc.text('DESCRIPTION', MARGIN, this.y);
+      this.y += 4;
+      this.para(n.ncDescription, 0);
+
+      const sigs: [string, string, string][] = [
+        ['Step 1 — Initiation', n.step1SignedBy, n.step1SignedAt],
+        ['Step 2 — Disposition', n.step2SignedBy, n.step2SignedAt],
+        ['Step 3 — Root Cause', n.step3SignedBy, n.step3SignedAt],
+        ['Step 4 — Corrective Action', n.step4SignedBy, n.step4SignedAt],
+        ['Step 6 — QA Close', n.step6SignedBy, n.step6SignedAt],
+      ];
+      this.checkY(8 + sigs.length * 6);
+      this.doc.setFontSize(7);
+      this.doc.setTextColor(...C_MUTED);
+      this.doc.text('SIGNATURES', MARGIN, this.y);
+      this.y += 4;
+      sigs.forEach(([step, by, at]) => {
+        this.checkY(6);
+        this.doc.setFontSize(7);
+        this.doc.setTextColor(...C_MUTED);
+        this.doc.text(step, MARGIN, this.y);
+        const sigColor: [number,number,number] = by ? C_GREEN : C_MUTED;
+        this.doc.setTextColor(...sigColor);
+        this.doc.text(by ? `${by}  ${fmtDate(at)}` : 'Not signed', MARGIN + 60, this.y);
+        this.y += 5.5;
+      });
+
+      this.gap(6);
+      if (idx < ncrs.length - 1) {
+        this.doc.setDrawColor(...C_BORDER);
+        this.doc.setLineWidth(0.2);
+        this.doc.line(MARGIN, this.y, MARGIN + CONTENT_W, this.y);
+        this.y += 4;
+      }
+    });
+  }
+
+  private section6(entries: QaEntry[]) {
+    this.newPage();
+    this.heading(`Section 6 — QA Approvals  (${entries.length})`);
+    if (entries.length === 0) { this.para('No QA approval records found.'); return; }
+    this.table(
+      ['Inspector', 'Stamp', 'Task', 'NCR', 'Status', 'Date'],
+      entries.map(e => [
+        e.name, e.stampNumber, e.taskNumber,
+        e.ncrNumber ?? '—', e.status, fmtDate(e.dateTime),
+      ]),
+      [40, 18, 22, 22, 22, 28],
+    );
+  }
+
+  private section7(cs: ComplianceSummary) {
+    this.newPage();
+    this.heading('Section 7 — Compliance Summary');
+    this.statGrid([
+      { label: 'Total Hours', value: cs.totalHours },
+      { label: 'Rework Hours', value: cs.reworkHours },
+      { label: 'Rework %', value: cs.reworkPct },
+      { label: 'First-Pass Yield', value: cs.firstPassYield },
+      { label: 'Open NCRs', value: cs.openNcrs },
+      { label: 'Closed NCRs', value: cs.closedNcrs },
+      { label: 'QA Approved', value: cs.qaApproved },
+      { label: 'QA Rework', value: cs.qaRework },
+    ]);
+
+    this.gap(4);
+    this.heading('Compliance Statement', 9);
+    this.para(
+      'This Permanent Inspection Record (PIR) E-Book was generated by ShopTrack 360 and ' +
+      'represents a complete, unaltered export of all production, quality, and compliance data ' +
+      'recorded for the above aircraft serial number. All labor entries, work order logs, ' +
+      'non-conformance records, and QA approvals are sourced directly from the live production ' +
+      'database at the time of generation. This document is intended for AS9100 and FAA ' +
+      'regulatory compliance purposes.'
+    );
+  }
+
+  build(d: PirData): jsPDF {
+    this.cover(d);
+    this.section1(d.productionSummary);
+    this.section2(d.aircraft);
+    this.section3(d.laborRecords);
+    this.section4(d.woLog);
+    this.section5(d.ncrLog);
+    this.section6(d.qaApprovals);
+    this.section7(d.complianceSummary);
+    return this.doc;
+  }
+}
+
+export function downloadPirPdf(data: PirData): void {
+  const pdf = new PirPdf().build(data);
+  const sn = data.aircraft.serialNumber.replace(/[^a-zA-Z0-9-]/g, '_');
+  const date = new Date().toISOString().slice(0, 10);
+  pdf.save(`PIR-${sn}-${date}.pdf`);
+}
