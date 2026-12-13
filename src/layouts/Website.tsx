@@ -71,12 +71,15 @@ export default function Website({
   };
 
   return (
-    <div className={cn(
-      layout.minHeight !== false && "min-h-screen",
-      getBackgroundClass(),
-      "flex flex-col w-full overflow-x-hidden",
-      className
-    )}>
+    <div
+      className={cn(
+        layout.minHeight !== false && "min-h-screen",
+        getBackgroundClass(),
+        "flex flex-col w-full overflow-x-hidden",
+        className
+      )}
+      style={{ background: 'hsl(var(--background))' }}
+    >
       {children}
     </div>
   );
