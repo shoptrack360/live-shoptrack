@@ -16956,6 +16956,28 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "ccf77393-6fc4-468c-ad52-1114acc7ec3b",
       "storedUploadFilename": "e8miftci25_1797119224341_file_TiK4GJRuR3.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#FFA500",
+        "#4A90E2",
+        "#1A1A1A",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a dark-themed application menu showing navigation sections (Timesheet, QA, NCR, Receiving, Compliance, Forms) with various report and task options. Provides visual reference for UI structure and color scheme.",
+      "fileName": "screenshot-2026-12-13T18-28-10.jpg",
+      "classifiedAt": 1797186503402,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "444c84e9-d9ca-42a0-b9ba-a8a2d2b06e37",
+      "storedUploadFilename": "e8miftci25_1797186490610_file_KCA8zVlvx4.jpg"
     }
   ]
 }

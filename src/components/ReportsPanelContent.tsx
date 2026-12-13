@@ -409,6 +409,7 @@ export default function ReportsPanelContent({
     { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
     { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] },
     { group: 'Forms', ids: ['ncr-form', 'wo-form'] },
+    { group: 'Build Records', ids: ['pir-book'] },
   ] as { group: string; ids: string[] }[];
 
   const DASH_LINKS = [
