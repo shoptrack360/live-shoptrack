@@ -1,7 +1,7 @@
 {
   "taskTrackerButton": "⚡ TASK TIMESHEET TRACKER",
   "qaTrackerButton": "🛡️ QA APPROVAL TRACKER",
-  "guideTitle": "🧭 VISITOR SIMULATION GUIDE",
+  "guideTitle": "🧭 VISITOR GUIDE",
   "metrics": [
     {
       "id": "m1",
@@ -35,23 +35,23 @@
   "guideInstructions": [
     {
       "id": "g1",
-      "text": "Step 1 — You are now inside the ShopTrack 360 workspace. The metric strip above reflects live operational KPIs: active jobs, open NCRs, floor hours logged, and QA pass rate."
+      "text": "Step 1 — You are now inside the ShopTrack 360 workspace. The KPI strip above shows live floor metrics: Rework Hours, Open NCRs, Productivity, and QA 1st Pass %. These update in real time from the database."
     },
     {
       "id": "g2",
-      "text": "Step 2 — Click ⚡ TASK TIMESHEET TRACKER to open the time-entry module where floor staff log job codes and hours against work orders."
+      "text": "Step 2 — The left rail contains quick-action buttons for each operational module. Use them to clock into a task, open the QA tracker, access the NCR workflow, or navigate to planning and admin areas."
     },
     {
       "id": "g3",
-      "text": "Step 3 — Click 🛡️ QA APPROVAL TRACKER to access the quality assurance queue, review inspection results, and approve or flag items for re-inspection."
+      "text": "Step 3 — The Trackers section in the main panel provides access to all active modules: Task Timesheet, QA Approval, NCR Workflow, Receiving Inspection, WO Tracker, and more."
     },
     {
       "id": "g4",
-      "text": "Step 4 — Use the ADMIN button (admin role) to access the audit log and user management panel, or PRODUCT PLANNING to manage aircraft, tasks, and work orders."
+      "text": "Step 4 — The Reports section links directly to the full report library and key report shortcuts: Task Timesheet, Actual Hours, and QA Live Data. Use filter chips inside each report to narrow by S/N, task, or work order."
     },
     {
       "id": "g5",
-      "text": "Step 5 — Click any Report Shortcut button in the right panel to jump directly to that report. Use the filter chips to narrow results by Aircraft S/N, Task #, Work Order, or PO number."
+      "text": "Step 5 — Use the ADMIN button (admin/owner role) to manage users, review the audit log, and configure the system. Use PRODUCT PLANNING to manage aircraft serial numbers, tasks, and work orders."
     }
   ]
 }
