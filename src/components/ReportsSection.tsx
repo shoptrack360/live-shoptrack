@@ -1,5 +1,6 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
+import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail, Printer, Warehouse, Users, BookOpen } from 'lucide-react';
 
@@ -242,6 +243,7 @@ type FilterKey = keyof FilterState;
 // ─── PIR E-Book link card ────────────────────────────────────────────────────
 
 export function PirBookLinkCard() {
+  const navigate = useNavigate();
   return (
     <div className="flex flex-col items-center justify-center h-full py-16 px-8 text-center">
       <div className="rounded-xl p-8 max-w-md w-full"
@@ -260,13 +262,13 @@ export function PirBookLinkCard() {
           Generate a complete per-S/N record package — labor, WO log, closed NCRs, QA approvals,
           and compliance summary — with signature blocks. AS9100 / FAA ready. Print or download as PDF.
         </p>
-        <a
-          href="/pir-book"
+        <button
+          onClick={() => navigate('/pir-book')}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-mono font-bold transition-all"
           style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
           <BookOpen size={15} />
           Open PIR E-Book
-        </a>
+        </button>
         <p className="text-[9px] font-mono mt-4 opacity-40" style={{ color: 'hsl(var(--muted-foreground))' }}>
           Opens in the same tab · Session required
         </p>

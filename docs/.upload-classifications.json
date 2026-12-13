@@ -17089,6 +17089,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "2f23066e-1d0d-48b2-9200-31f534bdff54",
       "storedUploadFilename": "e8miftci25_1797191746684_file_qzOIQfkDoH.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a reporting dashboard showing a PIR E-Book interface with a modal dialog. User is reporting a technical issue (white flash on click) and requesting troubleshooting support, not asking for this image to be placed on the site.",
+      "fileName": "screenshot-2026-12-13T20-21-30.jpg",
+      "classifiedAt": 1797193473750,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "f78483ad-4718-4a59-9d65-abb21a8ddc6a",
+      "storedUploadFilename": "e8miftci25_1797193290689_file_C4lVf4suFj.jpg"
     }
   ]
 }
