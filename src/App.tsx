@@ -17,7 +17,7 @@ const CookieBanner = lazy(() =>
 );
 
 const SpinnerFallback = () => (
-  <div className="flex justify-center py-8 h-screen items-center">
+  <div className="flex justify-center py-8 h-screen items-center" style={{ background: 'hsl(var(--background))' }}>
     <Spinner />
   </div>
 );
