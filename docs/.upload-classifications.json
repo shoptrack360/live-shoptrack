@@ -17250,6 +17250,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "5cfa5dbb-dcc3-438e-b0b4-f60070d9d18d",
       "storedUploadFilename": "e8miftci25_1797262682439_file_kKhVW5Gfk3.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "GitHub pull request diff showing changes to a JSON classification schema file (docs/upload-classifications.json). The diff adds a new object with spec-driven variant, design_spec classification, and null values for design direction, content structure, and asset role, along with metadata fields. This is a technical documentation/reference screenshot, not a website design asset.",
+      "fileName": "screenshot-2026-12-14T15-44-04.jpg",
+      "classifiedAt": 1797263082980,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "eec4da5e-3b95-4c00-b3a7-0f4db00e615f",
+      "storedUploadFilename": "e8miftci25_1797263045038_file_ZOYLqZ0NJR.jpg"
     }
   ]
 }
