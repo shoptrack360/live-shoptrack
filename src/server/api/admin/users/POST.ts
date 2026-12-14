@@ -4,7 +4,7 @@ import { db } from '../../../db/index.js';
 import { users } from '../../../db/schema.js';
 import { logAudit } from '../../../lib/audit.js';
 import { getTenant } from '../../../middleware/tenant.js';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
 const ADMIN_ROLES = ['admin', 'system', 'owner'];
 
@@ -16,7 +16,7 @@ export default async function handler(req: Request, res: Response) {
     const tenant = getTenant(res);
 
     // ── Auth guard: admin/system/owner only ───────────────────────────────────
-    const session = validatePortalToken(req.headers['x-portal-token']);
+    const session = await validatePortalTokenAsync(req.headers['x-portal-token']);
     if (!session || !ADMIN_ROLES.includes(session.role)) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'Admin access required' });
     }

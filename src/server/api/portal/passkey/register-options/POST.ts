@@ -10,7 +10,7 @@ import { generateRegistrationOptions } from '@simplewebauthn/server';
 import { db } from '../../../../db/index.js';
 import { users } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
-import { validatePortalToken } from '../../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../../lib/portal-sessions.js';
 import { getTenant } from '../../../../middleware/tenant.js';
 
 // In-memory challenge store: username → { challenge, expires }
@@ -22,7 +22,7 @@ const RP_ID_HEADER = 'x-forwarded-host';
 export default async function handler(req: Request, res: Response) {
   try {
     const token = (req.headers.authorization ?? '').replace('Bearer ', '').trim();
-    const session = validatePortalToken(token);
+    const session = await validatePortalTokenAsync(token);
     if (!session) return res.status(401).json({ error: 'UNAUTHORIZED', message: 'Invalid or expired session' });
 
     const tenant = getTenant(res);

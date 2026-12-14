@@ -12,11 +12,11 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { users, userModuleAccess } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const session = validatePortalToken(req.headers['x-portal-token']);
+    const session = await validatePortalTokenAsync(req.headers['x-portal-token']);
     if (!session) {
       return res.status(401).json({ error: 'PORTAL_AUTH_REQUIRED', approved: false });
     }

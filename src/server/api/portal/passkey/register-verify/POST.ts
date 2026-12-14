@@ -10,7 +10,7 @@ import { db } from '../../../../db/index.js';
 import { users } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
-import { validatePortalToken } from '../../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../../lib/portal-sessions.js';
 import { getTenant } from '../../../../middleware/tenant.js';
 import { registrationChallenges } from '../register-options/POST.js';
 import { logAudit } from '../../../../lib/audit.js';
@@ -20,7 +20,7 @@ const RP_ID_HEADER = 'x-forwarded-host';
 export default async function handler(req: Request, res: Response) {
   try {
     const token = (req.headers.authorization ?? '').replace('Bearer ', '').trim();
-    const session = validatePortalToken(token);
+    const session = await validatePortalTokenAsync(token);
     if (!session) return res.status(401).json({ error: 'UNAUTHORIZED' });
 
     const tenant = getTenant(res);

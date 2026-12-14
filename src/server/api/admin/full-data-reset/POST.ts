@@ -17,7 +17,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
 // Tables with tenant_id — scoped delete
 const TENANT_SCOPED = [
@@ -68,7 +68,7 @@ export default async function handler(req: Request, res: Response) {
   const tenant = getTenant(res);
   const rawHeader = req.headers['x-portal-token'];
   const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
-  const session = validatePortalToken(portalToken);
+  const session = await validatePortalTokenAsync(portalToken);
 
   if (!session || !['owner', 'system', 'admin'].includes(session.role.toLowerCase())) {
     return res.status(403).json({ error: 'Forbidden — owner/system/admin only' });

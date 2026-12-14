@@ -12,13 +12,13 @@ import { db } from '../../../db/index.js';
 import { users } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { issueQrToken } from '../../../lib/qr-tokens.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
     // Require admin portal session
-    const session = validatePortalToken(req.headers['x-portal-token']);
+    const session = await validatePortalTokenAsync(req.headers['x-portal-token']);
     if (!session) {
       return res.status(401).json({ error: 'PORTAL_AUTH_REQUIRED', message: 'Valid portal session required' });
     }

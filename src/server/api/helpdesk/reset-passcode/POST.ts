@@ -13,7 +13,7 @@ import bcrypt from 'bcryptjs';
 import { db } from '../../../db/index.js';
 import { users } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { logAudit } from '../../../lib/audit.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -25,7 +25,7 @@ export default async function handler(req: Request, res: Response) {
 
     // Validate caller session
     const token = req.headers['x-portal-token'];
-    const session = validatePortalToken(token);
+    const session = await validatePortalTokenAsync(token);
     if (!session) {
       return res.status(401).json({ error: 'PORTAL_AUTH_REQUIRED', message: 'Valid portal session required' });
     }

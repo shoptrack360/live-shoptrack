@@ -10,7 +10,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';
-import { validatePortalToken } from '../../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../../lib/portal-sessions.js';
 import { sendEmail } from '../../../../email.js';
 
 function extractRows(result: unknown): Array<Record<string, unknown>> {
@@ -22,7 +22,7 @@ function extractRows(result: unknown): Array<Record<string, unknown>> {
 export default async function handler(req: Request, res: Response) {
   try {
     const token = (req.headers['x-portal-token'] as string | undefined) ?? '';
-    const session = validatePortalToken(token);
+    const session = await validatePortalTokenAsync(token);
     if (!session) return res.status(401).json({ error: 'UNAUTHORIZED' });
 
     const tenant = getTenant(res);

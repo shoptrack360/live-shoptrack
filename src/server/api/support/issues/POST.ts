@@ -7,7 +7,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -19,7 +19,7 @@ export default async function handler(req: Request, res: Response) {
     }
 
     const token = req.headers['x-portal-token'];
-    const session = validatePortalToken(token);
+    const session = await validatePortalTokenAsync(token);
     const reportedBy = session?.username ?? 'unknown';
     const tName = tenantName?.trim() ?? '';
 

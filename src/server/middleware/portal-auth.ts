@@ -10,11 +10,11 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
-import { validatePortalToken } from '../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../lib/portal-sessions.js';
 
-export function requirePortalAuth(req: Request, res: Response, next: NextFunction): void {
+export async function requirePortalAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const token = req.headers['x-portal-token'];
-  const session = validatePortalToken(token);
+  const session = await validatePortalTokenAsync(token);
   if (!session) {
     res.status(401).json({ error: 'PORTAL_AUTH_REQUIRED', message: 'Valid portal session required' });
     return;
