@@ -17465,6 +17465,40 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "a7df70e7-182f-49a4-a997-48b8e72123f2",
       "storedUploadFilename": "e8miftci25_1797287631466_file_XdyNe1ptKL.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance reporting dashboard showing NCR (Non-Conformance Report) data with filters, timesheets, and QA metrics. User is providing this as a reference to identify data inconsistencies and missing columns for debugging purposes.",
+      "fileName": "screenshot-2026-12-14T23-09-57.jpg",
+      "classifiedAt": 1797290167389,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "c19d0903-26af-4838-8ff9-ef65615b8871",
+      "storedUploadFilename": "e8miftci25_1797289797923_file_uZ_02sZEde.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an aircraft maintenance reporting dashboard showing NCR (Non-Conformance Report) logs, task timesheets, and QA metrics. The user is providing this as a reference to identify data inconsistencies and missing UI elements (NCR number column) that need to be corrected in the build.",
+      "fileName": "screenshot-2026-12-14T23-09-17.jpg",
+      "classifiedAt": 1797290167474,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "c19d0903-26af-4838-8ff9-ef65615b8871",
+      "storedUploadFilename": "e8miftci25_1797289758059_file_qtzxLI9ivG.jpg"
     }
   ]
 }

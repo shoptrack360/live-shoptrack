@@ -159,6 +159,7 @@ interface QaNcrRow {
 interface NcrLogRow {
   id: number;
   aircraftNumber: string;
+  ncrNumber: string | null;
   taskNumber: string;
   rev: string;
   team: string | null;
@@ -1158,13 +1159,14 @@ export function NcrLogReport({ filters, period }: {filters: FilterState;period: 
 
   return (
     <ReportTable
-      columns={['Aircraft S/N #', 'Task', 'Rev', 'Team', 'Kit #', 'Actual Hours', 'Status', 'QA Approved']}
+      columns={['Aircraft S/N #', 'NCR Number', 'Task', 'Rev', 'Team', 'Kit #', 'Actual Hours', 'Status', 'QA Approved']}
       empty={rows.length === 0}>
       
       {rows.map((row, ri) =>
       <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
           <RowNum n={ri} />
           <TCell>{row.aircraftNumber}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.ncrNumber ?? '—'}</TCell>
           <TCell>{row.taskNumber}</TCell>
           <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.rev}</TCell>
           <TCell>{row.team ?? '—'}</TCell>
