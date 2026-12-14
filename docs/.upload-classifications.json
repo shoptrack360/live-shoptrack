@@ -17374,6 +17374,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "03f18903-e31d-4a17-bc91-b3bcbda9ba01",
       "storedUploadFilename": "e8miftci25_1797285160175_file_PxfMqk54k_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an NCR workflow Gantt chart showing project timelines across multiple serial numbers (S/N QF-2001 through QF-2009) with various workflow stages (Closed, QA Appr, Correction, Mfg Plan, MRB Eng, Mfg Eng, Description). The user is referencing this chart to point out an issue that was not corrected across all serial numbers.",
+      "fileName": "screenshot-2026-12-14T22-00-41.jpg",
+      "classifiedAt": 1797285655945,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "fcd61a19-d4a4-4ae4-bfdd-15a336ef2599",
+      "storedUploadFilename": "e8miftci25_1797285523243_file_S9u90jeloI.jpg"
     }
   ]
 }
