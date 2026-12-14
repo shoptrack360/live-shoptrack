@@ -17233,6 +17233,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "141050d7-46be-4a6d-a386-bb3fed5e54a7",
       "storedUploadFilename": "e8miftci25_1797262496097_file_avIKDLS4ok.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "GitHub personal access token configuration interface showing OAuth scopes and permissions. This is a technical documentation/reference screenshot, not a website design asset.",
+      "fileName": "screenshot-2026-12-14T15-38-02.jpg",
+      "classifiedAt": 1797262687034,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "5cfa5dbb-dcc3-438e-b0b4-f60070d9d18d",
+      "storedUploadFilename": "e8miftci25_1797262682439_file_kKhVW5Gfk3.jpg"
     }
   ]
 }
