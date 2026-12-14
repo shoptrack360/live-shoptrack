@@ -17442,6 +17442,29 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "80eb83db-2960-4d3a-8a48-6dc90e1471b0",
       "storedUploadFilename": "e8miftci25_1797286199417_file_278NPdKuL9.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00d4ff",
+        "#9d4edd",
+        "#00f5a0",
+        "#ffa500",
+        "#ff006e"
+      ],
+      "extractedPages": null,
+      "summary": "An NCR (Non-Conformance Report) workflow diagram showing process steps across multiple quarters (QF-2001 through QF-2010) with six workflow tracks (QA Appr, Correction, Mfg Plan, MRB Eng, Mfg Eng, Description). The user is referencing this as supporting data for a discussion, not requesting it be placed on a website.",
+      "fileName": "screenshot-2026-12-14T22-33-51.jpg",
+      "classifiedAt": 1797287856174,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "a7df70e7-182f-49a4-a997-48b8e72123f2",
+      "storedUploadFilename": "e8miftci25_1797287631466_file_XdyNe1ptKL.jpg"
     }
   ]
 }
