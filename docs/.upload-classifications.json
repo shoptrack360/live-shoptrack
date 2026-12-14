@@ -17306,6 +17306,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "276ce183-15a1-41db-a3ac-b464f0cadce3",
       "storedUploadFilename": "e8miftci25_1797264014816_file_UIE7fw6lQR.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a dashboard chart showing schedule attainment (actual vs planned hours per S/N) with a data visualization question. The user is asking for interpretation/feedback, not requesting any site build or asset placement.",
+      "fileName": "screenshot-2026-12-14T21-28-21.jpg",
+      "classifiedAt": 1797283766755,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "4fc1e567-60cb-486e-a1b8-6919ff4b037f",
+      "storedUploadFilename": "e8miftci25_1797283702442_file_t30GEkW3vb.jpg"
     }
   ]
 }
