@@ -17499,6 +17499,52 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "c19d0903-26af-4838-8ff9-ef65615b8871",
       "storedUploadFilename": "e8miftci25_1797289758059_file_qtzxLI9ivG.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": [
+        "NCR Module",
+        "QA NCR log",
+        "NCR report",
+        "all reports page"
+      ],
+      "summary": "Screenshot of an NCR (Non-Conformance Report) log module showing task tracking and status management. User intends this as a reference for building QA NCR log and NCR report functionality across the site.",
+      "fileName": "screenshot-2026-12-14T23-19-46.jpg",
+      "classifiedAt": 1797290721373,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "f767ba0b-87c6-450a-996e-8406da9ade52",
+      "storedUploadFilename": "e8miftci25_1797290386644_file_xMdIUNfV9S.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": [
+        "NCR Module",
+        "Shop NCR",
+        "Receiving NCR",
+        "QA NCR log",
+        "NCR report",
+        "All Reports page"
+      ],
+      "summary": "Screenshot of an NCR (Non-Conformance Report) log module showing a data table with NCR records, statuses, and metadata. The user is providing this as a reference to drive the logic and structure for QA NCR log and NCR report pages in the site build.",
+      "fileName": "screenshot-2026-12-14T23-23-02.jpg",
+      "classifiedAt": 1797290721586,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "f767ba0b-87c6-450a-996e-8406da9ade52",
+      "storedUploadFilename": "e8miftci25_1797290582861_file_YFEW4hJqOK.jpg"
     }
   ]
 }

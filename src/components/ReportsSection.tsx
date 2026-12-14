@@ -149,11 +149,20 @@ interface QaNcrRow {
   aircraftNumber: string;
   ncrNumber: string;
   taskNumber: string;
-  disposition: string;
+  workOrder: string | null;
+  initiatedBy: string | null;
+  ncType: string | null;
+  severity: string | null;
+  disposition: string | null;
+  stepStatus: string | null;
+  ncrStatus: string | null;
   mrbEngineer: string | null;
   techStamp: string | null;
   approvalDate: string | null;
   qaApprovalStamp: string | null;
+  supersedes: string | null;
+  supersededBy: string | null;
+  createdAt: string | null;
 }
 
 interface NcrLogRow {
@@ -161,12 +170,16 @@ interface NcrLogRow {
   aircraftNumber: string;
   ncrNumber: string | null;
   taskNumber: string;
-  rev: string;
-  team: string | null;
-  kitNumber: string | null;
-  actualHours: string | null;
-  status: string;
-  qaApproved: string | null;
+  workOrder: string | null;
+  initiatedBy: string | null;
+  ncType: string | null;
+  severity: string | null;
+  disposition: string | null;
+  stepStatus: string | null;
+  ncrStatus: string | null;
+  supersedes: string | null;
+  supersededBy: string | null;
+  createdAt: string | null;
 }
 
 interface StockroomInventoryRow {
@@ -1057,22 +1070,29 @@ export function QaNcrReport({ filters, period }: {filters: FilterState;period: P
 
   return (
     <ReportTable
-      columns={['Aircraft S/N #', 'NCR Number', 'Task Number', 'Disposition', 'MRB Engineer', 'Tech Stamp', 'Approval Date', 'QA Approval Stamp']}
+      columns={['NCR #', 'Aircraft S/N', 'Task #', 'WO #', 'Initiated By', 'NC Type', 'Severity', 'Disposition', 'Step / Status', 'Supersedes', 'Superseded By', 'Created']}
       empty={rows.length === 0}>
       
-      {rows.map((row, ri) =>
-      <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+      {rows.map((row, ri) => {
+        const isOpen = (row.ncrStatus ?? '').toUpperCase() !== 'CLOSED';
+        return (
+        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
           <RowNum n={ri} />
+          <TCell color="hsl(var(--primary))">{row.ncrNumber}</TCell>
           <TCell>{row.aircraftNumber}</TCell>
-          <TCell color="hsl(var(--muted-foreground))">{row.ncrNumber}</TCell>
-          <TCell>{row.taskNumber}</TCell>
-          <TCell color={statusColor(row.disposition)} bold>{row.disposition}</TCell>
-          <TCell>{row.mrbEngineer ?? '—'}</TCell>
-          <TCell>{row.techStamp ?? '—'}</TCell>
-          <TCell>{row.approvalDate ? fmtDate(row.approvalDate) : '—'}</TCell>
-          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.qaApprovalStamp ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.taskNumber}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.workOrder ?? '—'}</TCell>
+          <TCell>{row.initiatedBy ?? '—'}</TCell>
+          <TCell>{row.ncType ?? '—'}</TCell>
+          <TCell color={row.severity === 'Critical' ? 'hsl(var(--destructive))' : row.severity === 'Major' ? 'hsl(var(--warning))' : undefined}>{row.severity ?? '—'}</TCell>
+          <TCell>{row.disposition ?? '—'}</TCell>
+          <TCell color={isOpen ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--portal-status-green))'}>{row.stepStatus ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.supersedes ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.supersededBy ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.createdAt ? fmtDt(row.createdAt) : '—'}</TCell>
         </tr>
-      )}
+        );
+      })}
     </ReportTable>);
 
 }
@@ -1159,23 +1179,29 @@ export function NcrLogReport({ filters, period }: {filters: FilterState;period: 
 
   return (
     <ReportTable
-      columns={['Aircraft S/N #', 'NCR Number', 'Task', 'Rev', 'Team', 'Kit #', 'Actual Hours', 'Status', 'QA Approved']}
+      columns={['NCR #', 'Aircraft S/N', 'Task #', 'WO #', 'Initiated By', 'NC Type', 'Severity', 'Disposition', 'Step / Status', 'Supersedes', 'Superseded By', 'Created']}
       empty={rows.length === 0}>
       
-      {rows.map((row, ri) =>
-      <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+      {rows.map((row, ri) => {
+        const isOpen = (row.ncrStatus ?? '').toUpperCase() !== 'CLOSED';
+        return (
+        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
           <RowNum n={ri} />
+          <TCell color="hsl(var(--primary))">{row.ncrNumber ?? '—'}</TCell>
           <TCell>{row.aircraftNumber}</TCell>
-          <TCell color="hsl(var(--muted-foreground))">{row.ncrNumber ?? '—'}</TCell>
-          <TCell>{row.taskNumber}</TCell>
-          <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.rev}</TCell>
-          <TCell>{row.team ?? '—'}</TCell>
-          <TCell color="hsl(var(--muted-foreground))">{row.kitNumber ?? '—'}</TCell>
-          <TCell>{row.actualHours ? `${row.actualHours}h` : '—'}</TCell>
-          <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
-          <TCell color={row.qaApproved ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.4)'}>{row.qaApproved ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.taskNumber}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.workOrder ?? '—'}</TCell>
+          <TCell>{row.initiatedBy ?? '—'}</TCell>
+          <TCell>{row.ncType ?? '—'}</TCell>
+          <TCell color={row.severity === 'Critical' ? 'hsl(var(--destructive))' : row.severity === 'Major' ? 'hsl(var(--warning))' : undefined}>{row.severity ?? '—'}</TCell>
+          <TCell>{row.disposition ?? '—'}</TCell>
+          <TCell color={isOpen ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--portal-status-green))'}>{row.stepStatus ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.supersedes ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.supersededBy ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.createdAt ? fmtDt(row.createdAt) : '—'}</TCell>
         </tr>
-      )}
+        );
+      })}
     </ReportTable>);
 
 }

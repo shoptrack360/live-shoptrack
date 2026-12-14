@@ -87,12 +87,24 @@ export default async function handler(req: Request, res: Response) {
         status:          ncrWorkflow.ncrStatus,
         currentStep:     ncrWorkflow.currentStep,
         initiatedBy:     ncrWorkflow.initiatedBy,
+        supersedes:      ncrWorkflow.supersedes,
+        supersededBy:    ncrWorkflow.supersededBy,
         createdAt:       ncrWorkflow.createdAt,
       })
       .from(ncrWorkflow)
       .where(and(...conditions))
       .orderBy(desc(ncrWorkflow.createdAt))
       .limit(500);
+
+    const STEP_LABELS: Record<number, string> = {
+      1: 'Step 1 — Description',
+      2: 'Step 2 — Mfg Eng',
+      3: 'Step 3 — MRB Eng',
+      4: 'Step 4 — Mfg Plan',
+      5: 'Step 5 — Correction',
+      6: 'Step 6 — QA Appr',
+      7: 'Closed',
+    };
 
     res.json(rows.map((r) => ({
       id:               r.id,
@@ -109,8 +121,12 @@ export default async function handler(req: Request, res: Response) {
       qaApprovalStamp:  r.qaApprovalStamp ?? null,
       approvalDate:     r.step6SignedAt ?? null,
       ncrStatus:        r.status,
-      currentStep:      r.currentStep,
+      stepStatus:       (r.status ?? '').toUpperCase() === 'CLOSED'
+                          ? 'Closed'
+                          : STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`,
       initiatedBy:      r.initiatedBy,
+      supersedes:       r.supersedes ?? null,
+      supersededBy:     r.supersededBy ?? null,
       reportedDate:     r.createdAt,
       createdAt:        r.createdAt,
     })));

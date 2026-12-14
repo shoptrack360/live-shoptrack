@@ -50,42 +50,57 @@ export default async function handler(req: Request, res: Response) {
 
     const rows = await db
       .select({
-        id:             ncrWorkflow.id,
-        aircraftNumber: ncrWorkflow.aircraftSN,
-        ncrNumber:      ncrWorkflow.ncrNumber,
-        taskNumber:     ncrWorkflow.taskNumber,
-        workOrder:      ncrWorkflow.workOrder,
-        disposition:    ncrWorkflow.disposition,
-        techStamp:      ncrWorkflow.techStamp,
+        id:              ncrWorkflow.id,
+        aircraftNumber:  ncrWorkflow.aircraftSN,
+        ncrNumber:       ncrWorkflow.ncrNumber,
+        taskNumber:      ncrWorkflow.taskNumber,
+        workOrder:       ncrWorkflow.workOrder,
+        ncType:          ncrWorkflow.ncType,
+        severity:        ncrWorkflow.severity,
+        disposition:     ncrWorkflow.disposition,
+        techStamp:       ncrWorkflow.techStamp,
         qaApprovalStamp: ncrWorkflow.qaApprovalStamp,
-        status:         ncrWorkflow.ncrStatus,
-        currentStep:    ncrWorkflow.currentStep,
-        initiatedBy:    ncrWorkflow.initiatedBy,
-        step6SignedAt:  ncrWorkflow.step6SignedAt,
-        createdAt:      ncrWorkflow.createdAt,
+        status:          ncrWorkflow.ncrStatus,
+        currentStep:     ncrWorkflow.currentStep,
+        initiatedBy:     ncrWorkflow.initiatedBy,
+        supersedes:      ncrWorkflow.supersedes,
+        supersededBy:    ncrWorkflow.supersededBy,
+        step1SignedBy:   ncrWorkflow.step1SignedBy,
+        step6SignedAt:   ncrWorkflow.step6SignedAt,
+        createdAt:       ncrWorkflow.createdAt,
       })
       .from(ncrWorkflow)
       .where(and(...conditions))
       .orderBy(desc(ncrWorkflow.createdAt))
       .limit(500);
 
-    // Map to the shape the frontend NcrLogReport component expects
+    // Build a human-readable Step/Status label matching the NCR module log
+    const STEP_LABELS: Record<number, string> = {
+      1: 'Step 1 — Description',
+      2: 'Step 2 — Mfg Eng',
+      3: 'Step 3 — MRB Eng',
+      4: 'Step 4 — Mfg Plan',
+      5: 'Step 5 — Correction',
+      6: 'Step 6 — QA Appr',
+      7: 'Closed',
+    };
+
     res.json(rows.map((r) => ({
       id:             r.id,
       aircraftNumber: r.aircraftNumber,
       ncrNumber:      r.ncrNumber,
       taskNumber:     r.taskNumber ?? '—',
-      rev:            null,
-      team:           null,
-      kitNumber:      null,
-      actualHours:    null,
-      status:         r.status,
-      qaApproved:     r.qaApprovalStamp ?? null,
-      disposition:    r.disposition ?? null,
-      techStamp:      r.techStamp ?? null,
       workOrder:      r.workOrder ?? null,
-      currentStep:    r.currentStep,
       initiatedBy:    r.initiatedBy,
+      ncType:         r.ncType ?? null,
+      severity:       r.severity ?? null,
+      disposition:    r.disposition ?? null,
+      stepStatus:     (r.status ?? '').toUpperCase() === 'CLOSED'
+                        ? 'Closed'
+                        : STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`,
+      ncrStatus:      r.status,
+      supersedes:     r.supersedes ?? null,
+      supersededBy:   r.supersededBy ?? null,
       createdAt:      r.createdAt,
     })));
   } catch (error) {
