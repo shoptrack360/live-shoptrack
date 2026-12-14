@@ -17408,6 +17408,40 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "1ca8fb5d-4b5a-4645-9e9e-78a1c3ed87c0",
       "storedUploadFilename": "e8miftci25_1797285764606_file_LpVxlCfE7X.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A Gantt-chart screenshot of an NCR (Non-Conformance Report) tracking dashboard showing project timelines across multiple quarters. The user is asking for feedback and validation on the chart's accuracy and comparing it to another version.",
+      "fileName": "screenshot-2026-12-14T22-08-15.jpg",
+      "classifiedAt": 1797286444082,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "80eb83db-2960-4d3a-8a48-6dc90e1471b0",
+      "storedUploadFilename": "e8miftci25_1797286095706_file_zYaaUoDFoF.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an NCR workflow dashboard showing status timelines across multiple categories (Closed, QA Appr, Correction, Mfg Plan, Mfg Eng, Description) from 2001–2010. The user is asking for feedback and comparison with another version, not requesting any generation or site placement.",
+      "fileName": "screenshot-2026-12-14T22-09-59.jpg",
+      "classifiedAt": 1797286444267,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "80eb83db-2960-4d3a-8a48-6dc90e1471b0",
+      "storedUploadFilename": "e8miftci25_1797286199417_file_278NPdKuL9.jpg"
     }
   ]
 }
