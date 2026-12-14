@@ -17216,6 +17216,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "f35fbaac-0c3b-4a09-92f3-88220f7db6f0",
       "storedUploadFilename": "e8miftci25_1797262034315_file_5Q2tibaYFm.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of GitHub Developer Settings showing Personal access tokens (classic) management interface. No accompanying prompt provided to indicate intended use.",
+      "fileName": "screenshot-2026-12-14T15-34-55.jpg",
+      "classifiedAt": 1797262500445,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "141050d7-46be-4a6d-a386-bb3fed5e54a7",
+      "storedUploadFilename": "e8miftci25_1797262496097_file_avIKDLS4ok.jpg"
     }
   ]
 }
