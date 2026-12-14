@@ -1284,5 +1284,61 @@
     },
     "uploadContentHash": "d20386ec1cca43ab3a4994c49c0b66e181e97a5cc9930ad7154afe058c065f3c",
     "caption": "hexadecimal color codes list display"
+  },
+  "debug/users-issue-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-users-issue-1-8204c731.jpg",
+    "searchQuery": "admin panel user management interface dark theme",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-12-14T14:57:46.577Z",
+    "lastUpdated": "2026-12-14T14:57:46.577Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-users-issue-1-8204c731.jpg": "e8miftci25_1797256578190_file_tr-rawOTuE.jpg"
+    },
+    "uploadContentHash": "40022f657c5e9c24ac0361ee5f32b43c3ad8eafed226fbe37d575148e0bcde7b",
+    "caption": "admin panel user management interface dark theme"
+  },
+  "debug/users-issue-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-users-issue-2-177cc2bb.jpg",
+    "searchQuery": "admin panel user role permissions matrix",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-12-14T14:57:53.226Z",
+    "lastUpdated": "2026-12-14T14:57:53.226Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-users-issue-2-177cc2bb.jpg": "e8miftci25_1797256624913_file_9-gOfvWR8Z.jpg"
+    },
+    "uploadContentHash": "4d4e07c34415761318ca5f705634644eacf2540cfde3fa5c733ef50532214c46",
+    "caption": "admin panel user role permissions matrix"
+  },
+  "debug/users-issue-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-users-issue-3-3f01210f.jpg",
+    "searchQuery": "admin panel audit log interface dashboard",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-12-14T14:57:57.385Z",
+    "lastUpdated": "2026-12-14T14:57:57.385Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-users-issue-3-3f01210f.jpg": "e8miftci25_1797256886950_file_Pww02Q1iwI.jpg"
+    },
+    "uploadContentHash": "2d4b5a11976726c5950e63ecf9819f885bd1401de2868714b89baca6e871d690",
+    "caption": "admin panel audit log interface dashboard"
+  },
+  "debug/users-issue-4": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-users-issue-4-b87a775b.jpg",
+    "searchQuery": "user registry database table interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-12-14T14:58:01.976Z",
+    "lastUpdated": "2026-12-14T14:58:01.976Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-users-issue-4-b87a775b.jpg": "e8miftci25_1797258263467_file_i0ut7YEHjm.jpg"
+    },
+    "uploadContentHash": "cb4613985465e8712b19146ff06ec08c9effc30547507fee2655306367fd8b47",
+    "caption": "user registry database table interface"
   }
 }

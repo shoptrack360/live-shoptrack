@@ -1149,11 +1149,18 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
 
   const loadUsers = useCallback(() => {
     setLoadingUsers(true);
-    adminFetch('/api/admin/users').then((r) => r.json()).then((data: UserRow[]) => {
-      // newest first — highest id = most recently inserted
-      if (!Array.isArray(data)) { setRows([]); return; }
-      setRows([...data].sort((a, b) => b.id - a.id));
-    }).finally(() => setLoadingUsers(false));
+    adminFetch('/api/admin/users')
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((data: UserRow[]) => {
+        // newest first — highest id = most recently inserted
+        if (!Array.isArray(data)) { setRows([]); return; }
+        setRows([...data].sort((a, b) => b.id - a.id));
+      })
+      .catch((err) => { console.error('[UsersTab] loadUsers failed:', err); setRows([]); })
+      .finally(() => setLoadingUsers(false));
   }, []);
   useEffect(() => {loadUsers();}, [loadUsers]);
 
@@ -1178,7 +1185,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
   }
 
   async function handleToggleActive(r: UserRow) {
-    await fetch(`/api/admin/users/${r.id}`, {
+    await adminFetch(`/api/admin/users/${r.id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ active: !r.active })
     });
@@ -1203,7 +1210,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
     }
     setEditSaving(true);setEditErr('');
     try {
-      const res = await fetch(`/api/admin/users/${id}`, {
+      const res = await adminFetch(`/api/admin/users/${id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           username: editUsername.trim(),

@@ -306,5 +306,21 @@
   "debug/wo-tracker-hours-3": {
     "mediaType": "image",
     "currentUrl": "/airo-assets/uploads/debug-wo-tracker-hours-3-43c9abe9.jpg"
+  },
+  "debug/users-issue-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-users-issue-1-8204c731.jpg"
+  },
+  "debug/users-issue-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-users-issue-2-177cc2bb.jpg"
+  },
+  "debug/users-issue-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-users-issue-3-3f01210f.jpg"
+  },
+  "debug/users-issue-4": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-users-issue-4-b87a775b.jpg"
   }
 }
