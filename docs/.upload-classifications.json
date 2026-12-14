@@ -17545,6 +17545,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "f767ba0b-87c6-450a-996e-8406da9ade52",
       "storedUploadFilename": "e8miftci25_1797290582861_file_YFEW4hJqOK.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an MRO (Maintenance, Repair, Overhaul) work order and timesheet logging system showing a clock-in interface and timesheet records. User is referencing this system as context for a technical question about reusing timesheet data.",
+      "fileName": "screenshot-2026-12-14T23-51-17.jpg",
+      "classifiedAt": 1797292413381,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "316509d1-9fe9-4364-8c6e-f3d967859829",
+      "storedUploadFilename": "e8miftci25_1797292277702_file_W7Hpp5pK-D.jpg"
     }
   ]
 }

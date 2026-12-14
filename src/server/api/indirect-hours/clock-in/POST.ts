@@ -1,3 +1,4 @@
+import { randomInt } from 'crypto';
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
@@ -21,7 +22,7 @@ function generateLogId(): string {
   const pad = (n: number, d = 2) => String(n).padStart(d, '0');
   const datePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
   const timePart = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-  const rand = Math.floor(Math.random() * 9000) + 1000;
+  const rand = randomInt(1000, 10000);
   return `IND-${datePart}-${timePart}-${rand}`;
 }
 

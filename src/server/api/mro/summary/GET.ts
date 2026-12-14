@@ -5,13 +5,13 @@
  *   totalStepsLogged   — COUNT of wo_tracker rows (all time or period)
  *   firstPassYield     — % of qa_inspections with result = 'APPROVED' (WO_STEP type)
  *   reworkRate         — % of wo_tracker rows where rework = true
- *   activeHolds        — COUNT of ncr_log rows where status != 'Closed'
+ *   activeHolds        — COUNT of ncr_workflow rows where ncrStatus NOT IN ('CLOSED','SUPERSEDED')
  *   period             — echoed back
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { woTracker, qaInspections, ncrLog } from '../../../db/schema.js';
-import { eq, and, gte, isNull, SQL } from 'drizzle-orm';
+import { woTracker, qaInspections, ncrWorkflow } from '../../../db/schema.js';
+import { eq, and, gte, notInArray, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -56,14 +56,15 @@ export default async function handler(req: Request, res: Response) {
       ? parseFloat(((approvedCount / totalInspections) * 100).toFixed(1))
       : null;
 
-    // ── Active NCR holds — rows with no dateClosed ───────────────────────────
+    // ── Active NCR holds — open/pending rows in the live NCR workflow ────────
+    // ncrWorkflow is the authoritative source; ncrLog is a legacy table.
     const ncrRows = await db
-      .select({ id: ncrLog.id })
-      .from(ncrLog)
+      .select({ id: ncrWorkflow.id })
+      .from(ncrWorkflow)
       .where(
         and(
-          eq(ncrLog.tenantId, tenant.id) as SQL,
-          isNull(ncrLog.dateClosed) as SQL,
+          eq(ncrWorkflow.tenantId, tenant.id) as SQL,
+          notInArray(ncrWorkflow.ncrStatus, ['CLOSED', 'SUPERSEDED']) as SQL,
         )
       );
 

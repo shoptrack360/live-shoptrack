@@ -2,6 +2,7 @@
  * POST /api/training/log
  * Adds a new training record. Auto-generates trainingId.
  */
+import { randomInt } from 'crypto';
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { employeeTraining } from '../../../db/schema.js';
@@ -36,7 +37,7 @@ export default async function handler(req: Request, res: Response) {
     const pad = (n: number) => String(n).padStart(2, '0');
     const datePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
     const timePart = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-    const rand = Math.floor(Math.random() * 9000) + 1000;
+    const rand = randomInt(1000, 10000);
     const trainingId = `TRN-${datePart}-${timePart}-${rand}`;
 
     const [row] = await db.insert(employeeTraining).values({

@@ -18,6 +18,7 @@
  *   APPROVED → signs Step 6, sets ncrStatus = 'CLOSED', fires closure email
  *   REJECTED → signs Step 6 with rejection note, sets ncrStatus = 'REJECTED'
  */
+import { randomInt } from 'crypto';
 import type { Request, Response } from 'express';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { db } from '../../../db/index.js';
@@ -39,7 +40,7 @@ import { getComplianceRecipients } from '../../../lib/compliance-recipients.js';
 function generateInspectionId(): string {
   const now = new Date();
   const ts = now.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
-  const rand = Math.floor(Math.random() * 9000) + 1000;
+  const rand = randomInt(1000, 10000);
   return `QA-${ts}-${rand}`;
 }
 

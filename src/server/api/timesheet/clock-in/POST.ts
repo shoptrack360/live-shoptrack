@@ -1,3 +1,4 @@
+import { randomInt } from 'crypto';
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskTimesheets, qaInspections, employeeTraining, toolingCertifications, ncrWorkflow, recNcrForms, auditLog } from '../../../db/schema.js';
@@ -20,7 +21,7 @@ function isExpired(dateStr: string | null): boolean {
 function generateLogId(): string {
   const now = new Date();
   const ts = now.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
-  const rand = Math.floor(Math.random() * 9000) + 1000;
+  const rand = randomInt(1000, 10000);
   return `LOG-${ts}-${rand}`;
 }
 

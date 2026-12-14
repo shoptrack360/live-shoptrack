@@ -13,6 +13,7 @@
  * Response:
  *   { record: ReceivingLog, autoNcr?: { id: number, ncrNumber: string } }
  */
+import { randomInt } from 'crypto';
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { receivingLog, recNcrForms, auditLog } from '../../../db/schema.js';
@@ -23,7 +24,7 @@ import { eq } from 'drizzle-orm';
 function generateLogId(): string {
   const now = new Date();
   const ts = now.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
-  const rand = Math.floor(Math.random() * 9000) + 1000;
+  const rand = randomInt(1000, 10000);
   return `REC-${ts}-${rand}`;
 }
 
