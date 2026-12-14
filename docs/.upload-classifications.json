@@ -17340,6 +17340,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "91c20b59-9a40-4db0-b0e1-dd24fade7512",
       "storedUploadFilename": "e8miftci25_1797284434047_file_cCOde58L3R.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an inventory management dashboard showing a line chart with multiple status categories (On Shelf, In Shop, Staging, Moved, In Stock, Temp N/A, Repurchase, Quarantine) tracked over time. The user is asking a question about how the chart functions, not requesting any site build action.",
+      "fileName": "screenshot-2026-12-14T21-52-39.jpg",
+      "classifiedAt": 1797285183407,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "25301f0c-aa60-495d-af21-166ca03f39b4",
+      "storedUploadFilename": "e8miftci25_1797285160175_file_PxfMqk54k_.jpg"
     }
   ]
 }
