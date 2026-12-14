@@ -800,7 +800,7 @@ export default function MetricsPage() {
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="team" tick={tickStyle} angle={0} textAnchor="middle" interval={0} height={20} />
+                        <XAxis dataKey="team" tick={tickStyle} angle={0} textAnchor="middle" interval={0} height={20} tickFormatter={(v: string) => `Team ${v}`} />
                         <YAxis tick={tickStyleDim} unit=" hrs" />
                         <Tooltip
                           contentStyle={makeTooltipStyle()}
@@ -808,7 +808,7 @@ export default function MetricsPage() {
                           formatter={(v: unknown, name: unknown) => [`${v} hrs`, name as string]}
                           labelFormatter={(label: unknown, payload: unknown) => {
                             const pct = (payload as { payload?: { pct?: number } }[])?.[0]?.payload?.pct ?? 0;
-                            return `${label} — ${pct}% attainment`;
+                            return `Team ${label} — ${pct}% attainment`;
                           }}
                         />
                         <Legend content={() => null} />
