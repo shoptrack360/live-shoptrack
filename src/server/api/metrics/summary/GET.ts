@@ -109,14 +109,21 @@ export default async function handler(req: Request, res: Response) {
     for (const r of ncrRows) {
       const sn = normSN(r.aircraftSN);
       if (!ncrMap[sn]) ncrMap[sn] = { ncrCount: 0, closedNcrs: 0, qaInspector: 0, mfgEng: 0, mrbEng: 0, mfgEngPlan: 0, correctionBy: 0, qaApproval: 0 };
+      const status = (r.ncrStatus ?? '').toUpperCase();
       ncrMap[sn].ncrCount += 1;
-      if ((r.ncrStatus ?? '').toUpperCase() === 'CLOSED') ncrMap[sn].closedNcrs += 1;
-      if (r.step1) ncrMap[sn].qaInspector += 1;
-      if (r.step2) ncrMap[sn].mfgEng      += 1;
-      if (r.step3) ncrMap[sn].mrbEng      += 1;
-      if (r.step4) ncrMap[sn].mfgEngPlan  += 1;
-      if (r.step5) ncrMap[sn].correctionBy+= 1;
-      if (r.step6) ncrMap[sn].qaApproval  += 1;
+      if (status === 'CLOSED') {
+        // Closed NCRs: count toward closedNcrs only — not toward any pending step
+        ncrMap[sn].closedNcrs += 1;
+      } else {
+        // Pending step counts: increment the step circle only when that step has NOT been signed yet
+        // (i.e. the NCR is still open/active and awaiting that signature)
+        if (!r.step1) ncrMap[sn].qaInspector += 1;
+        if (!r.step2) ncrMap[sn].mfgEng      += 1;
+        if (!r.step3) ncrMap[sn].mrbEng      += 1;
+        if (!r.step4) ncrMap[sn].mfgEngPlan  += 1;
+        if (!r.step5) ncrMap[sn].correctionBy+= 1;
+        if (!r.step6) ncrMap[sn].qaApproval  += 1;
+      }
     }
 
     // 2. Task status counts per S/N from task_planning
