@@ -787,7 +787,7 @@ export default function GDashPage() {
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 22, bottom: 4 }}>
+                      <AreaChart data={scheduleAttainmentData} margin={{ left: 8, right: 8, top: 22, bottom: 4 }}>
                         <defs>
                           <linearGradient id="gradActual" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%"  stopColor={chartBlue}  stopOpacity={0.35} />
@@ -799,7 +799,7 @@ export default function GDashPage() {
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="sn" tick={tickStyle} />
+                        <XAxis dataKey="sn" tick={tickStyle} padding={{ left: 20, right: 20 }} />
                         <YAxis tick={tickDim} unit=" hrs" />
                         <Tooltip
                           contentStyle={makeTooltipStyle()}
@@ -839,10 +839,10 @@ export default function GDashPage() {
                           'In Progress': r['In Progress'],
                           Completed:   r.Completed,
                         }))}
-                        margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}
+                        margin={{ left: 8, right: 8, top: 4, bottom: xAxisProps.height }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} padding={{ left: 20, right: 20 }} />
                         <YAxis tick={tickStyleDim} allowDecimals={false} />
                         <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v: unknown, name: unknown) => [`${v} tasks`, name as string]} />
                         <Legend content={() => null} />
@@ -890,10 +890,10 @@ export default function GDashPage() {
                             Approved:      bd['Approved'] ?? 0,
                           };
                         })}
-                        margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}
+                        margin={{ left: 8, right: 8, top: 4, bottom: xAxisProps.height }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} padding={{ left: 20, right: 20 }} />
                         <YAxis tick={tickStyleDim} allowDecimals={false} />
                         <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v: unknown, name: unknown) => [`${v} tasks`, name as string]} />
                         <Legend content={() => null} />
@@ -940,10 +940,10 @@ export default function GDashPage() {
                           'In Progress': r.inProgress,
                           Completed:     r.completed,
                         }))}
-                        margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}
+                        margin={{ left: 8, right: 8, top: 4, bottom: xAxisProps.height }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="team" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                        <XAxis dataKey="team" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} padding={{ left: 20, right: 20 }} />
                         <YAxis tick={tickStyleDim} allowDecimals={false} />
                         <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v: unknown, name: unknown) => [`${v} tasks`, name as string]} />
                         <Legend content={() => null} />
@@ -982,10 +982,10 @@ export default function GDashPage() {
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={teamHoursData}
-                        margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}
+                        margin={{ left: 8, right: 8, top: 4, bottom: xAxisProps.height }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="label" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                        <XAxis dataKey="label" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} padding={{ left: 20, right: 20 }} />
                         <YAxis tick={tickStyleDim} unit=" h" />
                         <Tooltip
                           contentStyle={makeTooltipStyle()}
@@ -1101,9 +1101,9 @@ export default function GDashPage() {
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={teamHoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                      <BarChart data={teamHoursData} margin={{ left: 8, right: 8, top: 4, bottom: 4 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="label" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} />
+                        <XAxis dataKey="label" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} padding={{ left: 20, right: 20 }} />
                         <YAxis tick={tickDim} unit=" hrs" />
                         <Tooltip
                           contentStyle={makeTooltipStyle()}
@@ -1165,9 +1165,9 @@ export default function GDashPage() {
               <Panel titleNode={<span>{gdash.panels.inventory}</span>}>
                 <div style={{ width: '100%', height: CHART_H }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                    <BarChart data={invData} margin={{ left: 8, right: 8, top: 4, bottom: 4 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                      <XAxis dataKey="sn" tick={tickStyle} />
+                      <XAxis dataKey="sn" tick={tickStyle} padding={{ left: 20, right: 20 }} />
                       <YAxis tick={tickDim} />
                       <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
                       <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />

@@ -834,7 +834,7 @@ export default function MetricsPage() {
                 ) : (
                   <div style={{ width: '100%' }}>
                     <ResponsiveContainer width="100%" height={CHART_H}>
-                      <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 22, bottom: xAxisProps.height }}>
+                      <AreaChart data={scheduleAttainmentData} margin={{ left: 8, right: 8, top: 22, bottom: xAxisProps.height }}>
                         <defs>
                           <linearGradient id="gradActualM" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%"  stopColor={chartBlue}  stopOpacity={0.35} />
@@ -846,7 +846,7 @@ export default function MetricsPage() {
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="team" tick={tickStyle} angle={0} textAnchor="middle" interval={0} height={20} tickFormatter={(v: string) => `Team ${v}`} />
+                        <XAxis dataKey="team" tick={tickStyle} angle={0} textAnchor="middle" interval={0} height={20} tickFormatter={(v: string) => `Team ${v}`} padding={{ left: 20, right: 20 }} />
                         <YAxis tick={tickStyleDim} unit=" hrs" />
                         <Tooltip
                           contentStyle={makeTooltipStyle()}
@@ -889,10 +889,10 @@ export default function MetricsPage() {
                     <ResponsiveContainer width="100%" height={CHART_H}>
                       <BarChart
                         data={taskStatusData}
-                        margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}
+                        margin={{ left: 8, right: 8, top: 4, bottom: xAxisProps.height }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} padding={{ left: 20, right: 20 }} />
                         <YAxis tick={tickStyleDim} allowDecimals={false} />
                         <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v: unknown, name: unknown) => [`${v} tasks`, name as string]} />
                         <Legend content={() => null} />
@@ -947,10 +947,10 @@ export default function MetricsPage() {
                       <ResponsiveContainer width="100%" height={CHART_H}>
                         <BarChart
                           data={qaPerSn}
-                          margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}
+                          margin={{ left: 8, right: 8, top: 4, bottom: xAxisProps.height }}
                         >
                           <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                          <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                          <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} padding={{ left: 20, right: 20 }} />
                           <YAxis tick={tickStyleDim} allowDecimals={false} />
                           <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v: unknown, name: unknown) => [`${v} tasks`, name as string]} />
                           <Legend content={() => null} />
@@ -1024,7 +1024,7 @@ export default function MetricsPage() {
                   ))}
                 </div>
                 <ResponsiveContainer width="100%" height={isMobile ? 220 : 340}>
-                  <ComposedChart data={hoursChartData} margin={{ left: 0, right: isMobile ? 8 : 12, top: 4, bottom: xAxisProps.height }}>
+                  <ComposedChart data={hoursChartData} margin={{ left: 8, right: isMobile ? 8 : 12, top: 4, bottom: xAxisProps.height }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                     <XAxis
                       dataKey="sn"
@@ -1083,9 +1083,9 @@ export default function MetricsPage() {
               </div>
               <div style={{ width: '100%' }}>
                 <ResponsiveContainer width="100%" height={CHART_H}>
-                  <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
+                  <BarChart data={invData} margin={{ left: 8, right: 8, top: 4, bottom: xAxisProps.height }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                    <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} padding={{ left: 20, right: 20 }} />
                     <YAxis tick={tickStyleDim} allowDecimals={false} />
                     <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} />
                     <Legend content={() => null} />
