@@ -17,7 +17,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { aircraft, taskPlanning, taskTimesheets, tenants, ncrWorkflow } from '../../../db/schema.js';
+import { aircraft, taskPlanning, taskTimesheets, tenants, ncrWorkflow, inventoryTracker } from '../../../db/schema.js';
 import { eq, sql, and, notLike } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { resolveRevForSN } from '../../../lib/resolve-rev.js';
@@ -365,6 +365,50 @@ export default async function handler(req: Request, res: Response) {
       })
     );
 
+    // 5. Inventory buckets per S/N — from inventory_tracker (live module data)
+    //    Each row is one kit/item assigned to an aircraft S/N.
+    //    Qty columns: qtyStockRoom, qtyShop, qtyStaging, qtyQuarantine
+    //    Status strings: 'In stock' | 'Temporarily Unavailable' | 'Re-purchase Needed'
+    //    inventory_tracker.aircraftNumber stores bare S/N (e.g. "QF-2001"), not "S/N QF-2001"
+    const invRows = await db
+      .select({
+        aircraftNumber:  inventoryTracker.aircraftNumber,
+        status:          inventoryTracker.status,
+        qtyStockRoom:    inventoryTracker.qtyStockRoom,
+        qtyShop:         inventoryTracker.qtyShop,
+        qtyStaging:      inventoryTracker.qtyStaging,
+        qtyQuarantine:   inventoryTracker.qtyQuarantine,
+      })
+      .from(inventoryTracker);
+    // Filter to only S/Ns in our active list (bare S/N format)
+    const bareSnSet = new Set(snList.map(sn => sn.replace('S/N ', '').trim()));
+
+    type InvAgg = {
+      invInStock: number; invTempUnavailable: number; invRepurchaseNeeded: number;
+      invStockRoom: number; invShop: number; invStaging: number;
+      invMovedToShop: number; invQuarantine: number;
+    };
+    const invMap: Record<string, InvAgg> = {};
+    for (const r of invRows) {
+      const bareSn = (r.aircraftNumber ?? '').trim();
+      if (!bareSnSet.has(bareSn)) continue;
+      const sn = normSN(bareSn);
+      if (!invMap[sn]) invMap[sn] = {
+        invInStock: 0, invTempUnavailable: 0, invRepurchaseNeeded: 0,
+        invStockRoom: 0, invShop: 0, invStaging: 0,
+        invMovedToShop: 0, invQuarantine: 0,
+      };
+      const status = (r.status ?? '').toLowerCase();
+      if (status === 'in stock')                     invMap[sn].invInStock          += 1;
+      else if (status === 'temporarily unavailable') invMap[sn].invTempUnavailable  += 1;
+      else if (status === 're-purchase needed')      invMap[sn].invRepurchaseNeeded += 1;
+      invMap[sn].invStockRoom   += r.qtyStockRoom  ?? 0;
+      invMap[sn].invShop        += r.qtyShop       ?? 0;
+      invMap[sn].invStaging     += r.qtyStaging    ?? 0;
+      invMap[sn].invMovedToShop += r.qtyShop       ?? 0; // items physically moved to shop
+      invMap[sn].invQuarantine  += r.qtyQuarantine ?? 0;
+    }
+
     // Compose final response
     const aircraftList = snList.map((sn) => {
       const summary = summaryRows.find((r) => normSN(r.aircraftNumber) === sn)!;
@@ -397,15 +441,15 @@ export default async function handler(req: Request, res: Response) {
         qaApproval:          ncrMap[sn]?.qaApproval  ?? 0,
         closedNcrs:          ncrMap[sn]?.closedNcrs  ?? 0,
         promiseDelivery:     summary.promiseDeliveryDate,
-        // Inventory — all 8 buckets (populated by inventory tracker, not aircraft table)
-        invInStock:          null,
-        invTempUnavailable:  null,
-        invRepurchaseNeeded: null,
-        invStockRoom:        null,
-        invShop:             null,
-        invStaging:          null,
-        invMovedToShop:      null,
-        invQuarantine:       null,
+        // Inventory — all 8 buckets sourced from inventory_tracker (live module data)
+        invInStock:          invMap[sn]?.invInStock          ?? 0,
+        invTempUnavailable:  invMap[sn]?.invTempUnavailable  ?? 0,
+        invRepurchaseNeeded: invMap[sn]?.invRepurchaseNeeded ?? 0,
+        invStockRoom:        invMap[sn]?.invStockRoom        ?? 0,
+        invShop:             invMap[sn]?.invShop             ?? 0,
+        invStaging:          invMap[sn]?.invStaging          ?? 0,
+        invMovedToShop:      invMap[sn]?.invMovedToShop      ?? 0,
+        invQuarantine:       invMap[sn]?.invQuarantine       ?? 0,
         // Task status
         tasksCompleted:      tasks.completed,
         tasksInProgress:     tasks.inProgress,
