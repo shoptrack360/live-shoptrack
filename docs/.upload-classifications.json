@@ -17267,6 +17267,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "eec4da5e-3b95-4c00-b3a7-0f4db00e615f",
       "storedUploadFilename": "e8miftci25_1797263045038_file_ZOYLqZ0NJR.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an admin panel developer section showing platform build info, environment details, and quick links. Provided as a reference for troubleshooting a Users tab verification issue.",
+      "fileName": "screenshot-2026-12-14T15-58-22.jpg",
+      "classifiedAt": 1797263964550,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "bd265f90-cf54-40ac-9009-80d294b70d6b",
+      "storedUploadFilename": "e8miftci25_1797263903094_file_olkjwfqLDT.jpg"
     }
   ]
 }
