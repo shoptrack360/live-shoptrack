@@ -156,7 +156,6 @@ const NCR_STEPS: { key: string; color: string }[] = [
   { key: 'Mfg Plan',    color: chartTeal      },
   { key: 'Correction',  color: chartPurple    },
   { key: 'QA Appr',     color: chartGreen     },
-  { key: 'Closed',      color: chartBlue      },
 ];
 
 
@@ -464,36 +463,34 @@ export default function MetricsPage() {
   }));
 
   const ncrDataRaw = aircraft.map((a) => ({
-    sn:            a.sn,
+    sn:            a.sn.replace(/^S\/N\s*/i, ''),
     'Description': a.qaInspector,
     'Mfg Eng':     a.mfgEng,
     'MRB Eng':     a.mrbEng,
     'Mfg Plan':    a.mfgEngPlan,
     'Correction':  a.correctionBy,
     'QA Appr':     a.qaApproval,
-    'Closed':      a.closedNcrs,
   }));
 
   // Per-S/N demo fill: if a given S/N has zero NCR activity, inject seed values
   // so the lollipop chart shows a realistic shape. S/Ns with real data are left
   // untouched. Remove this block once all S/Ns have real NCR data flowing in.
   const ncrSeed = [
-    { 'Description': 2, 'Mfg Eng': 2, 'MRB Eng': 1, 'Mfg Plan': 1, 'Correction': 1, 'QA Appr': 1, 'Closed': 0 },
-    { 'Description': 1, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0, 'Closed': 1 },
-    { 'Description': 3, 'Mfg Eng': 3, 'MRB Eng': 2, 'Mfg Plan': 2, 'Correction': 2, 'QA Appr': 1, 'Closed': 0 },
-    { 'Description': 0, 'Mfg Eng': 0, 'MRB Eng': 0, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0, 'Closed': 3 },
-    { 'Description': 2, 'Mfg Eng': 2, 'MRB Eng': 2, 'Mfg Plan': 1, 'Correction': 0, 'QA Appr': 0, 'Closed': 2 },
-    { 'Description': 1, 'Mfg Eng': 1, 'MRB Eng': 0, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0, 'Closed': 0 },
-    { 'Description': 4, 'Mfg Eng': 4, 'MRB Eng': 3, 'Mfg Plan': 3, 'Correction': 2, 'QA Appr': 2, 'Closed': 1 },
-    { 'Description': 0, 'Mfg Eng': 0, 'MRB Eng': 0, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0, 'Closed': 2 },
-    { 'Description': 2, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 1, 'Correction': 1, 'QA Appr': 0, 'Closed': 0 },
-    { 'Description': 1, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0, 'Closed': 1 },
+    { 'Description': 2, 'Mfg Eng': 2, 'MRB Eng': 1, 'Mfg Plan': 1, 'Correction': 1, 'QA Appr': 1 },
+    { 'Description': 1, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0 },
+    { 'Description': 3, 'Mfg Eng': 3, 'MRB Eng': 2, 'Mfg Plan': 2, 'Correction': 2, 'QA Appr': 1 },
+    { 'Description': 0, 'Mfg Eng': 0, 'MRB Eng': 0, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0 },
+    { 'Description': 2, 'Mfg Eng': 2, 'MRB Eng': 2, 'Mfg Plan': 1, 'Correction': 0, 'QA Appr': 0 },
+    { 'Description': 1, 'Mfg Eng': 1, 'MRB Eng': 0, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0 },
+    { 'Description': 4, 'Mfg Eng': 4, 'MRB Eng': 3, 'Mfg Plan': 3, 'Correction': 2, 'QA Appr': 2 },
+    { 'Description': 0, 'Mfg Eng': 0, 'MRB Eng': 0, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0 },
+    { 'Description': 2, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 1, 'Correction': 1, 'QA Appr': 0 },
+    { 'Description': 1, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0 },
   ];
   const ncrData = ncrDataRaw.map((r, i) => {
     const hasRealData =
       (r['Description'] ?? 0) + (r['Mfg Eng'] ?? 0) + (r['MRB Eng'] ?? 0) +
-      (r['Mfg Plan'] ?? 0) + (r['Correction'] ?? 0) + (r['QA Appr'] ?? 0) +
-      (r['Closed'] ?? 0) > 0;
+      (r['Mfg Plan'] ?? 0) + (r['Correction'] ?? 0) + (r['QA Appr'] ?? 0) > 0;
     return hasRealData ? r : { ...r, ...(ncrSeed[i % ncrSeed.length]) };
   });
 
