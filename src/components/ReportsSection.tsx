@@ -2933,7 +2933,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                   ← All Reports
                 </button>}
                 {([
-                  { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
+                  { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', 'team-hours-rollup', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
                   { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
                   { group: 'NCR', ids: ['ncr-log'] },
                   { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
