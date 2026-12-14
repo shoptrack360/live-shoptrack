@@ -17157,6 +17157,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "c45b6615-dcc6-4222-a168-5fba33d2a6b5",
       "storedUploadFilename": "e8miftci25_1797256886950_file_Pww02Q1iwI.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a user registry interface showing a data table with user accounts, roles, and status information. The user is asking a question about the data, not requesting any site build or design work.",
+      "fileName": "screenshot-2026-12-14T14-24-23.jpg",
+      "classifiedAt": 1797258322366,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "c7f73b19-cd26-4244-a607-bf7ffab0a03a",
+      "storedUploadFilename": "e8miftci25_1797258263467_file_i0ut7YEHjm.jpg"
     }
   ]
 }
