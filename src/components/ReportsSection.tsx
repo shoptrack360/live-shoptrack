@@ -109,11 +109,17 @@ interface TechLogRow {
   aircraftNumber: string;
   taskNumber: string;
   workOrder: string | null;
+  taskRevLevel: string | null;
   rework: boolean;
+  ncrNumber: string | null;
+  poNumber: string | null;
+  kitNumber: string | null;
+  partNumber: string | null;
   dateTimeIn: string;
   dateTimeOut: string | null;
   totalHours: string | null;
   status: string;
+  qaStatus: string | null;
 }
 
 interface QaTaskApprovalRow {
@@ -197,12 +203,22 @@ interface RecNcrRow {
   id: number;
   recNcrNumber: string;
   poNumber: string;
+  recPath: string | null;
   kitNumber: string | null;
-  partNumber: string;
-  ncDescription: string | null;
-  ncrStatus: string;
-  currentStep: number;
+  partNumber: string | null;
+  partDescription: string | null;
+  lotNumber: string | null;
+  serialNumber: string | null;
+  quantity: number | null;
   initiatedBy: string;
+  ncType: string | null;
+  severity: string | null;
+  ncDescription: string | null;
+  disposition: string | null;
+  ncrStatus: string;
+  stepStatus: string | null;
+  supersedes: string | null;
+  supersededBy: string | null;
   createdAt: string | null;
 }
 
@@ -587,7 +603,7 @@ export function TaskTimesheetReport({ filters, period, onTotals }: {filters: Fil
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
       <ReportTable
-        columns={['Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'Rework', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
+        columns={['Log ID', 'Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'WO #', 'Rev', 'NCR #', 'Rework', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status', 'QA Status']}
         empty={filtered.length === 0}>
         {filtered.map((row, ri) => {
           const dtIn = row.dateTimeIn ?
@@ -598,16 +614,21 @@ export function TaskTimesheetReport({ filters, period, onTotals }: {filters: Fil
           '—';
           return (
             <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-              <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+              <RowNum n={ri} />
+              <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.logId}</TCell>
               <TCell>{row.name}</TCell>
-              <TCell>{row.stampNumber}</TCell>
+              <TCell color="hsl(var(--muted-foreground))">{row.stampNumber}</TCell>
               <TCell>{row.aircraftNumber}</TCell>
-              <TCell>{row.taskNumber}</TCell>
+              <TCell color="hsl(var(--muted-foreground))">{row.taskNumber}</TCell>
+              <TCell color="hsl(var(--muted-foreground))">{row.workOrder ?? '—'}</TCell>
+              <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.taskRevLevel ?? '—'}</TCell>
+              <TCell color="hsl(var(--muted-foreground))">{row.ncrNumber ?? '—'}</TCell>
               <TCell color={row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)'} bold>{row.rework ? 'Yes' : '—'}</TCell>
               <TCell>{dtIn}</TCell>
               <TCell>{dtOut}</TCell>
               <TCell>{row.totalHours ? `${row.totalHours}h` : '—'}</TCell>
               <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
+              <TCell color={row.qaStatus === 'APPROVED' ? 'hsl(var(--portal-status-green))' : row.qaStatus === 'PENDING_QA' ? 'hsl(var(--portal-status-amber))' : undefined}>{row.qaStatus ?? '—'}</TCell>
             </tr>);
         })}
       </ReportTable>
@@ -1247,22 +1268,28 @@ export function RecNcrReport({ filters, period }: {filters: FilterState;period: 
 
   return (
     <ReportTable
-      columns={['RNCR #', 'P.O #', 'Identifier', 'Description', 'Status', 'Step', 'Initiated By', 'Date']}
+      columns={['RNCR #', 'P.O #', 'Identifier', 'Lot #', 'S/N', 'Qty', 'Initiated By', 'NC Type', 'Severity', 'Disposition', 'Step / Status', 'Supersedes', 'Superseded By', 'Created']}
       empty={rows.length === 0}>
       {rows.map((row, ri) => {
-        const statusColor = row.ncrStatus === 'CLOSED' ? 'hsl(var(--portal-status-green))' : row.ncrStatus === 'OPEN' ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))';
-        const identifier = row.kitNumber ? `Kit ${row.kitNumber}` : row.partNumber;
+        const isOpen = (row.ncrStatus ?? '').toUpperCase() !== 'CLOSED';
+        const identifier = row.kitNumber ? `Kit ${row.kitNumber}` : (row.partNumber ?? '—');
         return (
           <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
             <RowNum n={ri} />
-            <TCell color="hsl(var(--muted-foreground))">{row.recNcrNumber}</TCell>
-            <TCell>{row.poNumber}</TCell>
+            <TCell color="hsl(var(--primary))">{row.recNcrNumber}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{row.poNumber}</TCell>
             <TCell bold>{identifier}</TCell>
-            <TCell color="hsl(var(--muted-foreground))">{row.ncDescription ? row.ncDescription.slice(0, 60) + (row.ncDescription.length > 60 ? '…' : '') : '—'}</TCell>
-            <TCell color={statusColor} bold>{row.ncrStatus}</TCell>
-            <TCell color="hsl(var(--muted-foreground))">{row.currentStep}</TCell>
+            <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.lotNumber ?? '—'}</TCell>
+            <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.serialNumber ?? '—'}</TCell>
+            <TCell>{row.quantity ?? '—'}</TCell>
             <TCell>{row.initiatedBy}</TCell>
-            <TCell color="hsl(var(--muted-foreground))">{fmtDate(row.createdAt)}</TCell>
+            <TCell>{row.ncType ?? '—'}</TCell>
+            <TCell color={row.severity === 'Critical' ? 'hsl(var(--destructive))' : row.severity === 'Major' ? 'hsl(var(--warning))' : undefined}>{row.severity ?? '—'}</TCell>
+            <TCell>{row.disposition ?? '—'}</TCell>
+            <TCell color={isOpen ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--portal-status-green))'}>{row.stepStatus ?? '—'}</TCell>
+            <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.supersedes ?? '—'}</TCell>
+            <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.supersededBy ?? '—'}</TCell>
+            <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.createdAt ? fmtDt(row.createdAt) : '—'}</TCell>
           </tr>
         );
       })}

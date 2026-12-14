@@ -53,10 +53,15 @@ export default async function handler(req: Request, res: Response) {
         workOrder:      taskTimesheets.workOrder,
         taskRevLevel:   taskTimesheets.taskRevLevel,
         rework:         taskTimesheets.rework,
+        ncrNumber:      taskTimesheets.ncrNumber,
+        poNumber:       taskTimesheets.poNumber,
+        kitNumber:      taskTimesheets.kitNumber,
+        partNumber:     taskTimesheets.partNumber,
         dateTimeIn:     taskTimesheets.dateTimeIn,
         dateTimeOut:    taskTimesheets.dateTimeOut,
         totalHours:     taskTimesheets.totalHours,
         status:         taskTimesheets.status,
+        qaStatus:       taskTimesheets.qaStatus,
       })
       .from(taskTimesheets)
       .where(conditions.length ? (conditions.length === 1 ? conditions[0] : and(...conditions)) : undefined)

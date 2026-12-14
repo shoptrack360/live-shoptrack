@@ -29,23 +29,66 @@ export default async function handler(req: Request, res: Response) {
 
     const rows = await db
       .select({
-        id:           recNcrForms.id,
-        recNcrNumber: recNcrForms.recNcrNumber,
-        poNumber:     recNcrForms.poNumber,
-        kitNumber:    recNcrForms.kitNumber,
-        partNumber:   recNcrForms.partNumber,
+        id:            recNcrForms.id,
+        recNcrNumber:  recNcrForms.recNcrNumber,
+        poNumber:      recNcrForms.poNumber,
+        recPath:       recNcrForms.recPath,
+        kitNumber:     recNcrForms.kitNumber,
+        partNumber:    recNcrForms.partNumber,
+        partDescription: recNcrForms.partDescription,
+        lotNumber:     recNcrForms.lotNumber,
+        serialNumber:  recNcrForms.serialNumber,
+        quantity:      recNcrForms.quantity,
+        initiatedBy:   recNcrForms.initiatedBy,
+        ncType:        recNcrForms.ncType,
+        severity:      recNcrForms.severity,
         ncDescription: recNcrForms.ncDescription,
-        ncrStatus:    recNcrForms.ncrStatus,
-        currentStep:  recNcrForms.currentStep,
-        initiatedBy:  recNcrForms.initiatedBy,
-        createdAt:    recNcrForms.createdAt,
+        disposition:   recNcrForms.disposition,
+        ncrStatus:     recNcrForms.ncrStatus,
+        currentStep:   recNcrForms.currentStep,
+        supersedes:    recNcrForms.supersedes,
+        supersededBy:  recNcrForms.supersededBy,
+        createdAt:     recNcrForms.createdAt,
       })
       .from(recNcrForms)
       .where(and(...conditions))
       .orderBy(desc(recNcrForms.createdAt))
       .limit(500);
 
-    res.json(rows);
+    const STEP_LABELS: Record<number, string> = {
+      1: 'Step 1 — Description',
+      2: 'Step 2 — Mfg Eng',
+      3: 'Step 3 — MRB Eng',
+      4: 'Step 4 — Mfg Plan',
+      5: 'Step 5 — Correction',
+      6: 'Step 6 — QA Appr',
+      7: 'Closed',
+    };
+
+    res.json(rows.map((r) => ({
+      id:              r.id,
+      recNcrNumber:    r.recNcrNumber,
+      poNumber:        r.poNumber,
+      recPath:         r.recPath,
+      kitNumber:       r.kitNumber ?? null,
+      partNumber:      r.partNumber ?? null,
+      partDescription: r.partDescription ?? null,
+      lotNumber:       r.lotNumber ?? null,
+      serialNumber:    r.serialNumber ?? null,
+      quantity:        r.quantity,
+      initiatedBy:     r.initiatedBy,
+      ncType:          r.ncType ?? null,
+      severity:        r.severity ?? null,
+      ncDescription:   r.ncDescription ?? null,
+      disposition:     r.disposition ?? null,
+      ncrStatus:       r.ncrStatus,
+      stepStatus:      (r.ncrStatus ?? '').toUpperCase() === 'CLOSED'
+                         ? 'Closed'
+                         : STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`,
+      supersedes:      r.supersedes ?? null,
+      supersededBy:    r.supersededBy ?? null,
+      createdAt:       r.createdAt,
+    })));
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch Rec NCR log', message: String(error) });
   }
