@@ -17284,6 +17284,28 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "bd265f90-cf54-40ac-9009-80d294b70d6b",
       "storedUploadFilename": "e8miftci25_1797263903094_file_olkjwfqLDT.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00d4ff",
+        "#1a1a2e",
+        "#00ff00",
+        "#ff6b6b"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a ShotTrack 360 admin panel showing a user management interface with a dark theme, cyan accents, and a table of system users with roles and permissions. No accompanying prompt provided to determine intent.",
+      "fileName": "screenshot-2026-12-14T16-00-14.jpg",
+      "classifiedAt": 1797264038527,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "276ce183-15a1-41db-a3ac-b464f0cadce3",
+      "storedUploadFilename": "e8miftci25_1797264014816_file_UIE7fw6lQR.jpg"
     }
   ]
 }
