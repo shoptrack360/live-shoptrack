@@ -17357,6 +17357,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "25301f0c-aa60-495d-af21-166ca03f39b4",
       "storedUploadFilename": "e8miftci25_1797285160175_file_PxfMqk54k_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an inventory management chart with multiple status categories (On Shelf, In Shop, Staging, Moved, In Stock, Temp N/A, Repurchase, Quarantine) displayed as a line graph. The user is asking for sample data to be populated into this chart interface for testing purposes.",
+      "fileName": "screenshot-2026-12-14T21-54-55.jpg",
+      "classifiedAt": 1797285337660,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "03f18903-e31d-4a17-bc91-b3bcbda9ba01",
+      "storedUploadFilename": "e8miftci25_1797285160175_file_PxfMqk54k_.jpg"
     }
   ]
 }

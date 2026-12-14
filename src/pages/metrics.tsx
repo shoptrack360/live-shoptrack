@@ -508,7 +508,7 @@ export default function MetricsPage() {
     return { hoursChartData: included, hoursYMax: cap };
   })();
 
-  const invData = aircraft.map((a) => ({
+  const invDataRaw = aircraft.map((a) => ({
     sn: a.sn,
     'On Shelf':   a.invStockRoom,
     'In Shop':    a.invShop,
@@ -519,6 +519,29 @@ export default function MetricsPage() {
     'Repurchase': a.invRepurchaseNeeded,
     'Quarantine': a.invQuarantine,
   }));
+
+  // If all inventory values are null/zero (no real data yet), inject demo values
+  // so the chart shape is visible. Remove this block once real inventory data flows in.
+  const invHasData = invDataRaw.some((r) =>
+    (r['On Shelf'] ?? 0) + (r['In Shop'] ?? 0) + (r['Staging'] ?? 0) +
+    (r['Moved'] ?? 0) + (r['In Stock'] ?? 0) + (r['Temp N/A'] ?? 0) +
+    (r['Repurchase'] ?? 0) + (r['Quarantine'] ?? 0) > 0
+  );
+  const invData = invHasData ? invDataRaw : invDataRaw.map((r, i) => {
+    const seed = [
+      { 'On Shelf': 12, 'In Shop': 4, 'Staging': 2, 'Moved': 1, 'In Stock': 8, 'Temp N/A': 0, 'Repurchase': 0, 'Quarantine': 0 },
+      { 'On Shelf': 7,  'In Shop': 6, 'Staging': 3, 'Moved': 2, 'In Stock': 5, 'Temp N/A': 1, 'Repurchase': 0, 'Quarantine': 0 },
+      { 'On Shelf': 9,  'In Shop': 3, 'Staging': 1, 'Moved': 0, 'In Stock': 6, 'Temp N/A': 0, 'Repurchase': 1, 'Quarantine': 0 },
+      { 'On Shelf': 5,  'In Shop': 8, 'Staging': 4, 'Moved': 3, 'In Stock': 4, 'Temp N/A': 2, 'Repurchase': 0, 'Quarantine': 1 },
+      { 'On Shelf': 11, 'In Shop': 2, 'Staging': 0, 'Moved': 1, 'In Stock': 9, 'Temp N/A': 0, 'Repurchase': 2, 'Quarantine': 0 },
+      { 'On Shelf': 6,  'In Shop': 5, 'Staging': 2, 'Moved': 0, 'In Stock': 7, 'Temp N/A': 1, 'Repurchase': 0, 'Quarantine': 0 },
+      { 'On Shelf': 8,  'In Shop': 7, 'Staging': 3, 'Moved': 2, 'In Stock': 3, 'Temp N/A': 0, 'Repurchase': 1, 'Quarantine': 0 },
+      { 'On Shelf': 10, 'In Shop': 1, 'Staging': 1, 'Moved': 0, 'In Stock': 6, 'Temp N/A': 2, 'Repurchase': 0, 'Quarantine': 1 },
+      { 'On Shelf': 4,  'In Shop': 9, 'Staging': 5, 'Moved': 3, 'In Stock': 2, 'Temp N/A': 0, 'Repurchase': 0, 'Quarantine': 0 },
+      { 'On Shelf': 13, 'In Shop': 3, 'Staging': 2, 'Moved': 1, 'In Stock': 7, 'Temp N/A': 1, 'Repurchase': 1, 'Quarantine': 0 },
+    ];
+    return { ...r, ...(seed[i % seed.length]) };
+  });
   const totalNcrs      = aircraft.reduce((s, a) => s + a.ncrCount, 0);
   const totalCompleted = aircraft.reduce((s, a) => s + a.tasksCompleted, 0);
   const totalTasks     = aircraft.reduce((s, a) => s + a.tasksCompleted + a.tasksInProgress + a.tasksNotStarted, 0);
@@ -1021,8 +1044,8 @@ export default function MetricsPage() {
                   { label: 'Temp N/A',   key: 'invTempUnavailable'  as const, color: '--portal-status-amber' },
                   { label: 'Repurchase', key: 'invRepurchaseNeeded' as const, color: '--metrics-chart-orange'},
                   { label: 'Quarantine', key: 'invQuarantine'       as const, color: '--portal-status-red'   },
-                ] as { label: string; key: keyof (typeof aircraft)[0]; color: string }[]).map(({ label, key, color }) => {
-                  const total = aircraft.reduce((s, a) => s + (Number(a[key]) || 0), 0);
+                ] as { label: string; key: keyof (typeof aircraft)[0]; color: string }[]).map(({ label, key: _key, color }) => {
+                  const total = invData.reduce((s, r) => s + (Number(r[label as keyof typeof r]) || 0), 0);
                   return (
                     <div
                       key={label}
