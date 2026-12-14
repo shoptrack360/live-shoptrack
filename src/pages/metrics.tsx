@@ -546,13 +546,13 @@ export default function MetricsPage() {
       Planned: parseFloat(planned.toFixed(1)),
       pct:     planned > 0 ? parseFloat(((actual / planned) * 100).toFixed(1)) : 0,
     }));
-    // Sort: non-Team-1 entries ascending by number, Team 1 last (finish line)
+    // Sort: non-Team-1 entries descending by number (highest first), Team 1 last (finish line)
     rows.sort((a, b) => {
       const numA = parseInt(a.team.replace(/\D/g, ''), 10) || 0;
       const numB = parseInt(b.team.replace(/\D/g, ''), 10) || 0;
       if (numA === 1 && numB !== 1) return 1;
       if (numB === 1 && numA !== 1) return -1;
-      return numA - numB;
+      return numB - numA;
     });
     return rows;
   })();
