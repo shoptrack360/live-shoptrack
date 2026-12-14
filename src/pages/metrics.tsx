@@ -472,27 +472,7 @@ export default function MetricsPage() {
     'QA Appr':     a.qaApproval,
   }));
 
-  // Per-S/N demo fill: if a given S/N has zero NCR activity, inject seed values
-  // so the lollipop chart shows a realistic shape. S/Ns with real data are left
-  // untouched. Remove this block once all S/Ns have real NCR data flowing in.
-  const ncrSeed = [
-    { 'Description': 2, 'Mfg Eng': 2, 'MRB Eng': 1, 'Mfg Plan': 1, 'Correction': 1, 'QA Appr': 1 },
-    { 'Description': 1, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0 },
-    { 'Description': 3, 'Mfg Eng': 3, 'MRB Eng': 2, 'Mfg Plan': 2, 'Correction': 2, 'QA Appr': 1 },
-    { 'Description': 0, 'Mfg Eng': 0, 'MRB Eng': 0, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0 },
-    { 'Description': 2, 'Mfg Eng': 2, 'MRB Eng': 2, 'Mfg Plan': 1, 'Correction': 0, 'QA Appr': 0 },
-    { 'Description': 1, 'Mfg Eng': 1, 'MRB Eng': 0, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0 },
-    { 'Description': 4, 'Mfg Eng': 4, 'MRB Eng': 3, 'Mfg Plan': 3, 'Correction': 2, 'QA Appr': 2 },
-    { 'Description': 0, 'Mfg Eng': 0, 'MRB Eng': 0, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0 },
-    { 'Description': 2, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 1, 'Correction': 1, 'QA Appr': 0 },
-    { 'Description': 1, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 0, 'Correction': 0, 'QA Appr': 0 },
-  ];
-  const ncrData = ncrDataRaw.map((r, i) => {
-    const hasRealData =
-      (r['Description'] ?? 0) + (r['Mfg Eng'] ?? 0) + (r['MRB Eng'] ?? 0) +
-      (r['Mfg Plan'] ?? 0) + (r['Correction'] ?? 0) + (r['QA Appr'] ?? 0) > 0;
-    return hasRealData ? r : { ...r, ...(ncrSeed[i % ncrSeed.length]) };
-  });
+  const ncrData = ncrDataRaw;
 
   const hoursData = aircraft.map((a) => ({
     sn:                  a.sn,
@@ -540,28 +520,7 @@ export default function MetricsPage() {
     'Quarantine': a.invQuarantine,
   }));
 
-  // If all inventory values are null/zero (no real data yet), inject demo values
-  // so the chart shape is visible. Remove this block once real inventory data flows in.
-  const invHasData = invDataRaw.some((r) =>
-    (r['On Shelf'] ?? 0) + (r['In Shop'] ?? 0) + (r['Staging'] ?? 0) +
-    (r['Moved'] ?? 0) + (r['In Stock'] ?? 0) + (r['Temp N/A'] ?? 0) +
-    (r['Repurchase'] ?? 0) + (r['Quarantine'] ?? 0) > 0
-  );
-  const invData = invHasData ? invDataRaw : invDataRaw.map((r, i) => {
-    const seed = [
-      { 'On Shelf': 12, 'In Shop': 4, 'Staging': 2, 'Moved': 1, 'In Stock': 8, 'Temp N/A': 0, 'Repurchase': 0, 'Quarantine': 0 },
-      { 'On Shelf': 7,  'In Shop': 6, 'Staging': 3, 'Moved': 2, 'In Stock': 5, 'Temp N/A': 1, 'Repurchase': 0, 'Quarantine': 0 },
-      { 'On Shelf': 9,  'In Shop': 3, 'Staging': 1, 'Moved': 0, 'In Stock': 6, 'Temp N/A': 0, 'Repurchase': 1, 'Quarantine': 0 },
-      { 'On Shelf': 5,  'In Shop': 8, 'Staging': 4, 'Moved': 3, 'In Stock': 4, 'Temp N/A': 2, 'Repurchase': 0, 'Quarantine': 1 },
-      { 'On Shelf': 11, 'In Shop': 2, 'Staging': 0, 'Moved': 1, 'In Stock': 9, 'Temp N/A': 0, 'Repurchase': 2, 'Quarantine': 0 },
-      { 'On Shelf': 6,  'In Shop': 5, 'Staging': 2, 'Moved': 0, 'In Stock': 7, 'Temp N/A': 1, 'Repurchase': 0, 'Quarantine': 0 },
-      { 'On Shelf': 8,  'In Shop': 7, 'Staging': 3, 'Moved': 2, 'In Stock': 3, 'Temp N/A': 0, 'Repurchase': 1, 'Quarantine': 0 },
-      { 'On Shelf': 10, 'In Shop': 1, 'Staging': 1, 'Moved': 0, 'In Stock': 6, 'Temp N/A': 2, 'Repurchase': 0, 'Quarantine': 1 },
-      { 'On Shelf': 4,  'In Shop': 9, 'Staging': 5, 'Moved': 3, 'In Stock': 2, 'Temp N/A': 0, 'Repurchase': 0, 'Quarantine': 0 },
-      { 'On Shelf': 13, 'In Shop': 3, 'Staging': 2, 'Moved': 1, 'In Stock': 7, 'Temp N/A': 1, 'Repurchase': 1, 'Quarantine': 0 },
-    ];
-    return { ...r, ...(seed[i % seed.length]) };
-  });
+  const invData = invDataRaw;
   const totalNcrs      = aircraft.reduce((s, a) => s + a.ncrCount, 0);
   const totalCompleted = aircraft.reduce((s, a) => s + a.tasksCompleted, 0);
   const totalTasks     = aircraft.reduce((s, a) => s + a.tasksCompleted + a.tasksInProgress + a.tasksNotStarted, 0);

@@ -453,24 +453,7 @@ export default function GDashPage() {
     Description: a.qaInspector, 'Mfg Eng': a.mfgEng, 'MRB Eng': a.mrbEng,
     'Mfg Plan': a.mfgEngPlan, Correction: a.correctionBy, 'QA Appr': a.qaApproval,
   }));
-  const ncrGdashSeed = [
-    { Description: 2, 'Mfg Eng': 2, 'MRB Eng': 1, 'Mfg Plan': 1, Correction: 1, 'QA Appr': 1 },
-    { Description: 1, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 0, Correction: 0, 'QA Appr': 0 },
-    { Description: 3, 'Mfg Eng': 3, 'MRB Eng': 2, 'Mfg Plan': 2, Correction: 2, 'QA Appr': 1 },
-    { Description: 0, 'Mfg Eng': 0, 'MRB Eng': 0, 'Mfg Plan': 0, Correction: 0, 'QA Appr': 0 },
-    { Description: 2, 'Mfg Eng': 2, 'MRB Eng': 2, 'Mfg Plan': 1, Correction: 0, 'QA Appr': 0 },
-    { Description: 1, 'Mfg Eng': 1, 'MRB Eng': 0, 'Mfg Plan': 0, Correction: 0, 'QA Appr': 0 },
-    { Description: 4, 'Mfg Eng': 4, 'MRB Eng': 3, 'Mfg Plan': 3, Correction: 2, 'QA Appr': 2 },
-    { Description: 0, 'Mfg Eng': 0, 'MRB Eng': 0, 'Mfg Plan': 0, Correction: 0, 'QA Appr': 0 },
-    { Description: 2, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 1, Correction: 1, 'QA Appr': 0 },
-    { Description: 1, 'Mfg Eng': 1, 'MRB Eng': 1, 'Mfg Plan': 0, Correction: 0, 'QA Appr': 0 },
-  ];
-  const ncrData = ncrDataRaw.map((row, i) => {
-    const hasRealData =
-      (row.Description ?? 0) + (row['Mfg Eng'] ?? 0) + (row['MRB Eng'] ?? 0) +
-      (row['Mfg Plan'] ?? 0) + (row.Correction ?? 0) + (row['QA Appr'] ?? 0) > 0;
-    return hasRealData ? row : { ...row, ...(ncrGdashSeed[i % ncrGdashSeed.length]) };
-  });
+  const ncrData = ncrDataRaw;
 
   const hoursData = aircraft.map((a) => ({
     sn:                  a.sn.replace(/^S\/N\s*/i, ''),
