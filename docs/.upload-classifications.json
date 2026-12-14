@@ -17199,6 +17199,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "90fe3a2a-2751-44bd-835b-d1bb18d2d3b7",
       "storedUploadFilename": "e8miftci25_1797260431853_file_iCcryh1JBl.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a GitHub Dashboard showing account setup and onboarding resources. Provided as a reference for the GCP migration project context.",
+      "fileName": "screenshot-2026-12-14T15-27-14.jpg",
+      "classifiedAt": 1797262040147,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "f35fbaac-0c3b-4a09-92f3-88220f7db6f0",
+      "storedUploadFilename": "e8miftci25_1797262034315_file_5Q2tibaYFm.jpg"
     }
   ]
 }
