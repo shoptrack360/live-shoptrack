@@ -17182,6 +17182,23 @@
       "storedUploadFilename": "e8miftci25_1797258263467_file_i0ut7YEHjm.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/users-issue-4"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an admin panel (ShopTrack 360) showing a Users management interface with user records and access controls. Provided as reference documentation or evidence in a technical discussion.",
+      "fileName": "screenshot-2026-12-14T15-00-31.jpg",
+      "classifiedAt": 1797260543304,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "90fe3a2a-2751-44bd-835b-d1bb18d2d3b7",
+      "storedUploadFilename": "e8miftci25_1797260431853_file_iCcryh1JBl.jpg"
     }
   ]
 }
