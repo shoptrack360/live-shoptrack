@@ -54,7 +54,7 @@
         "Pulse Dash (/metrics) — management metrics dashboard; mobile and portrait-responsive",
         "KPIs Dash (/kpis-dash) — key performance indicators for leadership review",
         "All native dashboards query MySQL directly — zero latency from BigQuery sync lag",
-        "29 on-demand report and data export types available within the portal"
+        "20 on-demand report and data export types available within the portal"
       ],
       "id": "bPEn8lGKxgnV-dRsXkq2h"
     },
@@ -132,143 +132,7 @@
       "name": "Receiving Inspection",
       "desc": "Inbound parts inspection and Rec-NCR logging",
       "id": "CucX65fEIKbzpj6Q4UsVC"
-    },
-    {
-      "icon": "🏭",
-      "name": "Inventory & Stockroom",
-      "desc": "Two-stage inventory workflow: receiving inspection → stockroom movement",
-      "id": "inv-stockroom-001"
-    },
-    {
-      "icon": "🔧",
-      "name": "Tooling Cert Tracker",
-      "desc": "Tool certification status and expiry tracking",
-      "id": "V_iWNFR_GMtmEu4BHXjS9"
-    },
-    {
-      "icon": "🎓",
-      "name": "Employee Training Tracker",
-      "desc": "Training records, task qualification status, bulk import, and deactivate/activate support",
-      "id": "TWEC8w1ROXDhk3wTLtpm2"
-    },
-    {
-      "icon": "📐",
-      "name": "Planning Dashboard",
-      "desc": "WO planning history, hours analysis, and reporting",
-      "id": "C8Qp6eGMPIJ9dL1bH6fFq"
-    },
-    {
-      "icon": "📊",
-      "name": "KPIs Dashboard",
-      "desc": "Performance, Workforce Attrition, and Safety & OSHA tabs; Performance tab live with real-time MySQL data",
-      "id": "kpis-dash-001"
-    },
-    {
-      "icon": "⚙️",
-      "name": "Admin Panel",
-      "desc": "9 tabs: Records, Users, Audit Log, Import (11 modes), Support, Instructions, KPI Data, Product Lines, System Overview; Developer tab owner-only",
-      "id": "f9SAiLwTutaopfz30OjL8"
     }
   ],
-  "ONBOARDING_STEPS": [
-    {
-      "id": "step-1",
-      "number": "01",
-      "phase": "Agreement & Preparation",
-      "title": "Agreement signed — prepare the account",
-      "accentVar": "--primary",
-      "tasks": [
-        "Confirm the client's company name, primary contact, and preferred subdomain slug (e.g. acme → acme.shoptrack360.com)",
-        "Decide on plan tier: Starter, Professional, or Enterprise — this determines which modules are available",
-        "Collect the list of users who will need access and their intended roles (Tech, QA, Receiving, Stockroom, Helpdesk, Admin)",
-        "Confirm whether the client wants a custom domain (portal.acme.com) in addition to the subdomain"
-      ]
-    },
-    {
-      "id": "step-2",
-      "number": "02",
-      "phase": "Tenant Provisioning",
-      "title": "Create the tenant via the onboarding wizard",
-      "accentVar": "--secondary",
-      "tasks": [
-        "Navigate to shoptrack360.com/onboarding — this is the self-service 4-step wizard",
-        "Enter the company name, choose a unique slug, and set the plan tier",
-        "Create the owner account: username and passcode for the first admin user",
-        "Submit — the system creates the tenant and owner account in a single transaction",
-        "Verify: the new tenant appears in the Super-Admin portal at /tenant-admin"
-      ]
-    },
-    {
-      "id": "step-3",
-      "number": "03",
-      "phase": "Domain & Access Setup",
-      "title": "Configure the domain and verify access",
-      "accentVar": "--accent",
-      "tasks": [
-        "The subdomain (slug.shoptrack360.com) is active immediately — no DNS work required",
-        "For a custom domain: go to /tenant-admin → Domains tab → add the client's domain",
-        "Share the portal URL with the client and confirm they can reach the login screen",
-        "Log in with the owner account to verify the workspace loads correctly"
-      ]
-    },
-    {
-      "id": "step-4",
-      "number": "04",
-      "phase": "User Accounts",
-      "title": "Create all user accounts in the Admin panel",
-      "accentVar": "--primary",
-      "tasks": [
-        "Log in to the portal at the client's URL and navigate to /admin",
-        "Use the Users tab → Add User form to create each team member",
-        "Assign the correct role: Tech, QA, Receiving, Stockroom, Helpdesk, or Admin",
-        "Tech and Inspector roles require a stamp number — collect these in advance",
-        "Set a temporary passcode for each user — they can register a biometric passkey after first login",
-        "Use the Module Access Matrix to grant or restrict specific module access per user"
-      ]
-    },
-    {
-      "id": "step-5",
-      "number": "05",
-      "phase": "Data Seeding",
-      "title": "Seed reference data for the client's operation",
-      "accentVar": "--secondary",
-      "tasks": [
-        "Add aircraft tail numbers (S/Ns) and work order templates relevant to the client's fleet",
-        "Import or enter tooling certification records into the Tooling Cert Tracker",
-        "Enter employee training records and qualification data into the Training Tracker",
-        "Verify all reference data appears correctly in the portal before going live"
-      ]
-    },
-    {
-      "id": "step-6",
-      "number": "06",
-      "phase": "Dry-Run & Training",
-      "title": "Walk through every module with the client",
-      "accentVar": "--accent",
-      "tasks": [
-        "Timesheet: have a tech clock in and out on a real task — confirm the record saves",
-        "NCR: create a test non-conformance, walk through all 7 steps, verify compliance email fires",
-        "Receiving: log a test inbound part and confirm it appears in the inspection queue",
-        "WO Planner: create a test work order, complete all 7 sign-off steps, verify the PDF",
-        "QA Tracker: submit a test inspection with an approval photo — confirm photo saves and displays",
-        "Reports: open the Reports panel and confirm report types load correctly",
-        "Admin: confirm the audit log captured every action taken during the dry-run"
-      ]
-    },
-    {
-      "id": "step-7",
-      "number": "07",
-      "phase": "Go-Live",
-      "title": "Client is operational — hand off and monitor",
-      "accentVar": "--primary",
-      "tasks": [
-        "Delete or archive any test records created during the dry-run",
-        "Share the System Architecture page (shoptrack360.com/system-status) with the client's IT contact",
-        "Confirm the BigQuery sync is running — check the Looker Studio dashboards show live client data",
-        "Confirm G-Dash and Pulse Dash are displaying live shop floor data from MySQL",
-        "Provide the client with the Admin panel URL and confirm they can manage their own users",
-        "Schedule a 30-day check-in to review usage, address questions, and confirm all modules are in active use"
-      ]
-    }
-  ]
+  "ONBOARDING_STEPS": []
 }

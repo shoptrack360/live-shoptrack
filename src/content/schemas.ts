@@ -428,14 +428,7 @@ export const schemas = {
         "desc": z.string(),
         "id": z.string()
       })),
-      "ONBOARDING_STEPS": z.array(z.object({
-        "id": z.string(),
-        "number": z.string(),
-        "phase": z.string(),
-        "title": z.string(),
-        "accentVar": z.string(),
-        "tasks": z.array(z.string())
-      }))
+      "ONBOARDING_STEPS": z.array(z.unknown())
     }),
     metrics: z.object({
       "header": z.object({
