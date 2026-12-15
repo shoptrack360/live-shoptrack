@@ -319,6 +319,7 @@ export const REPORTS: ReadonlyArray<{
 { id: 'qa-ncr', label: 'QA NCR Report by S/N', Icon: ClipboardList, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-wo', label: 'QA WO Report', Icon: ShieldCheck, filters: ['wo'] },
 { id: 'ncr-log', label: 'NCR Log by S/N', Icon: FileWarning, filters: ['sn', 'task', 'wo'] },
+  { id: 'ncr-dashboard', label: 'NCR Process Dashboard', Icon: FileWarning, filters: [] },
 { id: 'inventory', label: 'Inventory Report', Icon: Package, filters: [] },
 { id: 'rec-ncr', label: 'Rec NCR Log by PO', Icon: Truck, filters: ['po'] },
 { id: 'actual-hours', label: 'Actual Hours', Icon: Clock, filters: ['sn', 'task', 'wo'] },
@@ -1225,6 +1226,222 @@ export function NcrLogReport({ filters, period }: {filters: FilterState;period: 
       })}
     </ReportTable>);
 
+}
+
+
+// ─── NCR Process Dashboard ────────────────────────────────────────────────────
+
+interface NcrDashboardRow {
+  id: number;
+  ncrNumber: string | null;
+  aircraftSN: string | null;
+  taskNumber: string;
+  workOrder: string | null;
+  initiatedBy: string | null;
+  ncType: string | null;
+  severity: string | null;
+  disposition: string | null;
+  stepStatus: string;
+  ncrStatus: string | null;
+  supersedes: string | null;
+  supersededBy: string | null;
+  createdAt: string | null;
+}
+
+interface NcrDashboardData {
+  kpis: { total: number; open: number; closed: number; critical: number; avgDaysOpen: number };
+  stepDistribution: { step: string; count: number }[];
+  severityCounts: Record<string, number>;
+  rows: NcrDashboardRow[];
+}
+
+export function NcrProcessDashboard() {
+  const [snFilter, setSnFilter] = React.useState('');
+  const [dateFrom, setDateFrom] = React.useState('');
+  const [dateTo, setDateTo]     = React.useState('');
+  const [snInput, setSnInput]   = React.useState('');
+
+  const params = new URLSearchParams();
+  if (snFilter) params.set('sn', snFilter);
+  if (dateFrom) params.set('dateFrom', dateFrom);
+  if (dateTo)   params.set('dateTo', dateTo);
+
+  const { data, loading } = useReportData<NcrDashboardData>(
+    `/api/reports/ncr-dashboard?${params}`,
+    [snFilter, dateFrom, dateTo],
+  );
+
+  const kpis = data?.kpis ?? { total: 0, open: 0, closed: 0, critical: 0, avgDaysOpen: 0 };
+  const stepDist = data?.stepDistribution ?? [];
+  const rows = data?.rows ?? [];
+
+  const maxStep = stepDist.reduce((m, s) => Math.max(m, s.count), 0);
+
+  const SEVERITY_COLOR: Record<string, string> = {
+    Critical: 'hsl(var(--destructive))',
+    Major:    'hsl(var(--warning))',
+    Minor:    'hsl(var(--portal-status-green))',
+  };
+
+  if (loading) return <LoadingRow />;
+
+  return (
+    <div className="flex flex-col gap-4 p-4 overflow-y-auto" style={{ maxHeight: '100%' }}>
+
+      {/* ── Filters ── */}
+      <div className="flex flex-wrap items-end gap-3 p-3 rounded-md"
+        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Aircraft S/N</label>
+          <div className="flex items-center gap-1">
+            <input
+              type="text"
+              value={snInput}
+              onChange={(e) => setSnInput(e.target.value.toUpperCase())}
+              onKeyDown={(e) => { if (e.key === 'Enter') { setSnFilter(snInput.trim()); } }}
+              placeholder="e.g. QF-2001"
+              className="text-[10px] font-mono px-2 py-1 rounded-sm outline-none"
+              style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))', width: '120px' }}
+            />
+            <button type="button" onClick={() => setSnFilter(snInput.trim())}
+              className="text-[9px] font-mono px-2 py-1 rounded-sm transition-colors"
+              style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.4)' }}>
+              Apply
+            </button>
+            {snFilter && (
+              <button type="button" onClick={() => { setSnFilter(''); setSnInput(''); }}
+                className="text-[9px] font-mono px-2 py-1 rounded-sm"
+                style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}>
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Date From</label>
+          <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
+            className="text-[10px] font-mono px-2 py-1 rounded-sm outline-none"
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))' }} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Date To</label>
+          <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}
+            className="text-[10px] font-mono px-2 py-1 rounded-sm outline-none"
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))' }} />
+        </div>
+        {(snFilter || dateFrom || dateTo) && (
+          <button type="button" onClick={() => { setSnFilter(''); setSnInput(''); setDateFrom(''); setDateTo(''); }}
+            className="text-[9px] font-mono px-2 py-1 rounded-sm self-end"
+            style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}>
+            Clear All
+          </button>
+        )}
+      </div>
+
+      {/* ── KPI Tiles ── */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+        {([
+          { label: 'Total NCRs',    value: kpis.total,       color: 'hsl(var(--primary))' },
+          { label: 'Open',          value: kpis.open,        color: 'hsl(var(--warning))' },
+          { label: 'Closed',        value: kpis.closed,      color: 'hsl(var(--portal-status-green))' },
+          { label: 'Critical',      value: kpis.critical,    color: 'hsl(var(--destructive))' },
+          { label: 'Avg Days Open', value: kpis.avgDaysOpen, color: 'hsl(var(--muted-foreground))' },
+        ] as { label: string; value: number; color: string }[]).map(({ label, value, color }) => (
+          <div key={label} className="flex flex-col items-center justify-center gap-1 p-3 rounded-md"
+            style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
+            <span className="text-[22px] font-bold font-mono leading-none" style={{ color }}>{value}</span>
+            <span className="text-[8px] font-mono uppercase tracking-[0.2em] text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Charts row ── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+        {/* Bar chart: NCRs by step (open only) */}
+        <div className="p-3 rounded-md" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
+          <p className="text-[9px] font-mono uppercase tracking-[0.2em] mb-3" style={{ color: 'hsl(var(--primary))' }}>Open NCRs by Step</p>
+          {stepDist.length === 0
+            ? <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>No open NCRs</p>
+            : (
+              <div className="flex flex-col gap-1.5">
+                {stepDist.map(({ step, count }) => (
+                  <div key={step} className="flex items-center gap-2">
+                    <span className="text-[8px] font-mono shrink-0 w-36 truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>{step}</span>
+                    <div className="flex-1 h-4 rounded-sm overflow-hidden" style={{ background: 'hsl(var(--background))' }}>
+                      <div className="h-full rounded-sm transition-all duration-500"
+                        style={{ width: maxStep > 0 ? `${(count / maxStep) * 100}%` : '0%', background: 'hsl(var(--primary) / 0.7)' }} />
+                    </div>
+                    <span className="text-[9px] font-mono font-bold w-5 text-right" style={{ color: 'hsl(var(--primary))' }}>{count}</span>
+                  </div>
+                ))}
+              </div>
+            )
+          }
+        </div>
+
+        {/* Lollipop chart: severity distribution */}
+        <div className="p-3 rounded-md" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
+          <p className="text-[9px] font-mono uppercase tracking-[0.2em] mb-3" style={{ color: 'hsl(var(--primary))' }}>NCRs by Severity</p>
+          {Object.keys(data?.severityCounts ?? {}).length === 0
+            ? <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>No data</p>
+            : (
+              <div className="flex flex-col gap-3">
+                {Object.entries(data?.severityCounts ?? {})
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([sev, count]) => {
+                    const color = SEVERITY_COLOR[sev] ?? 'hsl(var(--muted-foreground))';
+                    const maxSev = Math.max(...Object.values(data?.severityCounts ?? {}));
+                    return (
+                      <div key={sev} className="flex items-center gap-2">
+                        <span className="text-[8px] font-mono shrink-0 w-16" style={{ color: 'hsl(var(--muted-foreground))' }}>{sev}</span>
+                        <div className="flex-1 relative h-2 flex items-center">
+                          <div className="h-px flex-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
+                          <div className="absolute left-0 h-px transition-all duration-500"
+                            style={{ width: maxSev > 0 ? `${(count / maxSev) * 100}%` : '0%', background: color }} />
+                          <div className="absolute w-3 h-3 rounded-full border-2 transition-all duration-500"
+                            style={{ left: maxSev > 0 ? `calc(${(count / maxSev) * 100}% - 6px)` : '-6px', background: 'hsl(var(--card))', borderColor: color }} />
+                        </div>
+                        <span className="text-[10px] font-mono font-bold w-6 text-right" style={{ color }}>{count}</span>
+                      </div>
+                    );
+                  })}
+              </div>
+            )
+          }
+        </div>
+      </div>
+
+      {/* ── Full NCR Table ── */}
+      <div>
+        <p className="text-[9px] font-mono uppercase tracking-[0.2em] mb-2" style={{ color: 'hsl(var(--primary))' }}>
+          NCR Log — {rows.length} record{rows.length !== 1 ? 's' : ''}
+        </p>
+        <ReportTable
+          columns={['NCR #', 'Aircraft S/N', 'Task #', 'WO #', 'Initiated By', 'NC Type', 'Severity', 'Disposition', 'Step / Status', 'Created']}
+          empty={rows.length === 0}>
+          {rows.map((row, ri) => {
+            const isOpen = (row.ncrStatus ?? '').toUpperCase() !== 'CLOSED';
+            return (
+              <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                <RowNum n={ri} />
+                <TCell color="hsl(var(--primary))">{row.ncrNumber ?? '—'}</TCell>
+                <TCell>{row.aircraftSN ?? '—'}</TCell>
+                <TCell color="hsl(var(--muted-foreground))">{row.taskNumber}</TCell>
+                <TCell color="hsl(var(--muted-foreground))">{row.workOrder ?? '—'}</TCell>
+                <TCell>{row.initiatedBy ?? '—'}</TCell>
+                <TCell>{row.ncType ?? '—'}</TCell>
+                <TCell color={row.severity === 'Critical' ? 'hsl(var(--destructive))' : row.severity === 'Major' ? 'hsl(var(--warning))' : undefined}>{row.severity ?? '—'}</TCell>
+                <TCell>{row.disposition ?? '—'}</TCell>
+                <TCell color={isOpen ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--portal-status-green))'}>{row.stepStatus}</TCell>
+                <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.createdAt ? fmtDt(row.createdAt) : '—'}</TCell>
+              </tr>
+            );
+          })}
+        </ReportTable>
+      </div>
+    </div>
+  );
 }
 
 export function InventoryReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
@@ -2863,6 +3080,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
       case 'qa-task':return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'qa-wo':return <QaWoReport filters={filters} period={activePeriod} />;
       case 'ncr-log':return <NcrLogReport filters={filters} period={activePeriod} />;
+      case 'ncr-dashboard':return <NcrProcessDashboard />;
       case 'inventory':return <InventoryReport filters={filters} period={activePeriod} />;
       case 'rec-ncr':return <RecNcrReport filters={filters} period={activePeriod} />;
       case 'actual-hours':return <ActualHoursReport filters={filters} period={activePeriod} />;
@@ -2988,7 +3206,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 </button>}
                 {([
                   { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', 'team-hours-rollup', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
-                  { group: 'QA', ids: ['qa-task', 'ncr-log', 'qa-approvals', 'qa-activities'] },
+                  { group: 'QA', ids: ['qa-task', 'ncr-log', 'ncr-dashboard', 'qa-approvals', 'qa-activities'] },
                   { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
                   { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] },
                   { group: 'Forms', ids: ['ncr-form', 'wo-form'] },

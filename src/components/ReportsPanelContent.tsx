@@ -21,6 +21,7 @@ import {
   WoTimesheetReport,
   QaTaskApprovalsReport,
   NcrLogReport,
+  NcrProcessDashboard,
   InventoryReport,
   StockroomMovementReport,
   RecNcrReport,
@@ -376,6 +377,7 @@ export default function ReportsPanelContent({
       case 'qa-task': return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'qa-wo': return <QaWoReport filters={filters} period={activePeriod} />;
       case 'ncr-log': return <NcrLogReport filters={filters} period={activePeriod} />;
+      case 'ncr-dashboard': return <NcrProcessDashboard />;
       case 'inventory': return <InventoryReport filters={filters} period={activePeriod} />;
       case 'rec-ncr': return <RecNcrReport filters={filters} period={activePeriod} />;
       case 'actual-hours': return <ActualHoursReport filters={filters} period={activePeriod} />;
@@ -404,7 +406,7 @@ export default function ReportsPanelContent({
 
   const NAV_GROUPS = [
     { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', 'team-hours-rollup', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
-    { group: 'QA', ids: ['qa-task', 'ncr-log', 'qa-activities'] },
+    { group: 'QA', ids: ['qa-task', 'ncr-log', 'ncr-dashboard', 'qa-activities'] },
     { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
     { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] },
     { group: 'Forms', ids: ['ncr-form', 'wo-form'] },

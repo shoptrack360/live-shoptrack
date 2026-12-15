@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, User, Shield, Cpu, Building2, Database, Gauge, LogOut, Share2, Truck, Layers } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, User, Shield, Cpu, Building2, Database, Gauge, LogOut, Share2, Truck, Layers, FileWarning } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ContactModal from '@/components/ContactModal';
@@ -1534,12 +1534,13 @@ export default function HomePage() {
                         )}
                       </AnimatePresence>
 
-                      <SectionBand label="Reports" moduleCount={4} accent={accentRep}>
-                        <div className="grid grid-cols-4 gap-1">
+                      <SectionBand label="Reports" moduleCount={5} accent={accentRep}>
+                        <div className="grid grid-cols-5 gap-1">
                           <SectionTile Icon={BarChart2}    label="All Reports"    desc="Full report library & filters"  accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports'); }} />
                           <SectionTile Icon={Zap}          label="Task Timesheet" desc="Hours logged by task & S/N"     accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=task-timesheet'); }} />
                           <SectionTile Icon={Clock}        label="Actual Hours"   desc="Labor hours by period & team"   accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=actual-hours'); }} />
                           <SectionTile Icon={CheckSquare}  label="QA Live Data"   desc="Today's inspection activity"    accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=qa-activities'); }} />
+                          <SectionTile Icon={FileWarning}  label="NCR Dashboard"  desc="NCR process KPIs & status"      accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=ncr-dashboard'); }} />
                         </div>
                       </SectionBand>
 

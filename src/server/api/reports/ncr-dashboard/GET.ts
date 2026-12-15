@@ -1,0 +1,127 @@
+import type { Request, Response } from 'express';
+import { db } from '../../../db/index.js';
+import { ncrWorkflow, aircraft } from '../../../db/schema.js';
+import { desc, and, eq, sql, SQL } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
+
+const STEP_LABELS: Record<number, string> = {
+  1: 'Step 1 — Description',
+  2: 'Step 2 — Mfg Eng',
+  3: 'Step 3 — MRB Eng',
+  4: 'Step 4 — Mfg Plan',
+  5: 'Step 5 — Correction',
+  6: 'Step 6 — QA Appr',
+};
+
+export default async function handler(req: Request, res: Response) {
+  try {
+    const tenant = getTenant(res);
+    const { sn, dateFrom, dateTo } = req.query as Record<string, string | undefined>;
+    const snList: string[] = sn ? sn.split(',').map((v) => v.trim()).filter(Boolean) : [];
+
+    const conditions: SQL[] = [
+      eq(ncrWorkflow.tenantId, tenant.id) as SQL,
+      eq(ncrWorkflow.source, 'shop') as SQL,
+    ];
+
+    if (snList.length) {
+      const snPh = sql.join(snList.map((s) => sql`${s}`), sql`, `);
+      conditions.push(sql`TRIM(${ncrWorkflow.aircraftSN}) IN (${snPh})` as unknown as SQL);
+    }
+    if (dateFrom) {
+      conditions.push(sql`${ncrWorkflow.createdAt} >= ${dateFrom}` as unknown as SQL);
+    }
+    if (dateTo) {
+      conditions.push(sql`${ncrWorkflow.createdAt} <= ${dateTo + ' 23:59:59'}` as unknown as SQL);
+    }
+
+    const rows = await db
+      .select({
+        id:            ncrWorkflow.id,
+        aircraftSN:    ncrWorkflow.aircraftSN,
+        ncrNumber:     ncrWorkflow.ncrNumber,
+        taskNumber:    ncrWorkflow.taskNumber,
+        workOrder:     ncrWorkflow.workOrder,
+        ncType:        ncrWorkflow.ncType,
+        severity:      ncrWorkflow.severity,
+        disposition:   ncrWorkflow.disposition,
+        ncrStatus:     ncrWorkflow.ncrStatus,
+        currentStep:   ncrWorkflow.currentStep,
+        initiatedBy:   ncrWorkflow.initiatedBy,
+        supersedes:    ncrWorkflow.supersedes,
+        supersededBy:  ncrWorkflow.supersededBy,
+        createdAt:     ncrWorkflow.createdAt,
+        step6SignedAt: ncrWorkflow.step6SignedAt,
+      })
+      .from(ncrWorkflow)
+      .where(and(...conditions))
+      .orderBy(desc(ncrWorkflow.createdAt))
+      .limit(1000);
+
+    // ── KPIs ──────────────────────────────────────────────────────────────────
+    const total = rows.length;
+    const open  = rows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED').length;
+    const closed = total - open;
+    const critical = rows.filter((r) => r.severity === 'Critical').length;
+
+    // Avg days open (open NCRs only)
+    const now = Date.now();
+    const openRows = rows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED');
+    const avgDaysOpen = openRows.length
+      ? Math.round(openRows.reduce((sum, r) => {
+          const created = r.createdAt ? new Date(r.createdAt).getTime() : now;
+          return sum + (now - created) / 86_400_000;
+        }, 0) / openRows.length)
+      : 0;
+
+    // ── Step distribution (open NCRs only) ───────────────────────────────────
+    const stepCounts: Record<string, number> = {};
+    for (const r of openRows) {
+      const label = STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`;
+      stepCounts[label] = (stepCounts[label] ?? 0) + 1;
+    }
+    const stepDistribution = Object.entries(stepCounts)
+      .map(([step, count]) => ({ step, count }))
+      .sort((a, b) => {
+        const aNum = parseInt(a.step.match(/\d+/)?.[0] ?? '0');
+        const bNum = parseInt(b.step.match(/\d+/)?.[0] ?? '0');
+        return aNum - bNum;
+      });
+
+    // ── Severity distribution ─────────────────────────────────────────────────
+    const severityCounts: Record<string, number> = {};
+    for (const r of rows) {
+      const sev = r.severity ?? 'Unknown';
+      severityCounts[sev] = (severityCounts[sev] ?? 0) + 1;
+    }
+
+    // ── Full table rows ───────────────────────────────────────────────────────
+    const tableRows = rows.map((r) => ({
+      id:           r.id,
+      ncrNumber:    r.ncrNumber,
+      aircraftSN:   r.aircraftSN,
+      taskNumber:   r.taskNumber ?? '—',
+      workOrder:    r.workOrder ?? null,
+      initiatedBy:  r.initiatedBy,
+      ncType:       r.ncType ?? null,
+      severity:     r.severity ?? null,
+      disposition:  r.disposition ?? null,
+      stepStatus:   (r.ncrStatus ?? '').toUpperCase() === 'CLOSED'
+                      ? 'Closed'
+                      : STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`,
+      ncrStatus:    r.ncrStatus,
+      supersedes:   r.supersedes ?? null,
+      supersededBy: r.supersededBy ?? null,
+      createdAt:    r.createdAt,
+    }));
+
+    res.json({
+      kpis: { total, open, closed, critical, avgDaysOpen },
+      stepDistribution,
+      severityCounts,
+      rows: tableRows,
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch NCR dashboard', message: String(error) });
+  }
+}
