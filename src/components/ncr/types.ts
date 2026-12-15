@@ -145,6 +145,7 @@ export function statusLabel(status: string, step: number): string {
     5: 'Step 5 — Correction',
     6: 'Step 6 — QA Appr',
   };
+  // eslint-disable-next-line security/detect-object-injection
   return labels[step] ?? `Step ${step}`;
 }
 

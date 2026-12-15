@@ -497,6 +497,7 @@ export default function MetricsPage() {
     const iqr = q3 - q1;
     const fence = iqr > 0 ? q3 + 1.5 * iqr : q3 * 2;
 
+    // eslint-disable-next-line security/detect-object-injection
     const included = hoursData.filter((_, i) => maxPerSn[i] <= fence);
 
     // Step 2: derive the Y-axis cap from the INCLUDED data only

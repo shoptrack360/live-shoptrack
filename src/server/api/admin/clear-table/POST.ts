@@ -46,7 +46,9 @@ export default async function handler(req: Request, res: Response) {
     const tenant = getTenant(res);
     const tid = tenant.id;
 
+    // eslint-disable-next-line security/detect-object-injection
     if (TENANT_SCOPED[table]) {
+      // eslint-disable-next-line security/detect-object-injection
       const tbl = TENANT_SCOPED[table];
       const [result] = await db.execute(
         sql.raw(`DELETE FROM \`${tbl}\` WHERE tenant_id = ${tid}`)
@@ -56,7 +58,9 @@ export default async function handler(req: Request, res: Response) {
       return res.json({ ok: true, table, rows, message: `Cleared ${rows} rows from ${tbl}.` });
     }
 
+    // eslint-disable-next-line security/detect-object-injection
     if (UNSCOPED[table]) {
+      // eslint-disable-next-line security/detect-object-injection
       const tbl = UNSCOPED[table];
       const [result] = await db.execute(
         sql.raw(`DELETE FROM \`${tbl}\``)

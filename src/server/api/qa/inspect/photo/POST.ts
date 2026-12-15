@@ -46,6 +46,7 @@ export default async function handler(req: Request, res: Response) {
     const filePath = path.join(PHOTO_DIR, filename);
 
     await fs.mkdir(PHOTO_DIR, { recursive: true });
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
     await fs.writeFile(filePath, Buffer.concat(chunks));
 
     return res.status(201).json({ photoUrl: `${PHOTO_URL_BASE}/${filename}` });

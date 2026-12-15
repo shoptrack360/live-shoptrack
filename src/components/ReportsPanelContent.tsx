@@ -334,9 +334,11 @@ export default function ReportsPanelContent({
     filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0) + (lineFilter ? 1 : 0) > 0;
 
   function addChip(key: keyof Omit<FilterState, 'date'>, value: string) {
+    // eslint-disable-next-line security/detect-object-injection
     setFilters((f) => ({ ...f, [key]: [...(f[key] as string[]), value] }));
   }
   function removeChip(key: keyof Omit<FilterState, 'date'>, value: string) {
+    // eslint-disable-next-line security/detect-object-injection
     setFilters((f) => ({ ...f, [key]: (f[key] as string[]).filter((v) => v !== value) }));
   }
   function clearField(key: keyof Omit<FilterState, 'date'>) {

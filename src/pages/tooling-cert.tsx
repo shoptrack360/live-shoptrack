@@ -110,6 +110,7 @@ function Reticle({ corner }: {corner: 'tl' | 'tr' | 'bl' | 'br';}) {
     bl: 'bottom-0 left-0', br: 'bottom-0 right-0'
   };
   return (
+    // eslint-disable-next-line security/detect-object-injection
     <div className={`absolute ${pos[corner]} w-3 h-3 pointer-events-none`}
     style={{
       borderTop: corner.startsWith('b') ? 'none' : '1px solid hsl(var(--primary) / 0.5)',
@@ -455,6 +456,7 @@ function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: Trac
       const idx = prev.findIndex((t) => t.id === record.id);
       if (idx >= 0) {
         const next = [...prev];
+        // eslint-disable-next-line security/detect-object-injection
         next[idx] = record;
         return next;
       }

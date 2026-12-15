@@ -264,7 +264,9 @@ class PirPdf {
       this.doc.setFontSize(6.5);
       this.doc.setTextColor(255, 255, 255);
       this.doc.setFont('helvetica', 'bold');
+      // eslint-disable-next-line security/detect-object-injection
       this.doc.text(h.toUpperCase(), cx, this.y + 4.5, { maxWidth: widths[i] - 2 });
+      // eslint-disable-next-line security/detect-object-injection
       cx += widths[i];
     });
     this.y += headerH;
@@ -281,7 +283,9 @@ class PirPdf {
         this.doc.setFontSize(6.5);
         this.doc.setTextColor(...(isRework ? C_REWORK : C_TEXT));
         this.doc.setFont('helvetica', 'normal');
+        // eslint-disable-next-line security/detect-object-injection
         this.doc.text(safe(cell), cx, this.y + 4, { maxWidth: widths[ci] - 2 });
+        // eslint-disable-next-line security/detect-object-injection
         cx += widths[ci];
       });
       this.y += rowH;

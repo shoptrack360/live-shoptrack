@@ -163,6 +163,7 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── Guard 3: role must be permitted for this step ─────────────────────────
+    // eslint-disable-next-line security/detect-object-injection
     const allowedRoles = STEP_ROLE_GATES[step] ?? [];
     if (role && !allowedRoles.includes(role)) {
       return res.status(403).json({

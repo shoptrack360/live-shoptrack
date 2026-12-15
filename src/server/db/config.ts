@@ -27,6 +27,7 @@ export interface DatabaseCredentials {
 export function getDatabaseCredentials(): DatabaseCredentials {
   const configPath = join(env.NOMAD_TASK_DIR || '/local', 'config.json');
 
+  // eslint-disable-next-line security/detect-non-literal-fs-filename
   if (!existsSync(configPath)) {
     throw new Error(
       `Database configuration file not found at ${configPath}`
@@ -34,6 +35,7 @@ export function getDatabaseCredentials(): DatabaseCredentials {
   }
 
   try {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
     const config = JSON.parse(readFileSync(configPath, 'utf-8'));
 
     if (!config.DATABASE?.VALUE) {

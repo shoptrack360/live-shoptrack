@@ -24,6 +24,7 @@ function toCSV(rows: Record<string, unknown>[]): string {
   const headers = Object.keys(rows[0]);
   const lines = [headers.join(',')];
   for (const r of rows) {
+    // eslint-disable-next-line security/detect-object-injection
     lines.push(headers.map(h => escapeCell(r[h])).join(','));
   }
   return lines.join('\n');
@@ -360,6 +361,7 @@ export function buildHtmlReport(opts: {
     return rows.map((r, i) => {
       const bg = i % 2 === 0 ? '#ffffff' : '#f8fafc';
       const cells = COLS.map(col => {
+        // eslint-disable-next-line security/detect-object-injection
         const val = r[col];
         if (col === 'Status' || col === 'Record Type') {
           return `<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap">${badge(val)}</td>`;

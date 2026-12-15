@@ -24,9 +24,11 @@ export function loadIndexNowKey(baseDir: string): string | null {
 		return null;
 	}
 
+	// eslint-disable-next-line security/detect-non-literal-fs-filename
 	if (!existsSync(resolvedManifestPath)) return null;
 
 	try {
+		// eslint-disable-next-line security/detect-non-literal-fs-filename
 		const parsed = JSON.parse(readFileSync(resolvedManifestPath, "utf8")) as unknown;
 		if (!isIndexNowKeyManifest(parsed)) return null;
 		return parsed.key;

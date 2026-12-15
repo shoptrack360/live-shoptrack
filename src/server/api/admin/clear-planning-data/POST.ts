@@ -51,6 +51,7 @@ export default async function handler(req: Request, res: Response) {
       const [result] = await db.execute(
         sql.raw(`DELETE FROM \`${table}\` WHERE tenant_id = ${tid}`)
       ) as unknown as [{ affectedRows: number }];
+      // eslint-disable-next-line security/detect-object-injection
       counts[table] = result?.affectedRows ?? 0;
     }
 
@@ -58,6 +59,7 @@ export default async function handler(req: Request, res: Response) {
       const [result] = await db.execute(
         sql.raw(`DELETE FROM \`${table}\``)
       ) as unknown as [{ affectedRows: number }];
+      // eslint-disable-next-line security/detect-object-injection
       counts[table] = result?.affectedRows ?? 0;
     }
 

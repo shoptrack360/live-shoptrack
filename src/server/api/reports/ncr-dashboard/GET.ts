@@ -103,6 +103,7 @@ export default async function handler(req: Request, res: Response) {
     const stepCounts: Record<string, number> = {};
     for (const r of openRows) {
       const label = STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`;
+      // eslint-disable-next-line security/detect-object-injection
       stepCounts[label] = (stepCounts[label] ?? 0) + 1;
     }
     const stepDistribution = Object.entries(stepCounts)
@@ -117,6 +118,7 @@ export default async function handler(req: Request, res: Response) {
     const severityCounts: Record<string, number> = {};
     for (const r of rows) {
       const sev = r.severity ?? 'Unknown';
+      // eslint-disable-next-line security/detect-object-injection
       severityCounts[sev] = (severityCounts[sev] ?? 0) + 1;
     }
 

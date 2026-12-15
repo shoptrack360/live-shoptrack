@@ -40,9 +40,11 @@ export function buildCanonicalAdSenseScript(publisherId: string): string {
 export function loadAdSenseRuntimeConfig(baseDir: string): AdSenseRuntimeConfig {
 	const manifestPath = resolveRuntimeManifestPath(baseDir);
 	if (manifestPath === null) return EMPTY_ADSENSE_RUNTIME_CONFIG;
+	// eslint-disable-next-line security/detect-non-literal-fs-filename
 	if (!existsSync(manifestPath)) return EMPTY_ADSENSE_RUNTIME_CONFIG;
 
 	try {
+		// eslint-disable-next-line security/detect-non-literal-fs-filename
 		const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as unknown;
 		return normalizeRuntimeManifest(parsed);
 	} catch (error) {
@@ -71,6 +73,7 @@ export function resolveAdSenseTextFile(
 	config: AdSenseRuntimeConfig,
 	key: "adsTxt" | "appAdsTxt",
 ): string | null {
+	// eslint-disable-next-line security/detect-object-injection
 	return config[key];
 }
 

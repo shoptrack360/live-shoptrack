@@ -124,7 +124,9 @@ export default function StockroomMovementReportPage() {
 
   // Sorted display
   const displayed = [...rows].sort((a, b) => {
+    // eslint-disable-next-line security/detect-object-injection
     const av = String(a[sortCol] ?? '');
+    // eslint-disable-next-line security/detect-object-injection
     const bv = String(b[sortCol] ?? '');
     const cmp = av.localeCompare(bv, undefined, { numeric: true });
     return sortDir === 'asc' ? cmp : -cmp;

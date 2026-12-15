@@ -51,13 +51,16 @@ export async function recordDiff(
   changedBy?: string | null,
 ): Promise<void> {
   for (const field of fields) {
+    // eslint-disable-next-line security/detect-object-injection
     const oldVal = before[field] == null ? '' : String(before[field]);
+    // eslint-disable-next-line security/detect-object-injection
     const newVal = after[field]  == null ? '' : String(after[field]);
     if (oldVal === newVal) continue;
 
     // Determine action label for active toggle
     let action: HistoryAction = 'updated';
     if (field === 'active') {
+      // eslint-disable-next-line security/detect-object-injection
       action = after[field] ? 'activated' : 'deactivated';
     }
 

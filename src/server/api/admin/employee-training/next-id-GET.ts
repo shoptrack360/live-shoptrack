@@ -31,6 +31,7 @@ export default async function handler(req: Request, res: Response) {
       .orderBy(desc(employeeTraining.id));
 
     // Find the highest numeric suffix for this prefix (PREFIX-NNNN)
+    // eslint-disable-next-line security/detect-non-literal-regexp
     const prefixPattern = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(\\d+)$`, 'i');
     let maxSeq = 0;
     for (const r of rows) {

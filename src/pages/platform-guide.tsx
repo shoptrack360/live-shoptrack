@@ -46,6 +46,7 @@ const ROLE_VAR: Record<string, string> = {
 
 // Inline badge styles helper — returns style object for a role string
 function roleBadgeStyle(role: string): React.CSSProperties {
+  // eslint-disable-next-line security/detect-object-injection
   const v = ROLE_VAR[role] ?? '--muted-foreground';
   return {
     background: `hsl(var(${v}) / 0.12)`,

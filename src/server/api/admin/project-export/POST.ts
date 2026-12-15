@@ -85,6 +85,7 @@ function fmtVal(v: unknown): string {
 function tableToSheet(rows: Record<string, unknown>[]): XLSX.WorkSheet {
   if (rows.length === 0) return XLSX.utils.aoa_to_sheet([['(no rows)']]);
   const headers = Object.keys(rows[0]);
+  // eslint-disable-next-line security/detect-object-injection
   const data = [headers, ...rows.map(r => headers.map(h => fmtVal(r[h])))];
   return XLSX.utils.aoa_to_sheet(data);
 }

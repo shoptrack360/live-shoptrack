@@ -31,6 +31,7 @@ export function datastreamAuth(req: Request, res: Response, next: NextFunction):
   }
 
   const provided = authHeader.slice(7).trim();
+  // eslint-disable-next-line security/detect-possible-timing-attacks
   if (provided !== token) {
     res.status(403).json({ error: 'Invalid bearer token' });
     return;

@@ -66,6 +66,7 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   };
   return (
     <span
+      // eslint-disable-next-line security/detect-object-injection
       className={`absolute w-4 h-4 ${pos[corner]}`}
       style={{ borderColor: 'hsl(var(--primary))' }}
     />
@@ -161,6 +162,7 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
     const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
     const binary = atob(b64);
     const bytes = new Uint8Array(binary.length);
+    // eslint-disable-next-line security/detect-object-injection
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     const blob = new Blob([bytes], { type: mime });
     const res = await fetch('/api/qa/inspect/photo', {

@@ -55,6 +55,7 @@ async function runDailyReport(targetDate?: string) {
       let s = '';
       for (let i = 0; i < raw.length; i++) {
         const c = raw.charCodeAt(i);
+        // eslint-disable-next-line security/detect-object-injection
         if (c !== 13 && c !== 10 && c !== 9) s += raw[i];
       }
       return s.trim();

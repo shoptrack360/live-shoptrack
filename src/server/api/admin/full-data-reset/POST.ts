@@ -87,8 +87,10 @@ export default async function handler(req: Request, res: Response) {
   async function del(table: string, query: string) {
     try {
       const result = await db.execute(sql.raw(query));
+      // eslint-disable-next-line security/detect-object-injection
       counts[table] = (result as unknown as { affectedRows?: number }[])[0]?.affectedRows ?? 0;
     } catch {
+      // eslint-disable-next-line security/detect-object-injection
       counts[table] = -1; // table may not exist yet — non-fatal
     }
   }

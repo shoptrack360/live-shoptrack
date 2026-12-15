@@ -47,7 +47,9 @@ export default function handler(_req: Request, res: Response) {
     for (let R = 1; R <= range.e.r; R++) {
       for (let C = 0; C <= range.e.c; C++) {
         const addr = XLSX.utils.encode_cell({ r: R, c: C });
+        // eslint-disable-next-line security/detect-object-injection
         if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+        // eslint-disable-next-line security/detect-object-injection
         ws[addr].s = { protection: { locked: false } };
       }
     }

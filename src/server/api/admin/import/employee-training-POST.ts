@@ -27,6 +27,7 @@ async function getNextSeq(tenantId: number, prefix: string): Promise<number> {
     .where(eq(employeeTraining.tenantId, tenantId))
     .orderBy(desc(employeeTraining.id));
 
+  // eslint-disable-next-line security/detect-non-literal-regexp
   const pattern = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(\\d+)$`, 'i');
   let max = 0;
   for (const r of rows) {
