@@ -233,7 +233,7 @@ function RailPreview() {
         {/* System status placeholder */}
         <div className="flex flex-col gap-1">
           <span className="text-[8px] font-mono tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>System</span>
-          {[['STATUS','Nominal'],['VERSION','v3.3.0']].map(([k, v]) => (
+          {[['STATUS','Nominal'],['VERSION','v3.4.0']].map(([k, v]) => (
             <div key={k} className="flex items-center justify-between">
               <span className="text-[8px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>{k}</span>
               <span className="text-[8px] font-mono" style={{ color: k === 'STATUS' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.6)' }}>{v}</span>
