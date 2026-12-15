@@ -2,13 +2,11 @@
  * GET /api/admin/import/wo-rev-template
  *
  * Returns a protected .xlsx template for the WO & Rev bulk import.
- * Column order mirrors Template #5 (Task Planning) with woNumber in place of taskNumber.
- * Rule: woNumber | revLevel | plannedHours | target | team | aircraftNumber | plannedProductivity
- * - team, aircraftNumber are optional (leave blank if not applicable)
+ * Column order: woNumber | revLevel | plannedHours | target | team | aircraftNumber | plannedProductivity | productLine
  * - Header row locked/frozen; data rows unlocked; password: shoptrack360
  */
 import type { Request, Response } from 'express';
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 
 const HEADERS = [
   'woNumber',
@@ -18,10 +16,9 @@ const HEADERS = [
   'team',
   'aircraftNumber',
   'plannedProductivity',
-  'productLine',         // optional — product line (e.g. TF-200, TF-500)
+  'productLine',
 ];
 
-// Sample rows: woNumber | revLevel | plannedHours | target | team (opt) | aircraftNumber (opt) | plannedProductivity | productLine (opt)
 const SAMPLE_ROWS = [
   ['MFG-0001', 'Rev A', '12', '85.00%', '5',  'TF200-SN-001', '85.00%', 'TF-200'],
   ['MFG-0002', 'Rev A', '8',  '85.00%', '3',  '',             '85.00%', 'TF-500'],
@@ -29,35 +26,34 @@ const SAMPLE_ROWS = [
   ['',         '',      '',   '',        '',   '',             '',       ''      ],
 ];
 
-export default function handler(_req: Request, res: Response) {
+export default async function handler(_req: Request, res: Response): Promise<void> {
   try {
-    const wb = XLSX.utils.book_new();
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('WO & Rev');
 
-    const wsData = [HEADERS, ...SAMPLE_ROWS];
-    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    // Column definitions with widths
+    ws.columns = HEADERS.map(h => ({ header: h, key: h, width: Math.max(h.length + 4, 16) }));
 
-    // Column widths
-    ws['!cols'] = HEADERS.map((h) => ({ wch: Math.max(h.length + 4, 16) }));
+    // Add sample rows
+    for (const row of SAMPLE_ROWS) ws.addRow(row);
 
     // Freeze header row
-    ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+    ws.views = [{ state: 'frozen', xSplit: 0, ySplit: 1 }];
 
-    // Unlock data rows (rows 1+), keep header row locked
-    const range = XLSX.utils.decode_range(ws['!ref'] ?? 'A1');
-    for (let R = 1; R <= range.e.r; R++) {
-      for (let C = 0; C <= range.e.c; C++) {
-        const addr = XLSX.utils.encode_cell({ r: R, c: C });
-        // eslint-disable-next-line security/detect-object-injection
-        if (!ws[addr]) ws[addr] = { t: 's', v: '' };
-        // eslint-disable-next-line security/detect-object-injection
-        ws[addr].s = { protection: { locked: false } };
-      }
+    // Lock header row cells (row 1)
+    ws.getRow(1).eachCell(cell => {
+      cell.protection = { locked: true };
+    });
+
+    // Unlock all data rows
+    for (let r = 2; r <= ws.rowCount; r++) {
+      ws.getRow(r).eachCell({ includeEmpty: true }, cell => {
+        cell.protection = { locked: false };
+      });
     }
 
-    // Sheet protection
-    // XLSX's ProtectInfo type omits `sheet` but it is a valid xlsx worksheet-protection flag
-    (ws as XLSX.WorkSheet & { '!protect'?: unknown })['!protect'] = {
-      password:            'shoptrack360',
+    // Sheet protection — header row stays locked, data rows editable
+    await ws.protect('shoptrack360', {
       formatCells:         false,
       formatColumns:       false,
       formatRows:          false,
@@ -71,13 +67,9 @@ export default function handler(_req: Request, res: Response) {
       pivotTables:         false,
       selectLockedCells:   true,
       selectUnlockedCells: true,
-      // @ts-expect-error — `sheet` is a valid xlsx protect flag not yet in @types/xlsx
-      sheet:               true,
-    };
+    });
 
-    XLSX.utils.book_append_sheet(wb, ws, 'WO & Rev');
-
-    const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+    const buf = Buffer.from(await wb.xlsx.writeBuffer());
 
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', 'attachment; filename="wo-rev-template.xlsx"');

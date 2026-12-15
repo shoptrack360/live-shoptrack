@@ -15,7 +15,7 @@ import { taskTimesheets, woTracker, qaTaskApprovals, ncrWorkflow } from '../../.
 import { eq, and, isNotNull } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -26,9 +26,10 @@ function fmtDate(d: Date | string | null | undefined): string {
   return dt.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
 }
 
-function buildSheet(headers: string[], rows: string[][]): XLSX.WorkSheet {
-  const data = [headers, ...rows];
-  return XLSX.utils.aoa_to_sheet(data);
+function addSheet(wb: ExcelJS.Workbook, name: string, headers: string[], rows: (string | number | null | undefined)[][]): void {
+  const ws = wb.addWorksheet(name);
+  ws.addRow(headers);
+  for (const row of rows) ws.addRow(row);
 }
 
 // ── Handler ───────────────────────────────────────────────────────────────────
@@ -150,13 +151,13 @@ export default async function handler(req: Request, res: Response): Promise<void
     ]);
 
     // ── Assemble workbook ─────────────────────────────────────────────────────
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, buildSheet(taskHeaders, taskData as string[][]), 'Task Timesheets');
-    XLSX.utils.book_append_sheet(wb, buildSheet(woHeaders, woData as string[][]), 'WO Tracker');
-    XLSX.utils.book_append_sheet(wb, buildSheet(qaHeaders, qaData as string[][]), 'QA Task Approvals');
-    XLSX.utils.book_append_sheet(wb, buildSheet(ncrHeaders, ncrData as string[][]), 'NCR Workflow');
+    const wb = new ExcelJS.Workbook();
+    addSheet(wb, 'Task Timesheets', taskHeaders, taskData as (string | number | null | undefined)[][]);
+    addSheet(wb, 'WO Tracker', woHeaders, woData as (string | number | null | undefined)[][]);
+    addSheet(wb, 'QA Task Approvals', qaHeaders, qaData as (string | number | null | undefined)[][]);
+    addSheet(wb, 'NCR Workflow', ncrHeaders, ncrData as (string | number | null | undefined)[][]);
 
-    const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+    const buf = Buffer.from(await wb.xlsx.writeBuffer());
     const filename = `Records-Request-${sn}.xlsx`;
 
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

@@ -71,7 +71,7 @@ import {
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -82,12 +82,16 @@ function fmtVal(v: unknown): string {
   return String(v);
 }
 
-function tableToSheet(rows: Record<string, unknown>[]): XLSX.WorkSheet {
-  if (rows.length === 0) return XLSX.utils.aoa_to_sheet([['(no rows)']]);
+function addDataSheet(wb: ExcelJS.Workbook, name: string, rows: Record<string, unknown>[]): void {
+  const ws = wb.addWorksheet(name);
+  if (rows.length === 0) {
+    ws.addRow(['(no rows)']);
+    return;
+  }
   const headers = Object.keys(rows[0]);
+  ws.addRow(headers);
   // eslint-disable-next-line security/detect-object-injection
-  const data = [headers, ...rows.map(r => headers.map(h => fmtVal(r[h])))];
-  return XLSX.utils.aoa_to_sheet(data);
+  for (const row of rows) ws.addRow(headers.map(h => fmtVal(row[h])));
 }
 
 // ── Handler ───────────────────────────────────────────────────────────────────
@@ -273,18 +277,18 @@ export default async function handler(req: Request, res: Response): Promise<void
     ];
 
     // ── Assemble workbook ─────────────────────────────────────────────────────
-    const wb = XLSX.utils.book_new();
+    const wb = new ExcelJS.Workbook();
 
     // MANIFEST first
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(manifestRows), 'MANIFEST');
+    const manifestWs = wb.addWorksheet('MANIFEST');
+    for (const row of manifestRows) manifestWs.addRow(row);
 
-    // Data sheets — XLSX sheet names max 31 chars
+    // Data sheets — ExcelJS sheet names max 31 chars
     for (const t of tables) {
-      const name = t.sheetName.slice(0, 31);
-      XLSX.utils.book_append_sheet(wb, tableToSheet(t.rows), name);
+      addDataSheet(wb, t.sheetName.slice(0, 31), t.rows);
     }
 
-    const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+    const buf = Buffer.from(await wb.xlsx.writeBuffer());
     const dateTag = new Date().toISOString().slice(0, 10);
     const filename = `ShopTrack-Export-${dateTag}.xlsx`;
 

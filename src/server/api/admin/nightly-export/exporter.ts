@@ -18,7 +18,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 import { db } from '../../../db/index.js';
 import {
   tenants,
@@ -245,19 +245,22 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
       await fs.writeFile(path.join(exportDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf-8');
 
       // ── Build .xlsx workbook (one sheet per table) — reuse fetched rows ─────
-      const workbook = XLSX.utils.book_new();
+      const workbook = new ExcelJS.Workbook();
       for (const tracker of trackers) {
         const rows = fetchedRows.get(tracker.label);
-        if (rows) {
-          const worksheet = XLSX.utils.json_to_sheet(rows);
-          XLSX.utils.book_append_sheet(workbook, worksheet, tracker.label.slice(0, 31));
-        } else {
-          // Table failed to fetch — add a placeholder sheet
-          const ws = XLSX.utils.aoa_to_sheet([['Export failed for this table']]);
-          XLSX.utils.book_append_sheet(workbook, ws, tracker.label.slice(0, 31));
+        const ws = workbook.addWorksheet(tracker.label.slice(0, 31));
+        if (rows && rows.length > 0) {
+          // Build columns from first row keys
+          const keys = Object.keys(rows[0]);
+          ws.columns = keys.map(k => ({ header: k, key: k }));
+          for (const row of rows) ws.addRow(row);
+        } else if (!rows) {
+          // Table failed to fetch — add a placeholder row
+          ws.addRow({ error: 'Export failed for this table' });
         }
+        // else rows is empty — sheet stays blank with no columns (intentional)
       }
-      const xlsxBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+      const xlsxBuffer = Buffer.from(await workbook.xlsx.writeBuffer());
       const xlsxFilename = `ShopTrack-Compliance-${tenant.name.replace(/\s+/g, '-')}-${dateLabel}.xlsx`;
 
       // Also write the .xlsx to the on-platform archive folder
