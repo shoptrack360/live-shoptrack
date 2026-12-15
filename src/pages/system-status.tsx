@@ -1,11 +1,11 @@
 import { system_status } from 'virtual:content';
 /**
- * /system-status — Client-facing technical architecture overview
- * Public route — no auth required.
- * Shareable with prospective clients and stakeholders.
+ * /system-status — Owner-gated technical architecture overview.
+ * Requires owner credentials to view.
  */
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion } from 'motion/react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -73,10 +73,135 @@ function SectionHeader({ label, title, body, accentColor = 'hsl(var(--primary))'
   );
 }
 
+// ── Owner Gate ───────────────────────────────────────────────────────────────
+function SystemStatusGate({ onUnlock }: { onUnlock: () => void }) {
+  const navigate  = useNavigate();
+  const [username, setUsername] = useState('');
+  const [pass, setPass]         = useState('');
+  const [err, setErr]           = useState('');
+  const [loading, setLoading]   = useState(false);
+  const [shaking, setShaking]   = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErr('');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/admin-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim(), passcode: pass.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErr(data.message ?? 'Invalid credentials');
+        setPass('');
+        setShaking(true);
+        setTimeout(() => setShaking(false), 500);
+      } else {
+        onUnlock();
+      }
+    } catch {
+      setErr('Network error — please try again');
+      setShaking(true);
+      setTimeout(() => setShaking(false), 500);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'hsl(var(--background))' }}>
+      <style>{`@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}`}</style>
+      <Helmet>
+        <title>System Architecture — ShopTrack 360</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' as const }}
+        className="w-full max-w-sm"
+      >
+        <div
+          className="relative rounded-sm p-8"
+          style={{
+            background: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--primary) / 0.2)',
+            animation: shaking ? 'shake 0.4s ease' : 'none',
+          }}
+        >
+          <span className="absolute top-0 left-0 w-4 h-4 border-t border-l" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <span className="absolute top-0 right-0 w-4 h-4 border-t border-r" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <span className="absolute bottom-0 left-0 w-4 h-4 border-b border-l" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <span className="absolute bottom-0 right-0 w-4 h-4 border-b border-r" style={{ borderColor: 'hsl(var(--primary))' }} />
+
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
+            style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+            Workspace
+          </button>
+
+          <div className="mb-6">
+            <div className="text-[9px] font-mono tracking-[0.25em] uppercase mb-1" style={{ color: 'hsl(var(--primary))' }}>System Architecture</div>
+            <div className="text-lg font-bold" style={{ color: 'hsl(var(--foreground))' }}>Owner Access Required</div>
+            <div className="text-xs mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>This page is restricted to authorized owners.</div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+            <div>
+              <label className="block text-[10px] font-mono tracking-[0.15em] uppercase mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Username</label>
+              <input
+                type="text"
+                autoComplete="username"
+                value={username}
+                onChange={e => setUsername(e.target.value)}
+                required
+                className="w-full px-3 py-2 rounded-sm text-sm font-mono"
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))', outline: 'none' }}
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-mono tracking-[0.15em] uppercase mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Passcode</label>
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={pass}
+                onChange={e => setPass(e.target.value)}
+                required
+                className="w-full px-3 py-2 rounded-sm text-sm font-mono"
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))', outline: 'none' }}
+              />
+            </div>
+            {err && <div className="text-xs font-mono" style={{ color: 'hsl(var(--destructive))' }}>{err}</div>}
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-1 w-full py-2 rounded-sm text-sm font-mono font-semibold tracking-widest uppercase transition-opacity"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: loading ? 0.6 : 1 }}
+            >
+              {loading ? 'Verifying…' : 'Unlock'}
+            </button>
+          </form>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function SystemStatusPage() {
   const navigate     = useNavigate();
+  const [unlocked, setUnlocked] = useState(false);
   const siteUrl     = 'https://shoptrack360.com';
+
+  if (!unlocked) return <SystemStatusGate onUnlock={() => setUnlocked(true)} />;
   const pageUrl     = `${siteUrl}/system-status`;
   const title       = 'System Architecture — ShopTrack 360';
   const description = 'Technical overview of the ShopTrack 360 platform: cloud infrastructure, GCP BigQuery integration, multi-tenant SaaS architecture, security posture, and operational modules.';
@@ -92,6 +217,7 @@ export default function SystemStatusPage() {
         <meta property="og:url"         content={pageUrl} />
         <meta property="og:type"        content="website" />
         <meta name="twitter:card"       content="summary_large_image" />
+        <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
       <main style={{ background: 'hsl(var(--background))', minHeight: '100vh' }}>
