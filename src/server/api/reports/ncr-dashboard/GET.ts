@@ -19,16 +19,21 @@ export default async function handler(req: Request, res: Response) {
     const { sn, dateFrom, dateTo } = req.query as Record<string, string | undefined>;
     const snList: string[] = sn ? sn.split(',').map((v) => v.trim()).filter(Boolean) : [];
 
-    const conditions: SQL[] = [
+    // ── Base conditions (no S/N filter) — used for uniqueSns ─────────────────
+    const baseConditions: SQL[] = [
       eq(ncrWorkflow.tenantId, tenant.id) as SQL,
       eq(ncrWorkflow.source, 'shop') as SQL,
     ];
 
+    // ── Filtered conditions (includes S/N + date) — used for data rows ────────
+    const conditions: SQL[] = [...baseConditions];
+
     if (snList.length) {
-      // Normalize: strip "S/N " prefix so user can type either "QF-2005" or "S/N QF-2005"
+      // Normalize input: strip "S/N " prefix so user can type either format
       const normalizedSns = snList.map((s) => s.replace(/^S\/N\s+/i, '').trim());
       const snPh = sql.join(normalizedSns.map((s) => sql`${s}`), sql`, `);
-      conditions.push(sql`TRIM(REPLACE(${ncrWorkflow.aircraftSN}, 'S/N ', '')) IN (${snPh})` as unknown as SQL);
+      // Strip prefix from stored value for comparison
+      conditions.push(sql`TRIM(REPLACE(REPLACE(${ncrWorkflow.aircraftSN}, 'S/N ', ''), 'S/N', '')) IN (${snPh})` as unknown as SQL);
     }
     if (dateFrom) {
       conditions.push(sql`${ncrWorkflow.createdAt} >= ${dateFrom}` as unknown as SQL);
@@ -37,6 +42,17 @@ export default async function handler(req: Request, res: Response) {
       conditions.push(sql`${ncrWorkflow.createdAt} <= ${dateTo + ' 23:59:59'}` as unknown as SQL);
     }
 
+    // ── Fetch all S/Ns (unfiltered by S/N, but scoped to tenant+source) ───────
+    const allSnRows = await db
+      .select({ aircraftSN: ncrWorkflow.aircraftSN })
+      .from(ncrWorkflow)
+      .where(and(...baseConditions));
+
+    const uniqueSns = [...new Set(
+      allSnRows.map((r) => (r.aircraftSN ?? '').replace(/^S\/N\s*/i, '').trim()).filter(Boolean)
+    )].sort();
+
+    // ── Fetch filtered data rows ───────────────────────────────────────────────
     const rows = await db
       .select({
         id:                   ncrWorkflow.id,
@@ -69,12 +85,11 @@ export default async function handler(req: Request, res: Response) {
       .limit(1000);
 
     // ── KPIs ──────────────────────────────────────────────────────────────────
-    const total = rows.length;
-    const open  = rows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED').length;
-    const closed = total - open;
+    const total    = rows.length;
+    const open     = rows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED').length;
+    const closed   = total - open;
     const critical = rows.filter((r) => r.severity === 'Critical').length;
 
-    // Avg days open (open NCRs only)
     const now = Date.now();
     const openRows = rows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED');
     const avgDaysOpen = openRows.length
@@ -105,8 +120,7 @@ export default async function handler(req: Request, res: Response) {
       severityCounts[sev] = (severityCounts[sev] ?? 0) + 1;
     }
 
-    // ── Full table rows ───────────────────────────────────────────────────────
-    // Count how many steps are signed (for card progress bars)
+    // ── Table rows ────────────────────────────────────────────────────────────
     const countStepsSigned = (r: typeof rows[0]) => {
       let count = 0;
       if (r.step1SignedAt) count++;
@@ -141,11 +155,6 @@ export default async function handler(req: Request, res: Response) {
       supersededBy:     r.supersededBy ?? null,
       createdAt:        r.createdAt,
     }));
-
-    // Unique aircraft S/Ns for filter dropdown (strip "S/N " prefix)
-    const uniqueSns = [...new Set(
-      rows.map((r) => (r.aircraftSN ?? '').replace('S/N ', '').trim()).filter(Boolean)
-    )].sort();
 
     res.json({
       kpis: { total, open, closed, critical, avgDaysOpen },
