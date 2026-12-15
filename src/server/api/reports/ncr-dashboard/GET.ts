@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { ncrWorkflow, aircraft } from '../../../db/schema.js';
+import { ncrWorkflow } from '../../../db/schema.js';
 import { desc, and, eq, sql, SQL } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -25,8 +25,10 @@ export default async function handler(req: Request, res: Response) {
     ];
 
     if (snList.length) {
-      const snPh = sql.join(snList.map((s) => sql`${s}`), sql`, `);
-      conditions.push(sql`TRIM(${ncrWorkflow.aircraftSN}) IN (${snPh})` as unknown as SQL);
+      // Normalize: strip "S/N " prefix so user can type either "QF-2005" or "S/N QF-2005"
+      const normalizedSns = snList.map((s) => s.replace(/^S\/N\s+/i, '').trim());
+      const snPh = sql.join(normalizedSns.map((s) => sql`${s}`), sql`, `);
+      conditions.push(sql`TRIM(REPLACE(${ncrWorkflow.aircraftSN}, 'S/N ', '')) IN (${snPh})` as unknown as SQL);
     }
     if (dateFrom) {
       conditions.push(sql`${ncrWorkflow.createdAt} >= ${dateFrom}` as unknown as SQL);
