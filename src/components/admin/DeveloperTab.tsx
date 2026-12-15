@@ -31,7 +31,7 @@ const SECTIONS: DevSectionMeta[] = [
 // ── Overview ──────────────────────────────────────────────────────────────────
 
 const BUILD_INFO = [
-  { label: 'Platform Version',    value: 'v3.3.0' },
+  { label: 'Platform Version',    value: 'v3.4.0' },
   { label: 'Build Date',          value: 'Nov 8, 2026' },
   { label: 'Environment',         value: 'Production' },
   { label: 'Database',            value: 'MySQL (Drizzle ORM)' },

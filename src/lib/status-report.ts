@@ -7,7 +7,7 @@
  * Last updated: October 27, 2026 — Rev 1.5 "Product Lines"
  */
 
-export const STATUS_REPORT_DATE = 'November 6, 2026 — Rev 1.6 "Multi-Tech Clock-Out"';
+export const STATUS_REPORT_DATE = 'December 15, 2026 — Rev 1.7 "ExcelJS Migration + IT Security"';
 
 // ── Session Log ────────────────────────────────────────────────────────────────
 // Add one row per session, newest first. Keep the last 7.
@@ -17,6 +17,7 @@ export interface SessionLogEntry {
 }
 
 export const SESSION_LOG: SessionLogEntry[] = [
+  { date: 'Dec 15', summary: 'Rev 1.7 "ExcelJS Migration + IT Security" — xlsx CVE permanently closed: uninstalled xlsx (SheetJS), installed exceljs (MIT) · Migrated 4 files: exporter.ts (13-sheet nightly compliance workbook), records-request/POST.ts (4-sheet per-S/N build records), wo-rev-template-GET.ts (protected template), task-planning-template-GET.ts (protected template) · Also migrated project-export/POST.ts (full DB snapshot) · Sheet protection preserved via ExcelJS ws.protect() · All 5 endpoints verified · 330 SAST medium false positives remain suppressed · 0 SAST high · 0 SAST critical · Platform bumped v3.3.0 → v3.4.0' },
   { date: 'Nov 6',  summary: 'Rev 1.6 "Multi-Tech Clock-Out" — Auto-close all open entries on first COMPLETE clock-out · applies to all modes: standard task, shop-ncr, rec-ncr, WO tracker · match key: ncrNumber (NCR modes) or aircraftNumber+taskNumber (standard) · all auto-closed entries share same dateTimeOut timestamp · CLOCK_OUT_AUTO audit log entries · frontend toast notice with dynamic count · NCR repair time capture confirmed: ncrNumber written at clock-in for both shop-ncr and rec-ncr modes · Step 5 NCR gate permanently deferred · schema gap closed: migrate-core-tables.ts covers all 15 base tables · AWS migration audit completed' },
   { date: 'Oct 27', summary: 'Rev 1.5 "Product Lines" — Phase 1–3 + Admin infra · product_line column on task_planning / task_timesheets / aircraft / work_orders · product_lines on users · tenant_product_lines config table · Product Lines panel in System Status tab · Users tab product line chip picker · import templates enriched (task-planning, wo-rev, aircraft) · workforce-baseline + safety-baseline import modes · Instructions updated · System Status page updated · 0 open issues' },
   { date: 'Oct 27', summary: 'Pre-build audit · Fixed missing next-id route registration for employee-training · Fixed Footer version stamp v3.0.0 → v3.2.0 · Fixed username label in Task Timesheet + WO Tracker login gates · Fixed instructions Step 2 "full name" → "username"' },

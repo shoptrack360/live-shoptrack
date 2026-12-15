@@ -265,7 +265,7 @@ export default function SystemOverviewDiagram({ defaultOpen = false }: { default
             System Overview — Module Flow &amp; Data Dependencies
           </p>
           <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            19 modules · 5 tiers · v3.3.0 · click any node to trace data flow
+            19 modules · 5 tiers · v3.4.0 · click any node to trace data flow
           </p>
         </div>
         <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm mr-1 flex-shrink-0"
