@@ -17596,6 +17596,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "a445a2c4-feda-4a1d-bf76-d66dbbfc587b",
       "storedUploadFilename": "e8miftci25_1797293684043_file_CjUzRqIAjV.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR (Non-Conformance Report) Log module showing a data table with columns for NCR tracking, aircraft information, task details, and step status. User is requesting confirmation of the column structure and status information.",
+      "fileName": "screenshot-2026-12-15T00-19-28.jpg",
+      "classifiedAt": 1797294035598,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "b199830e-8f9c-4c0e-92a4-1e289b59de67",
+      "storedUploadFilename": "e8miftci25_1797293969226_file_zXYcnhpoHn.jpg"
     }
   ]
 }
