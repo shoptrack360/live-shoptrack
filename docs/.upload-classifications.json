@@ -17630,6 +17630,29 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "4292e48a-fa3f-4d27-bab0-397c3e42e2e7",
       "storedUploadFilename": "e8miftci25_1797294273448_file_VaTIKsqq-9.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "full",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#1a1a1a",
+        "#0066cc",
+        "#ffffff",
+        "#cccccc",
+        "#333333"
+      ],
+      "extractedPages": null,
+      "summary": "A comprehensive design specification document with detailed component definitions, typography, spacing, color tokens, and layout guidelines for a website or application. The user is asking for feedback on its current state rather than requesting a build action.",
+      "fileName": "screenshot-2026-12-15T01-03-36.jpg",
+      "classifiedAt": 1797296642496,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "75dc06bf-37f1-40cd-8f24-f265a46bbd1a",
+      "storedUploadFilename": "e8miftci25_1797296616663_file_Zjbm47A7jV.jpg"
     }
   ]
 }
