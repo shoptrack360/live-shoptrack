@@ -4057,7 +4057,7 @@ function ImportTab() {
       {/* Instructions + template download */}
       <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--primary))' }}>
-          // eslint-disable-next-line security/detect-object-injection
+          {/* eslint-disable-next-line security/detect-object-injection */}
           {modeLabel(mode)} Import (up to {MODE_MAX_ROWS[mode].toLocaleString()} rows)
         </p>
         <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>{modeNote(mode)}</p>
@@ -4158,7 +4158,7 @@ function ImportTab() {
               <tr key={i} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                     {headers.map((h) =>
                 <td key={h} className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
-                        // eslint-disable-next-line security/detect-object-injection
+                        {/* eslint-disable-next-line security/detect-object-injection */}
                         {h === 'passcode' ? '••••••' : row[h] || <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>}
                       </td>
                 )}
@@ -5042,10 +5042,10 @@ export default function AdminPage() {
           <div className="max-w-6xl mx-auto">
             {/* Section header */}
             <div className="flex items-center gap-2 mb-5">
-              // eslint-disable-next-line security/detect-object-injection
+              {/* eslint-disable-next-line security/detect-object-injection */}
               <span className="text-lg">{TAB_META[effectiveTab].icon}</span>
               <h1 className="text-sm font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                // eslint-disable-next-line security/detect-object-injection
+                {/* eslint-disable-next-line security/detect-object-injection */}
                 {TAB_META[effectiveTab].label}
               </h1>
               <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />

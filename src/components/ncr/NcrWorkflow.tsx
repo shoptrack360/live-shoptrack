@@ -618,7 +618,7 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
             >
               {/* On mobile: just the step number/check; on sm+: full label */}
               <span>{signed ? '✓' : s}</span>
-              // eslint-disable-next-line security/detect-object-injection
+              {/* eslint-disable-next-line security/detect-object-injection */}
               <span className="hidden sm:inline">{STEP_LABELS[s]}</span>
             </div>
             {s < 6 && <span className="text-xs shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>›</span>}

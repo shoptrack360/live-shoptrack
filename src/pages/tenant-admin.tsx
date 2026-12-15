@@ -1103,14 +1103,13 @@ export default function TenantAdminPage() {
         <div className="flex-1 p-4 md:p-6 overflow-auto">
           <div className="max-w-6xl mx-auto">
             <div className="flex items-center gap-2 mb-5">
-              // eslint-disable-next-line security/detect-object-injection
+              {/* eslint-disable-next-line security/detect-object-injection */}
               <span className="text-lg">{tabDefs[tab].icon}</span>
               <h1 className="text-sm font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                // eslint-disable-next-line security/detect-object-injection
+                {/* eslint-disable-next-line security/detect-object-injection */}
                 <span>{tabDefs[tab].label}</span>
               </h1>
 
-              // eslint-disable-next-line security/detect-object-injection
               <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
             </div>
 

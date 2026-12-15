@@ -580,15 +580,13 @@ export default function OnboardingPage() {
                   transition={{ duration: 0.2 }}
                 >
                   <h1 className="text-base font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
-                    // eslint-disable-next-line security/detect-object-injection
+                    {/* eslint-disable-next-line security/detect-object-injection */}
                     <span>{stepHeadings[step].heading}</span>
-                  // eslint-disable-next-line security/detect-object-injection
                   </h1>
                   <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    // eslint-disable-next-line security/detect-object-injection
+                    {/* eslint-disable-next-line security/detect-object-injection */}
                     <span>{stepHeadings[step].subheading}</span>
                   </p>
-                // eslint-disable-next-line security/detect-object-injection
                 </motion.div>
               </AnimatePresence>
             </div>

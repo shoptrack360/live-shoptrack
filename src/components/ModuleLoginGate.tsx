@@ -249,12 +249,12 @@ function PortalRequired({ mod }: { mod: TrackerModule }) {
             </svg>
           </div>
           <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-2" style={{ color: 'hsl(var(--portal-status-amber))' }}>Workspace Login Required</p>
-          // eslint-disable-next-line security/detect-object-injection
+          {/* eslint-disable-next-line security/detect-object-injection */}
           <h2 className="text-base font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>{MODULE_LABELS[mod]}</h2>
           <p className="text-xs font-mono mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
             You must log in to the workspace first before accessing this module.
           </p>
-          // eslint-disable-next-line security/detect-object-injection
+          {/* eslint-disable-next-line security/detect-object-injection */}
           <button
             onClick={() => navigate('/')}
             className="w-full py-2.5 rounded-sm text-sm font-semibold tracking-widest uppercase transition-all duration-150"
@@ -386,11 +386,11 @@ function ModuleLoginForm({ mod, onAuth }: ModuleLoginFormProps) {
               <ModuleIcon mod={mod} />
             </div>
             <h1 className="text-base font-semibold tracking-wide text-center" style={{ color: 'hsl(var(--foreground))' }}>
-              // eslint-disable-next-line security/detect-object-injection
+              {/* eslint-disable-next-line security/detect-object-injection */}
               {MODULE_LABELS[mod]}
             </h1>
             <p className="text-[10px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              // eslint-disable-next-line security/detect-object-injection
+              {/* eslint-disable-next-line security/detect-object-injection */}
               {MODULE_ROLE_LABELS[mod]}
             </p>
           </div>

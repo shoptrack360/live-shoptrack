@@ -294,11 +294,10 @@ export default function SystemOverviewDiagram({ defaultOpen = false }: { default
                 <span className="text-[9.5px] font-mono font-semibold tracking-wider uppercase"
                   // eslint-disable-next-line security/detect-object-injection
                   style={{ color: `hsl(var(${TIER_COLORS[t]}))` }}>
-                  // eslint-disable-next-line security/detect-object-injection
+                  {/* eslint-disable-next-line security/detect-object-injection */}
                   {TIER_LABELS[t]}
                 </span>
               </div>
-            // eslint-disable-next-line security/detect-object-injection
             ))}
             <div className="ml-auto flex items-center gap-3">
               <div className="flex items-center gap-1.5">
@@ -325,7 +324,7 @@ export default function SystemOverviewDiagram({ defaultOpen = false }: { default
                       className="text-[8.5px] font-mono font-bold tracking-[0.15em] uppercase text-right leading-tight"
                       // eslint-disable-next-line security/detect-object-injection
                       style={{ color: `hsl(var(${TIER_COLORS[t]}) / 0.7)` }}>
-                      // eslint-disable-next-line security/detect-object-injection
+                      {/* eslint-disable-next-line security/detect-object-injection */}
                       {TIER_LABELS[t]}
                     </span>
                   </div>
