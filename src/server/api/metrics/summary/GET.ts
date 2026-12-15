@@ -115,14 +115,14 @@ export default async function handler(req: Request, res: Response) {
         // Closed NCRs: count toward closedNcrs only — not toward any pending step
         ncrMap[sn].closedNcrs += 1;
       } else {
-        // Pending step counts: increment the step circle only when that step has NOT been signed yet
-        // (i.e. the NCR is still open/active and awaiting that signature)
-        if (!r.step1) ncrMap[sn].qaInspector += 1;
-        if (!r.step2) ncrMap[sn].mfgEng      += 1;
-        if (!r.step3) ncrMap[sn].mrbEng      += 1;
-        if (!r.step4) ncrMap[sn].mfgEngPlan  += 1;
-        if (!r.step5) ncrMap[sn].correctionBy+= 1;
-        if (!r.step6) ncrMap[sn].qaApproval  += 1;
+        // Step counts: count NCRs CURRENTLY AT each step (first unsigned step in sequence)
+        // An NCR is "at" step N when all prior steps are signed and step N is not yet signed
+        if      (!r.step1)                                                              ncrMap[sn].qaInspector += 1;
+        else if ( r.step1 && !r.step2)                                                  ncrMap[sn].mfgEng      += 1;
+        else if ( r.step1 &&  r.step2 && !r.step3)                                     ncrMap[sn].mrbEng      += 1;
+        else if ( r.step1 &&  r.step2 &&  r.step3 && !r.step4)                         ncrMap[sn].mfgEngPlan  += 1;
+        else if ( r.step1 &&  r.step2 &&  r.step3 &&  r.step4 && !r.step5)             ncrMap[sn].correctionBy+= 1;
+        else if ( r.step1 &&  r.step2 &&  r.step3 &&  r.step4 &&  r.step5 && !r.step6) ncrMap[sn].qaApproval  += 1;
       }
     }
 

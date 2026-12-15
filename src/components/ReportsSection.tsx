@@ -2861,7 +2861,6 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
       case 'task-timesheet':return <TaskTimesheetReport filters={filters} period={activePeriod} />;
       case 'wo-timesheet':return <WoTimesheetReport filters={filters} period={activePeriod} />;
       case 'qa-task':return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
-      case 'qa-ncr':return <QaNcrReport filters={filters} period={activePeriod} />;
       case 'qa-wo':return <QaWoReport filters={filters} period={activePeriod} />;
       case 'ncr-log':return <NcrLogReport filters={filters} period={activePeriod} />;
       case 'inventory':return <InventoryReport filters={filters} period={activePeriod} />;
@@ -2989,8 +2988,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 </button>}
                 {([
                   { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', 'team-hours-rollup', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
-                  { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
-                  { group: 'NCR', ids: ['ncr-log'] },
+                  { group: 'QA', ids: ['qa-task', 'ncr-log', 'qa-approvals', 'qa-activities'] },
                   { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
                   { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] },
                   { group: 'Forms', ids: ['ncr-form', 'wo-form'] },

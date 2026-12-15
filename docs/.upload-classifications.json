@@ -17562,6 +17562,40 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "316509d1-9fe9-4364-8c6e-f3d967859829",
       "storedUploadFilename": "e8miftci25_1797292277702_file_W7Hpp5pK-D.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order management system interface showing a clock-in form and timesheet log. User is providing this as a reference to clarify or dispute a previous description.",
+      "fileName": "screenshot-2026-12-15T00-14-23.jpg",
+      "classifiedAt": 1797293758542,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "a445a2c4-feda-4a1d-bf76-d66dbbfc587b",
+      "storedUploadFilename": "e8miftci25_1797292277702_file_W7Hpp5pK-D.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a reporting dashboard interface showing QA metrics, task data, and NCR (Non-Conformance Report) details. The user is providing this as evidence in a comparison or dispute about report accuracy.",
+      "fileName": "screenshot-2026-12-15T00-14-43.jpg",
+      "classifiedAt": 1797293759366,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "a445a2c4-feda-4a1d-bf76-d66dbbfc587b",
+      "storedUploadFilename": "e8miftci25_1797293684043_file_CjUzRqIAjV.jpg"
     }
   ]
 }
