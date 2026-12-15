@@ -17613,6 +17613,23 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "b199830e-8f9c-4c0e-92a4-1e289b59de67",
       "storedUploadFilename": "e8miftci25_1797293969226_file_zXYcnhpoHn.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a task timesheet report interface showing a data table with multiple columns including Log ID, Name, Aircraft S/N, Task #, and timestamps. The user is asking a question about the report's structure, not requesting any website build or asset placement.",
+      "fileName": "screenshot-2026-12-15T00-24-32.jpg",
+      "classifiedAt": 1797294386441,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "4292e48a-fa3f-4d27-bab0-397c3e42e2e7",
+      "storedUploadFilename": "e8miftci25_1797294273448_file_VaTIKsqq-9.jpg"
     }
   ]
 }
