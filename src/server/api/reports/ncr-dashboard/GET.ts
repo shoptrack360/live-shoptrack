@@ -39,21 +39,29 @@ export default async function handler(req: Request, res: Response) {
 
     const rows = await db
       .select({
-        id:            ncrWorkflow.id,
-        aircraftSN:    ncrWorkflow.aircraftSN,
-        ncrNumber:     ncrWorkflow.ncrNumber,
-        taskNumber:    ncrWorkflow.taskNumber,
-        workOrder:     ncrWorkflow.workOrder,
-        ncType:        ncrWorkflow.ncType,
-        severity:      ncrWorkflow.severity,
-        disposition:   ncrWorkflow.disposition,
-        ncrStatus:     ncrWorkflow.ncrStatus,
-        currentStep:   ncrWorkflow.currentStep,
-        initiatedBy:   ncrWorkflow.initiatedBy,
-        supersedes:    ncrWorkflow.supersedes,
-        supersededBy:  ncrWorkflow.supersededBy,
-        createdAt:     ncrWorkflow.createdAt,
-        step6SignedAt: ncrWorkflow.step6SignedAt,
+        id:                   ncrWorkflow.id,
+        aircraftSN:           ncrWorkflow.aircraftSN,
+        ncrNumber:            ncrWorkflow.ncrNumber,
+        taskNumber:           ncrWorkflow.taskNumber,
+        workOrder:            ncrWorkflow.workOrder,
+        ncType:               ncrWorkflow.ncType,
+        severity:             ncrWorkflow.severity,
+        disposition:          ncrWorkflow.disposition,
+        dispositionNotes:     ncrWorkflow.dispositionNotes,
+        ncDescription:        ncrWorkflow.ncDescription,
+        correctiveAction:     ncrWorkflow.correctiveAction,
+        ncrStatus:            ncrWorkflow.ncrStatus,
+        currentStep:          ncrWorkflow.currentStep,
+        initiatedBy:          ncrWorkflow.initiatedBy,
+        supersedes:           ncrWorkflow.supersedes,
+        supersededBy:         ncrWorkflow.supersededBy,
+        createdAt:            ncrWorkflow.createdAt,
+        step6SignedAt:        ncrWorkflow.step6SignedAt,
+        step1SignedAt:        ncrWorkflow.step1SignedAt,
+        step2SignedAt:        ncrWorkflow.step2SignedAt,
+        step3SignedAt:        ncrWorkflow.step3SignedAt,
+        step4SignedAt:        ncrWorkflow.step4SignedAt,
+        step5SignedAt:        ncrWorkflow.step5SignedAt,
       })
       .from(ncrWorkflow)
       .where(and(...conditions))
@@ -98,30 +106,53 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── Full table rows ───────────────────────────────────────────────────────
+    // Count how many steps are signed (for card progress bars)
+    const countStepsSigned = (r: typeof rows[0]) => {
+      let count = 0;
+      if (r.step1SignedAt) count++;
+      if (r.step2SignedAt) count++;
+      if (r.step3SignedAt) count++;
+      if (r.step4SignedAt) count++;
+      if (r.step5SignedAt) count++;
+      if (r.step6SignedAt) count++;
+      return count;
+    };
+
     const tableRows = rows.map((r) => ({
-      id:           r.id,
-      ncrNumber:    r.ncrNumber,
-      aircraftSN:   r.aircraftSN,
-      taskNumber:   r.taskNumber ?? '—',
-      workOrder:    r.workOrder ?? null,
-      initiatedBy:  r.initiatedBy,
-      ncType:       r.ncType ?? null,
-      severity:     r.severity ?? null,
-      disposition:  r.disposition ?? null,
-      stepStatus:   (r.ncrStatus ?? '').toUpperCase() === 'CLOSED'
-                      ? 'Closed'
-                      : STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`,
-      ncrStatus:    r.ncrStatus,
-      supersedes:   r.supersedes ?? null,
-      supersededBy: r.supersededBy ?? null,
-      createdAt:    r.createdAt,
+      id:               r.id,
+      ncrNumber:        r.ncrNumber,
+      aircraftSN:       r.aircraftSN,
+      taskNumber:       r.taskNumber ?? '—',
+      workOrder:        r.workOrder ?? null,
+      initiatedBy:      r.initiatedBy,
+      ncType:           r.ncType ?? null,
+      severity:         r.severity ?? null,
+      disposition:      r.disposition ?? null,
+      dispositionNotes: r.dispositionNotes ?? null,
+      ncDescription:    r.ncDescription ?? null,
+      correctiveAction: r.correctiveAction ?? null,
+      stepStatus:       (r.ncrStatus ?? '').toUpperCase() === 'CLOSED'
+                          ? 'Closed'
+                          : STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`,
+      ncrStatus:        r.ncrStatus,
+      currentStep:      r.currentStep ?? 1,
+      stepsSigned:      countStepsSigned(r),
+      supersedes:       r.supersedes ?? null,
+      supersededBy:     r.supersededBy ?? null,
+      createdAt:        r.createdAt,
     }));
+
+    // Unique aircraft S/Ns for filter dropdown (strip "S/N " prefix)
+    const uniqueSns = [...new Set(
+      rows.map((r) => (r.aircraftSN ?? '').replace('S/N ', '').trim()).filter(Boolean)
+    )].sort();
 
     res.json({
       kpis: { total, open, closed, critical, avgDaysOpen },
       stepDistribution,
       severityCounts,
       rows: tableRows,
+      uniqueSns,
     });
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch NCR dashboard', message: String(error) });

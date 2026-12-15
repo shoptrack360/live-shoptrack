@@ -17653,6 +17653,40 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "75dc06bf-37f1-40cd-8f24-f265a46bbd1a",
       "storedUploadFilename": "e8miftci25_1797296616663_file_Zjbm47A7jV.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR Process Dashboard showing workflow stages, QA status, and analytics. User is asking a question about UI elements rather than requesting the image be placed on a site.",
+      "fileName": "screenshot-2026-12-15T20-18-07.jpg",
+      "classifiedAt": 1797365976190,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "5fd4e08f-56a1-4fa6-8a93-b4c88d8fa577",
+      "storedUploadFilename": "e8miftci25_1797365888041_file_l_vEtQmwk6.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR Process Dashboard showing a quality canvas with non-conformance data, cards, and workflow status indicators. User is asking a question about UI elements rather than requesting the file be placed on a site.",
+      "fileName": "screenshot-2026-12-15T20-19-25.jpg",
+      "classifiedAt": 1797365976515,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "5fd4e08f-56a1-4fa6-8a93-b4c88d8fa577",
+      "storedUploadFilename": "e8miftci25_1797365965966_file_oro1hr2CKv.jpg"
     }
   ]
 }

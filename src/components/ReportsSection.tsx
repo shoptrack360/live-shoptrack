@@ -1241,8 +1241,13 @@ interface NcrDashboardRow {
   ncType: string | null;
   severity: string | null;
   disposition: string | null;
+  dispositionNotes: string | null;
+  ncDescription: string | null;
+  correctiveAction: string | null;
   stepStatus: string;
   ncrStatus: string | null;
+  currentStep: number;
+  stepsSigned: number;
   supersedes: string | null;
   supersededBy: string | null;
   createdAt: string | null;
@@ -1253,13 +1258,63 @@ interface NcrDashboardData {
   stepDistribution: { step: string; count: number }[];
   severityCounts: Record<string, number>;
   rows: NcrDashboardRow[];
+  uniqueSns: string[];
+}
+
+const STEP_COLORS = [
+  'hsl(var(--destructive))',
+  'hsl(var(--warning))',
+  'hsl(var(--role-mrb))',
+  'hsl(var(--primary))',
+  'hsl(var(--portal-status-green))',
+  'hsl(var(--secondary))',
+];
+
+const STEP_SUBLABELS: Record<number, string> = {
+  1: 'Non-Conformance Logged',
+  2: 'Mfg Engineer Investigation',
+  3: 'MRB Review & Action',
+  4: 'Corrective Action & Plan',
+  5: 'Rework & Physical Repair',
+  6: 'QA Final Approval',
+};
+
+const SEVERITY_BADGE: Record<string, { bg: string; text: string }> = {
+  Critical: { bg: 'hsl(var(--destructive) / 0.15)', text: 'hsl(var(--destructive))' },
+  Major:    { bg: 'hsl(var(--warning) / 0.15)',     text: 'hsl(var(--warning))' },
+  Minor:    { bg: 'hsl(var(--portal-status-green) / 0.15)', text: 'hsl(var(--portal-status-green))' },
+};
+
+function QaDonut({ pct }: { pct: number }) {
+  const r = 32, cx = 40, cy = 40;
+  const circ = 2 * Math.PI * r;
+  const dash = (pct / 100) * circ;
+  return (
+    <svg width="80" height="80" viewBox="0 0 80 80">
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="hsl(var(--background))" strokeWidth="10" />
+      <circle cx={cx} cy={cy} r={r} fill="none"
+        stroke="hsl(var(--portal-status-green))"
+        strokeWidth="10"
+        strokeDasharray={`${dash} ${circ - dash}`}
+        strokeLinecap="round"
+        transform={`rotate(-90 ${cx} ${cy})`} />
+      <text x={cx} y={cy - 4} textAnchor="middle" fontSize="11" fontWeight="bold"
+        fill="hsl(var(--portal-status-green))" fontFamily="monospace">{pct}%</text>
+      <text x={cx} y={cy + 9} textAnchor="middle" fontSize="6"
+        fill="hsl(var(--muted-foreground))" fontFamily="monospace">APPROVED</text>
+    </svg>
+  );
 }
 
 export function NcrProcessDashboard() {
-  const [snFilter, setSnFilter] = React.useState('');
-  const [dateFrom, setDateFrom] = React.useState('');
-  const [dateTo, setDateTo]     = React.useState('');
-  const [snInput, setSnInput]   = React.useState('');
+  const [activeTab, setActiveTab]   = React.useState<'analytics' | 'canvas' | 'grid'>('analytics');
+  const [snFilter, setSnFilter]     = React.useState('');
+  const [stepFilter, setStepFilter] = React.useState('');
+  const [sevFilter, setSevFilter]   = React.useState('');
+  const [caFilter, setCaFilter]     = React.useState('');
+  const [searchText, setSearchText] = React.useState('');
+  const [dateFrom, setDateFrom]     = React.useState('');
+  const [dateTo, setDateTo]         = React.useState('');
 
   const params = new URLSearchParams();
   if (snFilter) params.set('sn', snFilter);
@@ -1271,174 +1326,356 @@ export function NcrProcessDashboard() {
     [snFilter, dateFrom, dateTo],
   );
 
-  const kpis = data?.kpis ?? { total: 0, open: 0, closed: 0, critical: 0, avgDaysOpen: 0 };
-  const stepDist = data?.stepDistribution ?? [];
-  const rows = data?.rows ?? [];
+  const kpis      = data?.kpis ?? { total: 0, open: 0, closed: 0, critical: 0, avgDaysOpen: 0 };
+  const uniqueSns = data?.uniqueSns ?? [];
+  const allRows   = data?.rows ?? [];
 
-  const maxStep = stepDist.reduce((m, s) => Math.max(m, s.count), 0);
+  const rows = allRows.filter((r) => {
+    if (stepFilter && r.stepStatus !== stepFilter) return false;
+    if (sevFilter  && (r.severity ?? 'Unknown') !== sevFilter) return false;
+    if (caFilter   && !(r.correctiveAction ?? '').toLowerCase().includes(caFilter.toLowerCase())) return false;
+    if (searchText) {
+      const q = searchText.toLowerCase();
+      const hay = [r.ncrNumber, r.taskNumber, r.workOrder, r.ncDescription, r.ncType, r.aircraftSN]
+        .map((v) => (v ?? '').toLowerCase()).join(' ');
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 
-  const SEVERITY_COLOR: Record<string, string> = {
-    Critical: 'hsl(var(--destructive))',
-    Major:    'hsl(var(--warning))',
-    Minor:    'hsl(var(--portal-status-green))',
-  };
+  const uniqueSteps = [...new Set(allRows.map((r) => r.stepStatus))].sort();
+  const uniqueSevs  = [...new Set(allRows.map((r) => r.severity ?? 'Unknown'))].sort();
+  const snByCount   = uniqueSns.map((sn) => ({
+    sn,
+    count: allRows.filter((r) => (r.aircraftSN ?? '').replace('S/N ', '').trim() === sn).length,
+  })).sort((a, b) => b.count - a.count);
+  const maxSnCount  = snByCount.reduce((m, s) => Math.max(m, s.count), 0);
+
+  const qaApproved   = allRows.filter((r) => (r.ncrStatus ?? '').toUpperCase() === 'CLOSED').length;
+  const qaInProgress = allRows.length - qaApproved;
+  const qaPct        = allRows.length > 0 ? Math.round((qaApproved / allRows.length) * 100) : 0;
+  const totalRows    = allRows.length;
+
+  const clearAll  = () => { setSnFilter(''); setStepFilter(''); setSevFilter(''); setCaFilter(''); setSearchText(''); setDateFrom(''); setDateTo(''); };
+  const hasFilter = !!(snFilter || stepFilter || sevFilter || caFilter || searchText || dateFrom || dateTo);
 
   if (loading) return <LoadingRow />;
 
   return (
-    <div className="flex flex-col gap-4 p-4 overflow-y-auto" style={{ maxHeight: '100%' }}>
+    <div className="flex flex-col h-full overflow-hidden">
 
-      {/* ── Filters ── */}
-      <div className="flex flex-wrap items-end gap-3 p-3 rounded-md"
-        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-        <div className="flex flex-col gap-1">
-          <label className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Aircraft S/N</label>
-          <div className="flex items-center gap-1">
-            <input
-              type="text"
-              value={snInput}
-              onChange={(e) => setSnInput(e.target.value.toUpperCase())}
-              onKeyDown={(e) => { if (e.key === 'Enter') { setSnFilter(snInput.trim()); } }}
-              placeholder="e.g. QF-2001"
-              className="text-[10px] font-mono px-2 py-1 rounded-sm outline-none"
-              style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))', width: '120px' }}
-            />
-            <button type="button" onClick={() => setSnFilter(snInput.trim())}
-              className="text-[9px] font-mono px-2 py-1 rounded-sm transition-colors"
-              style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.4)' }}>
-              Apply
+      {/* Header: tabs + item count */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 pb-2 shrink-0"
+        style={{ borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
+        <div className="flex items-center gap-1">
+          {(['analytics', 'canvas', 'grid'] as const).map((tab) => (
+            <button key={tab} type="button" onClick={() => setActiveTab(tab)}
+              className="text-[9px] font-mono px-3 py-1.5 rounded-sm transition-colors"
+              style={{
+                background: activeTab === tab ? 'hsl(var(--primary))' : 'hsl(var(--card))',
+                color: activeTab === tab ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                border: `1px solid ${activeTab === tab ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.2)'}`,
+              }}>
+              {tab === 'analytics' ? 'Analytics & Canvas' : tab === 'canvas' ? 'NCR Canvas' : 'Data Grid'}
             </button>
-            {snFilter && (
-              <button type="button" onClick={() => { setSnFilter(''); setSnInput(''); }}
-                className="text-[9px] font-mono px-2 py-1 rounded-sm"
-                style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}>
-                ✕
-              </button>
-            )}
-          </div>
+          ))}
         </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Date From</label>
-          <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)}
-            className="text-[10px] font-mono px-2 py-1 rounded-sm outline-none"
-            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))' }} />
+        <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Showing {rows.length} of {allRows.length} items
+        </span>
+      </div>
+
+      {/* Search + filter bar */}
+      <div className="flex flex-wrap items-center gap-2 px-4 py-2 shrink-0"
+        style={{ borderBottom: '1px solid hsl(var(--primary) / 0.08)', background: 'hsl(var(--card) / 0.4)' }}>
+        <div className="relative flex items-center">
+          <svg className="absolute left-2 w-3 h-3 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }}
+            fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+          </svg>
+          <input type="text" value={searchText} onChange={(e) => setSearchText(e.target.value)}
+            placeholder="Search NCR#, Task, Part, Description..."
+            className="text-[9px] font-mono pl-6 pr-2 py-1 rounded-sm outline-none"
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))', width: '220px' }} />
         </div>
-        <div className="flex flex-col gap-1">
-          <label className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Date To</label>
-          <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)}
-            className="text-[10px] font-mono px-2 py-1 rounded-sm outline-none"
-            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))' }} />
-        </div>
-        {(snFilter || dateFrom || dateTo) && (
-          <button type="button" onClick={() => { setSnFilter(''); setSnInput(''); setDateFrom(''); setDateTo(''); }}
-            className="text-[9px] font-mono px-2 py-1 rounded-sm self-end"
-            style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}>
-            Clear All
+
+        <select value={snFilter} onChange={(e) => setSnFilter(e.target.value)}
+          className="text-[9px] font-mono px-2 py-1 rounded-sm outline-none"
+          style={{ background: snFilter ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--card))', color: snFilter ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+          <option value="">All Aircraft ({uniqueSns.length})</option>
+          {uniqueSns.map((sn) => <option key={sn} value={sn}>{sn}</option>)}
+        </select>
+
+        <select value={sevFilter} onChange={(e) => setSevFilter(e.target.value)}
+          className="text-[9px] font-mono px-2 py-1 rounded-sm outline-none"
+          style={{ background: sevFilter ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--card))', color: sevFilter ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+          <option value="">QA Status: All</option>
+          {uniqueSevs.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+
+        <select value={stepFilter} onChange={(e) => setStepFilter(e.target.value)}
+          className="text-[9px] font-mono px-2 py-1 rounded-sm outline-none"
+          style={{ background: stepFilter ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--card))', color: stepFilter ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+          <option value="">All Workflow Steps</option>
+          {uniqueSteps.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+
+        <input type="text" value={caFilter} onChange={(e) => setCaFilter(e.target.value)}
+          placeholder="Corrective Action: All"
+          className="text-[9px] font-mono px-2 py-1 rounded-sm outline-none"
+          style={{ background: caFilter ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.3)', color: caFilter ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', width: '160px' }} />
+
+        {hasFilter && (
+          <button type="button" onClick={clearAll}
+            className="text-[9px] font-mono px-2 py-1 rounded-sm"
+            style={{ color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.4)' }}>
+            Clear
           </button>
         )}
       </div>
 
-      {/* ── KPI Tiles ── */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+      {/* KPI tiles */}
+      <div className="grid grid-cols-5 gap-2 px-4 py-2 shrink-0">
         {([
-          { label: 'Total NCRs',    value: kpis.total,       color: 'hsl(var(--primary))' },
-          { label: 'Open',          value: kpis.open,        color: 'hsl(var(--warning))' },
-          { label: 'Closed',        value: kpis.closed,      color: 'hsl(var(--portal-status-green))' },
-          { label: 'Critical',      value: kpis.critical,    color: 'hsl(var(--destructive))' },
-          { label: 'Avg Days Open', value: kpis.avgDaysOpen, color: 'hsl(var(--muted-foreground))' },
-        ] as { label: string; value: number; color: string }[]).map(({ label, value, color }) => (
-          <div key={label} className="flex flex-col items-center justify-center gap-1 p-3 rounded-md"
+          { label: 'Total NCRs',         value: kpis.total,    sub: null,                                                                                     color: 'hsl(var(--primary))' },
+          { label: 'QA Approved',        value: qaApproved,    sub: kpis.total > 0 ? `${Math.round((qaApproved / kpis.total) * 100)}%` : null,              color: 'hsl(var(--portal-status-green))' },
+          { label: 'In Progress',        value: kpis.open,     sub: kpis.total > 0 ? `${Math.round((kpis.open / kpis.total) * 100)}%` : null,               color: 'hsl(var(--warning))' },
+          { label: 'Corrective Actions', value: kpis.critical, sub: null,                                                                                     color: 'hsl(var(--role-mrb))' },
+          { label: 'Avg Days Open',      value: kpis.avgDaysOpen, sub: null,                                                                                  color: 'hsl(var(--muted-foreground))' },
+        ] as { label: string; value: number; sub: string | null; color: string }[]).map(({ label, value, sub, color }) => (
+          <div key={label} className="flex flex-col items-center justify-center gap-0.5 py-2 rounded-md"
             style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
-            <span className="text-[22px] font-bold font-mono leading-none" style={{ color }}>{value}</span>
-            <span className="text-[8px] font-mono uppercase tracking-[0.2em] text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
+            <span className="text-[20px] font-bold font-mono leading-none" style={{ color }}>{value}</span>
+            {sub && <span className="text-[8px] font-mono" style={{ color }}>{sub}</span>}
+            <span className="text-[7px] font-mono uppercase tracking-[0.12em] text-center px-1" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
           </div>
         ))}
       </div>
 
-      {/* ── Charts row ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      {/* Tab content */}
+      <div className="flex-1 overflow-y-auto px-4 pb-4">
 
-        {/* Bar chart: NCRs by step (open only) */}
-        <div className="p-3 rounded-md" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
-          <p className="text-[9px] font-mono uppercase tracking-[0.2em] mb-3" style={{ color: 'hsl(var(--primary))' }}>Open NCRs by Step</p>
-          {stepDist.length === 0
-            ? <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>No open NCRs</p>
-            : (
-              <div className="flex flex-col gap-1.5">
-                {stepDist.map(({ step, count }) => (
-                  <div key={step} className="flex items-center gap-2">
-                    <span className="text-[8px] font-mono shrink-0 w-36 truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>{step}</span>
-                    <div className="flex-1 h-4 rounded-sm overflow-hidden" style={{ background: 'hsl(var(--background))' }}>
-                      <div className="h-full rounded-sm transition-all duration-500"
-                        style={{ width: maxStep > 0 ? `${(count / maxStep) * 100}%` : '0%', background: 'hsl(var(--primary) / 0.7)' }} />
+        {/* ANALYTICS */}
+        {activeTab === 'analytics' && (
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+              {/* Workflow funnel */}
+              <div className="md:col-span-2 p-3 rounded-md" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Workflow Stage Completion Funnel</p>
+                  <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Click any step bar to filter</span>
+                </div>
+                <p className="text-[8px] font-mono mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>Visual distribution of Non-Conformance Reports completing each of the 6 formal stages.</p>
+                {totalRows === 0
+                  ? <p className="text-[10px] font-mono py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No NCR data</p>
+                  : (
+                    <div className="flex flex-col gap-2.5">
+                      {([1,2,3,4,5,6] as const).map((stepNum) => {
+                        const stepLabel = `Step ${stepNum}: ${['Initiate','Investigation','Disposition','Corrective Plan','Correction','QA Sign-Off'][stepNum - 1]}`;
+                        const sub = STEP_SUBLABELS[stepNum] ?? '';
+                        const count = allRows.filter((r) => r.stepsSigned >= stepNum).length;
+                        const pct   = totalRows > 0 ? Math.round((count / totalRows) * 100) : 0;
+                        const isActive = stepFilter === stepLabel;
+                        return (
+                          <button key={stepNum} type="button"
+                            onClick={() => setStepFilter(isActive ? '' : stepLabel)}
+                            className="flex items-center gap-2 w-full text-left"
+                            style={{ opacity: stepFilter && !isActive ? 0.35 : 1 }}>
+                            <div className="shrink-0 w-44">
+                              <span className="text-[8px] font-mono font-semibold block" style={{ color: 'hsl(var(--foreground))' }}>{stepLabel}</span>
+                              <span className="text-[7px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{sub}</span>
+                            </div>
+                            <div className="flex-1 h-5 rounded-sm overflow-hidden" style={{ background: 'hsl(var(--background))' }}>
+                              <div className="h-full rounded-sm transition-all duration-500"
+                                style={{ width: `${pct}%`, background: STEP_COLORS[(stepNum - 1) % STEP_COLORS.length] }} />
+                            </div>
+                            <span className="text-[8px] font-mono shrink-0 w-24 text-right" style={{ color: STEP_COLORS[(stepNum - 1) % STEP_COLORS.length] }}>
+                              {count} of {totalRows} ({pct}%)
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
-                    <span className="text-[9px] font-mono font-bold w-5 text-right" style={{ color: 'hsl(var(--primary))' }}>{count}</span>
-                  </div>
-                ))}
+                  )
+                }
               </div>
-            )
-          }
-        </div>
 
-        {/* Lollipop chart: severity distribution */}
-        <div className="p-3 rounded-md" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
-          <p className="text-[9px] font-mono uppercase tracking-[0.2em] mb-3" style={{ color: 'hsl(var(--primary))' }}>NCRs by Severity</p>
-          {Object.keys(data?.severityCounts ?? {}).length === 0
-            ? <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>No data</p>
-            : (
+              {/* Right column */}
               <div className="flex flex-col gap-3">
-                {Object.entries(data?.severityCounts ?? {})
-                  .sort((a, b) => b[1] - a[1])
-                  .map(([sev, count]) => {
-                    const color = SEVERITY_COLOR[sev] ?? 'hsl(var(--muted-foreground))';
-                    const maxSev = Math.max(...Object.values(data?.severityCounts ?? {}));
+
+                {/* By Aircraft S/N */}
+                <div className="p-3 rounded-md" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>By Aircraft S/N</p>
+                    <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Volume</span>
+                  </div>
+                  {snByCount.length === 0
+                    ? <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>No data</p>
+                    : (
+                      <div className="flex flex-col gap-3">
+                        {snByCount.map(({ sn, count }) => (
+                          <button key={sn} type="button"
+                            onClick={() => setSnFilter(snFilter === sn ? '' : sn)}
+                            className="flex flex-col gap-1 w-full text-left"
+                            style={{ opacity: snFilter && snFilter !== sn ? 0.35 : 1 }}>
+                            <div className="flex items-center justify-between">
+                              <span className="text-[9px] font-mono font-semibold" style={{ color: snFilter === sn ? 'hsl(var(--primary))' : 'hsl(var(--foreground))' }}>S/N {sn}</span>
+                              <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                {count} NCR{count !== 1 ? 's' : ''} ({allRows.length > 0 ? Math.round((count / allRows.length) * 100) : 0}%)
+                              </span>
+                            </div>
+                            <div className="h-1.5 rounded-full overflow-hidden w-full" style={{ background: 'hsl(var(--background))' }}>
+                              <div className="h-full rounded-full transition-all duration-500"
+                                style={{ width: maxSnCount > 0 ? `${(count / maxSnCount) * 100}%` : '0%', background: 'hsl(var(--primary))' }} />
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    )
+                  }
+                </div>
+
+                {/* QA Sign-Off donut */}
+                <div className="p-3 rounded-md" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
+                  <p className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold mb-3" style={{ color: 'hsl(var(--portal-status-green))' }}>QA Sign-Off Status</p>
+                  <div className="flex items-center gap-4">
+                    <QaDonut pct={qaPct} />
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
+                        <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                          Approved: <span style={{ color: 'hsl(var(--portal-status-green))' }}>{qaApproved}</span>
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full" style={{ background: 'hsl(var(--warning))' }} />
+                        <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                          In Progress: <span style={{ color: 'hsl(var(--warning))' }}>{qaInProgress}</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* NCR CANVAS */}
+        {activeTab === 'canvas' && (
+          <div>
+            <p className="text-[9px] font-mono uppercase tracking-[0.2em] mb-3 pt-1" style={{ color: 'hsl(var(--primary))' }}>
+              Active Non-Conformance Canvas ({rows.length})
+            </p>
+            {rows.length === 0
+              ? <p className="text-[10px] font-mono py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No NCRs match the current filters.</p>
+              : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {rows.map((row) => {
+                    const isClosed = (row.ncrStatus ?? '').toUpperCase() === 'CLOSED';
+                    const badge = SEVERITY_BADGE[row.severity ?? ''] ?? { bg: 'hsl(var(--muted) / 0.2)', text: 'hsl(var(--muted-foreground))' };
+                    const stepPct = Math.round((row.stepsSigned / 6) * 100);
+                    const sn = (row.aircraftSN ?? '').replace('S/N ', '').trim();
+                    const shortId = row.ncrNumber?.replace(/^NCR-d{2}-/, '') ?? '—';
                     return (
-                      <div key={sev} className="flex items-center gap-2">
-                        <span className="text-[8px] font-mono shrink-0 w-16" style={{ color: 'hsl(var(--muted-foreground))' }}>{sev}</span>
-                        <div className="flex-1 relative h-2 flex items-center">
-                          <div className="h-px flex-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
-                          <div className="absolute left-0 h-px transition-all duration-500"
-                            style={{ width: maxSev > 0 ? `${(count / maxSev) * 100}%` : '0%', background: color }} />
-                          <div className="absolute w-3 h-3 rounded-full border-2 transition-all duration-500"
-                            style={{ left: maxSev > 0 ? `calc(${(count / maxSev) * 100}% - 6px)` : '-6px', background: 'hsl(var(--card))', borderColor: color }} />
+                      <div key={row.id} className="flex flex-col gap-2 p-3 rounded-md"
+                        style={{ background: 'hsl(var(--card))', border: `1px solid ${isClosed ? 'hsl(var(--portal-status-green) / 0.3)' : 'hsl(var(--primary) / 0.2)'}` }}>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-sm"
+                              style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>
+                              {shortId}
+                            </span>
+                            <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>S/N {sn}</span>
+                          </div>
+                          <span className="text-[8px] font-mono px-1.5 py-0.5 rounded-sm shrink-0"
+                            style={{ background: isClosed ? 'hsl(var(--portal-status-green) / 0.15)' : badge.bg, color: isClosed ? 'hsl(var(--portal-status-green))' : badge.text }}>
+                            {isClosed ? '✓ QA Approved' : row.stepStatus}
+                          </span>
                         </div>
-                        <span className="text-[10px] font-mono font-bold w-6 text-right" style={{ color }}>{count}</span>
+                        <span className="text-[7px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>Log ID: {row.id}</span>
+                        <p className="text-[10px] font-mono font-semibold leading-snug min-h-[1.5rem]" style={{ color: 'hsl(var(--foreground))' }}>
+                          {row.ncDescription ?? row.ncType ?? 'No description logged'}
+                        </p>
+                        <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+                          <div>
+                            <span className="text-[7px] font-mono uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Part #</span>
+                            <p className="text-[8px] font-mono" style={{ color: 'hsl(var(--foreground))' }}>{row.taskNumber}</p>
+                          </div>
+                          <div>
+                            <span className="text-[7px] font-mono uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Task #</span>
+                            <p className="text-[8px] font-mono" style={{ color: 'hsl(var(--foreground))' }}>{row.workOrder ?? '—'}</p>
+                          </div>
+                        </div>
+                        {row.disposition && (
+                          <div>
+                            <span className="text-[7px] font-mono uppercase font-semibold" style={{ color: 'hsl(var(--role-mrb))' }}>MRB Disposition:</span>
+                            <p className="text-[8px] font-mono" style={{ color: 'hsl(var(--foreground))' }}>{row.disposition}</p>
+                          </div>
+                        )}
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-[7px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Step Progress ({row.stepsSigned}/6)</span>
+                            <span className="text-[7px] font-mono font-bold" style={{ color: isClosed ? 'hsl(var(--portal-status-green))' : 'hsl(var(--primary))' }}>{stepPct}%</span>
+                          </div>
+                          <div className="flex gap-0.5">
+                            {[0,1,2,3,4,5].map((i) => (
+                              <div key={i} className="flex-1 h-1 rounded-full"
+                                style={{ background: i < row.stepsSigned ? STEP_COLORS[i] : 'hsl(var(--background))' }} />
+                            ))}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between pt-1" style={{ borderTop: '1px solid hsl(var(--border) / 0.15)' }}>
+                          <span className="text-[7px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                            {row.createdAt ? fmtDt(row.createdAt) : '—'}
+                          </span>
+                          <button type="button"
+                            className="text-[7px] font-mono px-2 py-0.5 rounded-sm"
+                            style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+                            View Details
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
-              </div>
-            )
-          }
-        </div>
-      </div>
+                </div>
+              )
+            }
+          </div>
+        )}
 
-      {/* ── Full NCR Table ── */}
-      <div>
-        <p className="text-[9px] font-mono uppercase tracking-[0.2em] mb-2" style={{ color: 'hsl(var(--primary))' }}>
-          NCR Log — {rows.length} record{rows.length !== 1 ? 's' : ''}
-        </p>
-        <ReportTable
-          columns={['NCR #', 'Aircraft S/N', 'Task #', 'WO #', 'Initiated By', 'NC Type', 'Severity', 'Disposition', 'Step / Status', 'Created']}
-          empty={rows.length === 0}>
-          {rows.map((row, ri) => {
-            const isOpen = (row.ncrStatus ?? '').toUpperCase() !== 'CLOSED';
-            return (
-              <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-                <RowNum n={ri} />
-                <TCell color="hsl(var(--primary))">{row.ncrNumber ?? '—'}</TCell>
-                <TCell>{row.aircraftSN ?? '—'}</TCell>
-                <TCell color="hsl(var(--muted-foreground))">{row.taskNumber}</TCell>
-                <TCell color="hsl(var(--muted-foreground))">{row.workOrder ?? '—'}</TCell>
-                <TCell>{row.initiatedBy ?? '—'}</TCell>
-                <TCell>{row.ncType ?? '—'}</TCell>
-                <TCell color={row.severity === 'Critical' ? 'hsl(var(--destructive))' : row.severity === 'Major' ? 'hsl(var(--warning))' : undefined}>{row.severity ?? '—'}</TCell>
-                <TCell>{row.disposition ?? '—'}</TCell>
-                <TCell color={isOpen ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--portal-status-green))'}>{row.stepStatus}</TCell>
-                <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.createdAt ? fmtDt(row.createdAt) : '—'}</TCell>
-              </tr>
-            );
-          })}
-        </ReportTable>
+        {/* DATA GRID */}
+        {activeTab === 'grid' && (
+          <div className="pt-1">
+            <p className="text-[9px] font-mono uppercase tracking-[0.2em] mb-2" style={{ color: 'hsl(var(--primary))' }}>
+              NCR Log — {rows.length} record{rows.length !== 1 ? 's' : ''}
+            </p>
+            <ReportTable
+              columns={['NCR #', 'Aircraft S/N', 'Task #', 'WO #', 'Initiated By', 'NC Type', 'Severity', 'Disposition', 'Step / Status', 'Created']}
+              empty={rows.length === 0}>
+              {rows.map((row, ri) => {
+                const isOpen = (row.ncrStatus ?? '').toUpperCase() !== 'CLOSED';
+                return (
+                  <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                    <RowNum n={ri} />
+                    <TCell color="hsl(var(--primary))">{row.ncrNumber ?? '—'}</TCell>
+                    <TCell>{row.aircraftSN ?? '—'}</TCell>
+                    <TCell color="hsl(var(--muted-foreground))">{row.taskNumber}</TCell>
+                    <TCell color="hsl(var(--muted-foreground))">{row.workOrder ?? '—'}</TCell>
+                    <TCell>{row.initiatedBy ?? '—'}</TCell>
+                    <TCell>{row.ncType ?? '—'}</TCell>
+                    <TCell color={row.severity === 'Critical' ? 'hsl(var(--destructive))' : row.severity === 'Major' ? 'hsl(var(--warning))' : undefined}>{row.severity ?? '—'}</TCell>
+                    <TCell>{row.disposition ?? '—'}</TCell>
+                    <TCell color={isOpen ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--portal-status-green))'}>{row.stepStatus}</TCell>
+                    <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.createdAt ? fmtDt(row.createdAt) : '—'}</TCell>
+                  </tr>
+                );
+              })}
+            </ReportTable>
+          </div>
+        )}
+
       </div>
     </div>
   );
