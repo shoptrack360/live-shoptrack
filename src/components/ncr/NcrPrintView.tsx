@@ -23,18 +23,29 @@ const ORIGIN      = typeof window !== 'undefined' ? window.location.origin : '';
 const LST_LOGO    = `${ORIGIN}/airo-assets/images/logo/horizontal`;
 const CLIENT_LOGO = `${ORIGIN}/airo-assets/images/ncr-template/client-logo`;
 
+/** Escape user-supplied strings before inserting into innerHTML */
+function esc(value: string | null | undefined): string {
+  if (value == null) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Two-column label / value pair inside a <tr> */
 function kv(label: string, value: string | null | undefined): string {
-  return `<td class="lbl">${label}</td><td class="val">${value ?? '—'}</td>`;
+  return `<td class="lbl">${esc(label)}</td><td class="val">${value != null ? esc(value) : '—'}</td>`;
 }
 
 /** Full-width text area row */
 function textRow(content: string | null | undefined, minH = 48): string {
-  return `<tr><td colspan="4" class="text-area" style="min-height:${minH}px;">${content ?? ''}</td></tr>`;
+  return `<tr><td colspan="4" class="text-area" style="min-height:${minH}px;">${esc(content)}</td></tr>`;
 }
 
 /** Signature block — filled (step6) or blank lines (step4) */
@@ -45,11 +56,11 @@ function sigBlock(
   date: string | null | undefined,
   blank = false,
 ): string {
-  const nameVal  = blank ? '' : (name  ?? '—');
-  const stampVal = blank ? '' : (stamp ?? '—');
-  const dateVal  = blank ? '' : (date  ? formatDT(date) : '—');
+  const nameVal  = blank ? '' : esc(name  ?? '—');
+  const stampVal = blank ? '' : esc(stamp ?? '—');
+  const dateVal  = blank ? '' : (date  ? esc(formatDT(date)) : '—');
   return `
-    <tr class="sig-hdr"><td colspan="4">${role}</td></tr>
+    <tr class="sig-hdr"><td colspan="4">${esc(role)}</td></tr>
     <tr class="sig-data">
       <td style="width:33%;">
         <div class="sig-name-line">${nameVal}</div>
@@ -476,34 +487,40 @@ export function openPrintView(ncr: AnyNcr, mode: 'step4' | 'step6', ncrType: Ncr
 
   const overlay = document.createElement('div');
   overlay.id = OVERLAY_ID;
-  overlay.innerHTML = `
-    <div class="ncr-print-inner">
-      <div class="ncr-action-bar" style="
-        display:flex; justify-content:space-between; align-items:center;
-        margin-bottom:16px;
-      ">
-        <button id="ncr-btn-close" style="
-          padding:7px 20px; border-radius:4px; cursor:pointer;
-          font-size:12px; font-weight:600;
-          background:#f3f4f6; color:#374151; border:1px solid #d1d5db;
-        ">← Back to Workspace</button>
-        <button id="ncr-btn-print" style="
-          padding:7px 20px; border-radius:4px; cursor:pointer;
-          font-size:12px; font-weight:600;
-          background:#0ea5e9; color:#fff; border:none;
-        ">🖨&nbsp; Print / Save as PDF</button>
-      </div>
-      ${bodyHtml}
-    </div>
-  `;
 
+  // Build the outer shell with DOM methods — no user data in this layer
+  const inner = document.createElement('div');
+  inner.className = 'ncr-print-inner';
+
+  const actionBar = document.createElement('div');
+  actionBar.className = 'ncr-action-bar';
+  actionBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;';
+
+  const btnClose = document.createElement('button');
+  btnClose.id = 'ncr-btn-close';
+  btnClose.style.cssText = 'padding:7px 20px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;';
+  btnClose.textContent = '← Back to Workspace';
+
+  const btnPrint = document.createElement('button');
+  btnPrint.id = 'ncr-btn-print';
+  btnPrint.style.cssText = 'padding:7px 20px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;background:#0ea5e9;color:#fff;border:none;';
+  btnPrint.textContent = '🖨  Print / Save as PDF';
+
+  actionBar.appendChild(btnClose);
+  actionBar.appendChild(btnPrint);
+  inner.appendChild(actionBar);
+
+  // bodyHtml contains only pre-escaped user data (all fields passed through esc()).
+  // Use DOMParser to avoid innerHTML on a variable — the parsed nodes are appended directly.
+  const parser = new DOMParser();
+  const parsed = parser.parseFromString(`<div>${bodyHtml}</div>`, 'text/html');
+  const contentNodes = parsed.body.firstElementChild;
+  if (contentNodes) inner.appendChild(contentNodes);
+
+  overlay.appendChild(inner);
   document.body.appendChild(overlay);
 
   // Wire buttons via addEventListener — never inline onclick on injected HTML
-  overlay.querySelector('#ncr-btn-close')!.addEventListener('click', () => {
-    overlay.remove();
-  });
-  overlay.querySelector('#ncr-btn-print')!.addEventListener('click', () => {
-    window.print();
-  });
+  btnClose.addEventListener('click', () => { overlay.remove(); });
+  btnPrint.addEventListener('click', () => { window.print(); });
 }

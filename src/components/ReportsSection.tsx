@@ -2651,8 +2651,15 @@ td.val-wide { background: #fff; }
 </div>
 </body>
 </html>`;
-  const win = window.open('', '_blank');
-  if (win) { win.document.write(html); win.document.close(); }
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if (win) {
+    // Revoke the object URL after the window has loaded to free memory
+    win.addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
+  } else {
+    URL.revokeObjectURL(url);
+  }
 }
 
 // ─── WO Electronic Form (sample — no save) ───────────────────────────────────
