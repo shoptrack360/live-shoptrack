@@ -36,8 +36,6 @@ RUN npm install --omit=dev --frozen-lockfile 2>/dev/null || npm install --omit=d
 # Copy built output from builder stage
 COPY --from=builder /app/dist ./dist
 
-# Copy secrets adapter (reads from process.env — no airo-secrets dir needed)
-COPY --from=builder /app/gcp-secrets ./gcp-secrets
 
 # Copy bootstrap script (creates /local/config.json from env vars before bundle loads)
 COPY --from=builder /app/bootstrap.mjs ./bootstrap.mjs
