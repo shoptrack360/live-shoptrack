@@ -73,7 +73,7 @@ export default async function handler(req: Request, res: Response) {
     // Guards against null/undefined aircraftNumber rows (e.g. from a bad backfill insert)
     const normSN = (raw: string | null | undefined) => {
       if (!raw) return '';
-      return `S/N ${raw.replace(/^S\/N\s+/i, '').trim()}`;
+      return `S/N ${raw.replace(/^(S\/N|SN)\s*/i, '').trim()}`;
     };
 
     // Filter out any summary rows with a null/blank aircraftNumber before building snList
