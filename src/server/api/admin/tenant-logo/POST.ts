@@ -4,7 +4,7 @@ import type { Request, Response } from 'express';
 
 const LOGOS_DIR = '/gcs-bucket-vol/logos';
 
-export async function POST(req: Request, res: Response) {
+export default async function handler(req: Request, res: Response) {
   try {
     const tenantId = req.body.tenantId?.replace(/[^a-zA-Z0-9_-]/g, '');
     const file = (req as any).file;
