@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react';
 import { Outlet, type RouteObject } from 'react-router';
 
-import AiroErrorBoundary from '../dev-tools/src/AiroErrorBoundary';
-import { AiroRouterProvider } from '../dev-tools/src/AiroRouterProvider';
-import { createAiroBrowserRouter } from '../dev-tools/src/router-contract';
+import AiroErrorBoundary from '../export-plugins/AiroErrorBoundary';
+import { AiroRouterProvider } from '../export-plugins/AiroRouterProvider';
+import { createAiroBrowserRouter } from '../export-plugins/router-contract';
 import CookieBannerErrorBoundary from '@/components/CookieBannerErrorBoundary';
 import RootLayout from './layouts/RootLayout';
 import Spinner from './components/Spinner';

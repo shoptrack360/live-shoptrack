@@ -21,6 +21,7 @@ import WoNewForm from '../components/wo-template/WoNewForm';
 import WoWorkflow from '../components/wo-template/WoWorkflow';
 import WoStepBuilder from '../components/wo-template/WoStepBuilder';
 import WoRelease from '../components/wo-template/WoRelease';
+import { openWoPrintView } from '../components/wo-template/WoTemplatePrintView';
 
 const SESSION_KEY = 'wo_template_session';
 
@@ -95,6 +96,16 @@ export default function WoTemplatePage() {
     setActiveWo(updated);
   }
 
+  function handlePrint() {
+    if (!activeWo) return;
+    const mode =
+      activeWo.supervisorStamp ? 'step7' as const :
+      activeWo.qaFinalStamp    ? 'step6' as const :
+      activeWo.qa1Stamp        ? 'step5' as const :
+      'step3' as const;
+    openWoPrintView(activeWo, mode);
+  }
+
   // ── Render ────────────────────────────────────────────────────────────────
   if (!sessionLoaded) return null;
 
@@ -132,7 +143,8 @@ export default function WoTemplatePage() {
           session={session}
           activeWoNumber={activeWoNumber}
           onLock={handleLock}
-          onBack={backToLog} />
+          onBack={backToLog}
+          onPrint={activeWo ? handlePrint : undefined} />
         
 
         {/* Page title block */}
@@ -211,7 +223,7 @@ export default function WoTemplatePage() {
           </div>
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="flex items-center gap-1 px-3 py-1.5 mb-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150 whitespace-nowrap"
             style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
             onMouseEnter={(e) => {

@@ -5,6 +5,7 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import type { WoTemplate, WoSession } from './types';
+import { openWoPrintView } from './WoTemplatePrintView';
 
 interface WoStep {
   id: number;
@@ -151,9 +152,9 @@ export default function WoRelease({ wo, session, onReleased }: Props) {
       {isAlreadyReleased ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: 'hsl(var(--accent))' }}>✓ Released</span>
-          <button onClick={() => window.print()}
+          <button onClick={() => openWoPrintView(wo, 'step3')}
             style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', borderRadius: 4, padding: '5px 14px', fontSize: 11, cursor: 'pointer', color: 'hsl(var(--foreground))' }}>
-            Print
+            🖨 Print Planning Package (Sec 1–3)
           </button>
         </div>
       ) : canRelease ? (

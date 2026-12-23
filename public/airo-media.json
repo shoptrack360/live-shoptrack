@@ -1,11 +1,14 @@
 {
   "logo/horizontal": {
     "mediaType": "logo",
-    "currentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-transparent-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png"
+    "currentUrl": "/airo-assets/uploads/logo-horizontal-6c886d9d.png",
+    "lightSurfaceUrl": "/airo-assets/uploads/logo-horizontal-6c886d9d.png",
+    "darkSurfaceUrl": "https://isteam.wsimg.com/genai-assistant-us-west-2/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/4a649733-7ed5-4574-8045-0ea6a5575c56/transparent-8b7acc26-d4c1-4dd0-a484-f9c8c167913e/logo-logo.png",
+    "naturalOrientation": "horizontal"
   },
   "logo/favicon": {
     "mediaType": "logo",
-    "currentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/3bb0a426-4a50-4224-a184-273768e2adb9/favicon-transparent-c18f7160-7cb0-40c2-b691-2ec6d156e06a/logo-logo.png"
+    "currentUrl": "https://isteam.wsimg.com/genai-assistant-us-west-2/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/e5ee3a89-bb09-480c-b405-578ecad0e98e/favicon-transparent-c5648f90-640e-4e14-948c-3e984f803b7a/logo-logo.png"
   },
   "debug/screenshot-latest": {
     "mediaType": "image",
@@ -33,14 +36,14 @@
   },
   "logo/primary": {
     "mediaType": "logo",
-    "currentUrl": "/airo-assets/uploads/logo-primary-7c1098f9.png",
-    "lightSurfaceUrl": "/airo-assets/uploads/logo-primary-7c1098f9.png",
+    "currentUrl": "/airo-assets/uploads/logo-primary-69c318f5.png",
+    "lightSurfaceUrl": "/airo-assets/uploads/logo-primary-69c318f5.png",
     "naturalOrientation": "square"
   },
   "logo/vertical": {
     "mediaType": "logo",
-    "currentUrl": "/airo-assets/uploads/logo-vertical-c518116b.png",
-    "lightSurfaceUrl": "/airo-assets/uploads/logo-vertical-c518116b.png",
+    "currentUrl": "/airo-assets/uploads/logo-vertical-9d88d92f.png",
+    "lightSurfaceUrl": "/airo-assets/uploads/logo-vertical-9d88d92f.png",
     "naturalOrientation": "vertical"
   },
   "ncr-template/reference-1": {

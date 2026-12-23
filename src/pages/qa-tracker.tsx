@@ -41,6 +41,38 @@ interface InspectResult {
   ncrType: string | null;
 }
 
+// ── WO Review types (Phase 4) ─────────────────────────────────────────────────
+interface WoReviewItem {
+  id: number;
+  woNumber: string;
+  woType: string;
+  woStatus: string;
+  aircraftSN: string | null;
+  assemblyNumber: string | null;
+  assemblyRevLevel: string | null;
+  plannedDate: string | null;
+  initiatedBy: string;
+  woDescription: string | null;
+  plannedSteps: string | null;
+  // Section 5
+  qa1Result: string | null;
+  qa1Notes: string | null;
+  qa1Stamp: string | null;
+  step5SignedBy: string | null;
+  step5SignedAt: string | null;
+  // Section 6
+  qaFinalResult: string | null;
+  qaFinalNotes: string | null;
+  qaFinalStamp: string | null;
+  step6SignedBy: string | null;
+  step6SignedAt: string | null;
+  // Section 3 signed (prerequisite)
+  step3SignedBy: string | null;
+  step3SignedAt: string | null;
+  currentStep: number;
+  createdAt: string | null;
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function formatDateTime(iso: string | null): string {
@@ -66,7 +98,6 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   };
   return (
     <span
-      // eslint-disable-next-line security/detect-object-injection
       className={`absolute w-4 h-4 ${pos[corner]}`}
       style={{ borderColor: 'hsl(var(--primary))' }}
     />
@@ -162,7 +193,6 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
     const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
     const binary = atob(b64);
     const bytes = new Uint8Array(binary.length);
-    // eslint-disable-next-line security/detect-object-injection
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     const blob = new Blob([bytes], { type: mime });
     const res = await fetch('/api/qa/inspect/photo', {
@@ -178,8 +208,8 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!isAdminRole && !stamp) { setError('Inspector stamp number is required.'); return; }
-    if (!isAdminRole && !result) { setError('Select Approved or Rejected.'); return; }
+    if (!stamp) { setError('Inspector stamp number is required.'); return; }
+    if (!result) { setError('Select Approved or Rejected.'); return; }
     if (result === 'REJECTED' && ncrRequired && !ncrType) {
       setError('Select NCR type (Shop or Receiving).'); return;
     }
@@ -333,17 +363,11 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
           {/* Inspector stamp confirmation */}
           <div className="flex flex-col gap-1.5">
             <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
-              Inspector Stamp #{!isAdminRole && <span style={{ color: 'hsl(var(--portal-status-red))' }}> *</span>}
+              Inspector Stamp # <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
             </label>
-            {isAdminRole ? (
-              <p className="text-sm font-mono italic px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                N/A — admin role
-              </p>
-            ) : (
               <input type="text" value={stamp} onChange={e => setStamp(e.target.value)}
                 placeholder="Confirm your stamp number" className={fieldClass} style={inputStyle()}
                 onFocus={onInputFocus} onBlur={onInputBlur} />
-            )}
             <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Logged in as: <span style={{ color: 'hsl(var(--primary))' }}>{inspectorName}</span>
             </p>
@@ -352,7 +376,7 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
           {/* Approve / Reject */}
           <div className="flex flex-col gap-1.5">
             <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
-              Inspection Result {!isAdminRole && <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>}
+              Inspection Result <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button type="button"
@@ -534,7 +558,7 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
               style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
               Cancel
             </button>
-            <button type="submit" disabled={loading || (!isAdminRole && !result) || isReadOnly}
+              <button type="submit" disabled={loading || !result || isReadOnly}
               className="flex-1 py-2.5 rounded-sm text-sm font-semibold tracking-wider uppercase transition-all duration-150"
               style={{
                 background: (!isAdminRole && !result) || loading || isReadOnly ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))',
@@ -1133,6 +1157,296 @@ function InpLogPanel() {
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
+// ── WO Review Panel (Phase 4) ────────────────────────────────────────────────
+
+interface WoReviewPanelProps {
+  items: WoReviewItem[];
+  loading: boolean;
+  inspectorName: string;
+  sessionRole: string;
+  isReadOnly: boolean;
+  onRefresh: () => void;
+}
+
+function WoReviewPanel({ items, loading, inspectorName, sessionRole, isReadOnly, onRefresh }: WoReviewPanelProps) {
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [signing, setSigning] = useState<number | null>(null); // wo id being signed
+  const [signError, setSignError] = useState('');
+  const [signSuccess, setSignSuccess] = useState('');
+
+  // Per-WO form state for Section 5 and 6
+  const [sec5Result, setSec5Result] = useState<Record<number, string>>({});
+  const [sec5Notes, setSec5Notes] = useState<Record<number, string>>({});
+  const [sec6Result, setSec6Result] = useState<Record<number, string>>({});
+  const [sec6Notes, setSec6Notes] = useState<Record<number, string>>({});
+
+  const canSign = ['qa', 'admin', 'owner', 'system'].includes(sessionRole);
+  const stamp = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : '';
+
+  async function handleSign(woId: number, step: 5 | 6) {
+    setSigning(woId);
+    setSignError('');
+    setSignSuccess('');
+    try {
+      const fields: Record<string, string> = {};
+      if (step === 5) {
+        fields.qa1Result = sec5Result[woId] ?? 'APPROVED';
+        fields.qa1Notes = sec5Notes[woId] ?? '';
+      } else {
+        fields.qaFinalResult = sec6Result[woId] ?? 'APPROVED';
+        fields.qaFinalNotes = sec6Notes[woId] ?? '';
+      }
+      const res = await fetch(`/api/wo-template/${woId}/sign`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ step, signedBy: inspectorName, stampNumber: stamp, role: sessionRole, fields }),
+      });
+      if (!res.ok) {
+        const data = await res.json() as { error?: string };
+        setSignError(data.error ?? 'Sign failed');
+        return;
+      }
+      setSignSuccess(`Section ${step} signed`);
+      setTimeout(() => setSignSuccess(''), 3000);
+      onRefresh();
+    } catch {
+      setSignError('Network error');
+    } finally {
+      setSigning(null);
+    }
+  }
+
+  function openPrint(wo: WoReviewItem) {
+    // Build a minimal print view for the QA sign-off
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<title>${wo.woNumber} — QA Sign-Off</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; font-size: 10.5px; color: #111; background: #fff; padding: 28px 32px; }
+.action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.btn { padding: 7px 20px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.btn-close { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+.btn-print { background: #0ea5e9; color: #fff; border: none; }
+h2 { font-size: 14px; margin-bottom: 8px; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+td { border: 1px solid #bbb; padding: 4px 8px; font-size: 10.5px; }
+td.lbl { font-weight: 700; font-size: 9.5px; text-transform: uppercase; color: #444; background: #f7f7f7; width: 140px; }
+.sec-hdr td { background: #0ea5e9; color: #fff; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 5px 10px; border: none; }
+@media print { .action-bar { display: none !important; } }
+</style></head><body>
+<div class="action-bar">
+  <button id="qa-print-close" class="btn btn-close">← Back to QA Tracker</button>
+  <button id="qa-print-go" class="btn btn-print">🖨&nbsp; Print / Save as PDF</button>
+</div>
+<script>
+document.getElementById('qa-print-close').addEventListener('click', function() {
+  if (window.opener) { window.close(); } else { window.location.href = '/qa-tracker'; }
+});
+document.getElementById('qa-print-go').addEventListener('click', function() {
+  window.print();
+});
+</script>
+<h2>MFG Work Order — QA Sign-Off Record</h2>
+<table>
+  <tr><td class="lbl">WO Number</td><td>${wo.woNumber}</td><td class="lbl">Status</td><td>${wo.woStatus}</td></tr>
+  <tr><td class="lbl">Aircraft S/N</td><td>${wo.aircraftSN ?? '—'}</td><td class="lbl">Assembly #</td><td>${wo.assemblyNumber ?? '—'}</td></tr>
+  <tr><td class="lbl">Initiated By</td><td>${wo.initiatedBy}</td><td class="lbl">Planned Date</td><td>${wo.plannedDate ?? '—'}</td></tr>
+  <tr><td class="lbl">Description</td><td colspan="3">${wo.woDescription ?? '—'}</td></tr>
+</table>
+<table>
+  <tr class="sec-hdr"><td colspan="4">Section 5 — QA Inspection #1</td></tr>
+  <tr><td class="lbl">Result</td><td>${wo.qa1Result ?? '—'}</td><td class="lbl">QA Stamp</td><td>${wo.qa1Stamp ?? '—'}</td></tr>
+  <tr><td class="lbl">Signed By</td><td>${wo.step5SignedBy ?? '—'}</td><td class="lbl">Signed At</td><td>${wo.step5SignedAt ?? '—'}</td></tr>
+  <tr><td class="lbl">Notes</td><td colspan="3">${wo.qa1Notes ?? '—'}</td></tr>
+</table>
+<table>
+  <tr class="sec-hdr"><td colspan="4">Section 6 — QA Final Sign-Off</td></tr>
+  <tr><td class="lbl">Result</td><td>${wo.qaFinalResult ?? '—'}</td><td class="lbl">QA Stamp</td><td>${wo.qaFinalStamp ?? '—'}</td></tr>
+  <tr><td class="lbl">Signed By</td><td>${wo.step6SignedBy ?? '—'}</td><td class="lbl">Signed At</td><td>${wo.step6SignedAt ?? '—'}</td></tr>
+  <tr><td class="lbl">Notes</td><td colspan="3">${wo.qaFinalNotes ?? '—'}</td></tr>
+</table>
+</body></html>`;
+    const win = window.open('', '_blank');
+    if (!win) { window.location.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(html); return; }
+    win.document.open(); win.document.write(html); win.document.close();
+  }
+
+  if (loading) {
+    return <p className="text-xs font-mono text-center py-12" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading WO queue…</p>;
+  }
+  if (items.length === 0) {
+    return (
+      <div className="text-center py-16 rounded-sm" style={{ border: '1px dashed hsl(var(--primary) / 0.2)' }}>
+        <p className="text-sm font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>No released MFG WOs awaiting QA sign-off</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      {signError && <p className="text-xs font-mono px-3 py-2 rounded-sm" style={{ color: 'hsl(var(--destructive))', background: 'hsl(var(--destructive) / 0.08)', border: '1px solid hsl(var(--destructive) / 0.2)' }}>{signError}</p>}
+      {signSuccess && <p className="text-xs font-mono px-3 py-2 rounded-sm" style={{ color: 'hsl(var(--portal-status-green))', background: 'hsl(var(--portal-status-green) / 0.08)', border: '1px solid hsl(var(--portal-status-green) / 0.2)' }}>✓ {signSuccess}</p>}
+      {items.map(wo => {
+        const sec5Done = !!wo.step5SignedBy;
+        const sec6Done = !!wo.step6SignedBy;
+        const isExpanded = expandedId === wo.id;
+        const canSec5 = !sec5Done && canSign && !isReadOnly;
+        const canSec6 = sec5Done && !sec6Done && canSign && !isReadOnly;
+        return (
+          <div key={wo.id} className="rounded-sm overflow-hidden" style={{ background: 'hsl(var(--card))', border: `1px solid ${sec6Done ? 'hsl(var(--portal-status-green) / 0.4)' : sec5Done ? 'hsl(var(--secondary) / 0.4)' : 'hsl(var(--primary) / 0.3)'}` }}>
+            {/* Row header */}
+            <button
+              type="button"
+              onClick={() => setExpandedId(isExpanded ? null : wo.id)}
+              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left"
+            >
+              <div className="flex items-center gap-3 flex-wrap min-w-0">
+                <span className="font-bold font-mono text-sm" style={{ color: 'hsl(var(--secondary))' }}>{wo.woNumber}</span>
+                {wo.aircraftSN && <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>S/N {wo.aircraftSN}</span>}
+                {wo.assemblyNumber && <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>· Asm {wo.assemblyNumber}</span>}
+                {wo.woDescription && <span className="text-xs truncate max-w-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{wo.woDescription}</span>}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{
+                  background: sec6Done ? 'hsl(var(--portal-status-green) / 0.12)' : sec5Done ? 'hsl(var(--secondary) / 0.12)' : 'hsl(var(--primary) / 0.1)',
+                  color: sec6Done ? 'hsl(var(--portal-status-green))' : sec5Done ? 'hsl(var(--secondary))' : 'hsl(var(--primary))',
+                  border: `1px solid ${sec6Done ? 'hsl(var(--portal-status-green) / 0.3)' : sec5Done ? 'hsl(var(--secondary) / 0.3)' : 'hsl(var(--primary) / 0.3)'}`,
+                }}>
+                  {sec6Done ? '✓ Sec 5+6 Signed' : sec5Done ? '✓ Sec 5 Signed' : 'Awaiting QA'}
+                </span>
+                <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{isExpanded ? '▲' : '▼'}</span>
+              </div>
+            </button>
+
+            {/* Expanded content */}
+            {isExpanded && (
+              <div className="px-4 pb-4 flex flex-col gap-4" style={{ borderTop: '1px solid hsl(var(--border) / 0.2)' }}>
+
+                {/* Section 5 */}
+                <div className="pt-3">
+                  <div className="text-xs font-semibold uppercase tracking-widest mb-2 px-3 py-2 rounded-sm" style={{ background: 'hsl(var(--secondary) / 0.1)', color: 'hsl(var(--secondary))' }}>
+                    Section 5 — QA Inspection #1
+                  </div>
+                  {sec5Done ? (
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-mono">
+                      <span style={{ color: 'hsl(var(--muted-foreground))' }}>Result</span><span style={{ color: wo.qa1Result === 'APPROVED' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{wo.qa1Result ?? '—'}</span>
+                      <span style={{ color: 'hsl(var(--muted-foreground))' }}>QA Stamp</span><span style={{ color: 'hsl(var(--foreground))' }}>{wo.qa1Stamp ?? '—'}</span>
+                      <span style={{ color: 'hsl(var(--muted-foreground))' }}>Signed By</span><span style={{ color: 'hsl(var(--foreground))' }}>{wo.step5SignedBy ?? '—'}</span>
+                      {wo.qa1Notes && <><span style={{ color: 'hsl(var(--muted-foreground))' }}>Notes</span><span style={{ color: 'hsl(var(--foreground))' }}>{wo.qa1Notes}</span></>}
+                    </div>
+                  ) : canSec5 ? (
+                    <div className="flex flex-col gap-3">
+                      <div className="flex gap-2">
+                        {(['APPROVED', 'REJECTED'] as const).map(r => (
+                          <button key={r} type="button"
+                            onClick={() => setSec5Result(s => ({ ...s, [wo.id]: r }))}
+                            className="flex-1 py-2 rounded-sm text-xs font-semibold uppercase tracking-wider transition-all"
+                            style={{
+                              background: sec5Result[wo.id] === r ? (r === 'APPROVED' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))') : 'hsl(var(--muted) / 0.5)',
+                              color: sec5Result[wo.id] === r ? 'hsl(var(--pure-white))' : 'hsl(var(--muted-foreground))',
+                              border: '1px solid hsl(var(--border) / 0.3)',
+                            }}>
+                            {r === 'APPROVED' ? '✓ Approved' : '✕ Rejected'}
+                          </button>
+                        ))}
+                      </div>
+                      <textarea
+                        value={sec5Notes[wo.id] ?? ''}
+                        onChange={e => setSec5Notes(s => ({ ...s, [wo.id]: e.target.value }))}
+                        placeholder="Inspection notes (optional)…"
+                        rows={2}
+                        className="rounded-sm px-3 py-2 text-xs font-mono outline-none resize-none"
+                        style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))' }}
+                      />
+                      <button type="button"
+                        disabled={!sec5Result[wo.id] || signing === wo.id}
+                        onClick={() => void handleSign(wo.id, 5)}
+                        className="self-start px-5 py-2 rounded-sm text-xs font-semibold uppercase tracking-wider transition-all"
+                        style={{
+                          background: !sec5Result[wo.id] || signing === wo.id ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))',
+                          color: 'hsl(var(--primary-foreground))',
+                        }}>
+                        {signing === wo.id ? 'Signing…' : 'Sign Section 5'}
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      {!canSign ? 'QA role required to sign' : 'Awaiting QA sign-off'}
+                    </p>
+                  )}
+                </div>
+
+                {/* Section 6 */}
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-widest mb-2 px-3 py-2 rounded-sm" style={{ background: 'hsl(var(--role-qa) / 0.1)', color: 'hsl(var(--role-qa))' }}>
+                    Section 6 — QA Final Sign-Off
+                  </div>
+                  {sec6Done ? (
+                    <div className="flex flex-col gap-3">
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-mono">
+                        <span style={{ color: 'hsl(var(--muted-foreground))' }}>Result</span><span style={{ color: wo.qaFinalResult === 'APPROVED' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{wo.qaFinalResult ?? '—'}</span>
+                        <span style={{ color: 'hsl(var(--muted-foreground))' }}>QA Stamp</span><span style={{ color: 'hsl(var(--foreground))' }}>{wo.qaFinalStamp ?? '—'}</span>
+                        <span style={{ color: 'hsl(var(--muted-foreground))' }}>Signed By</span><span style={{ color: 'hsl(var(--foreground))' }}>{wo.step6SignedBy ?? '—'}</span>
+                        {wo.qaFinalNotes && <><span style={{ color: 'hsl(var(--muted-foreground))' }}>Notes</span><span style={{ color: 'hsl(var(--foreground))' }}>{wo.qaFinalNotes}</span></>}
+                      </div>
+                      <button type="button"
+                        onClick={() => openPrint(wo)}
+                        className="self-start text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5"
+                        style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))' }}>
+                        🖨 Print / Save as PDF
+                      </button>
+                    </div>
+                  ) : canSec6 ? (
+                    <div className="flex flex-col gap-3">
+                      <div className="flex gap-2">
+                        {(['APPROVED', 'REJECTED'] as const).map(r => (
+                          <button key={r} type="button"
+                            onClick={() => setSec6Result(s => ({ ...s, [wo.id]: r }))}
+                            className="flex-1 py-2 rounded-sm text-xs font-semibold uppercase tracking-wider transition-all"
+                            style={{
+                              background: sec6Result[wo.id] === r ? (r === 'APPROVED' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))') : 'hsl(var(--muted) / 0.5)',
+                              color: sec6Result[wo.id] === r ? 'hsl(var(--pure-white))' : 'hsl(var(--muted-foreground))',
+                              border: '1px solid hsl(var(--border) / 0.3)',
+                            }}>
+                            {r === 'APPROVED' ? '✓ Approved' : '✕ Rejected'}
+                          </button>
+                        ))}
+                      </div>
+                      <textarea
+                        value={sec6Notes[wo.id] ?? ''}
+                        onChange={e => setSec6Notes(s => ({ ...s, [wo.id]: e.target.value }))}
+                        placeholder="Final sign-off notes (optional)…"
+                        rows={2}
+                        className="rounded-sm px-3 py-2 text-xs font-mono outline-none resize-none"
+                        style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))' }}
+                      />
+                      <button type="button"
+                        disabled={!sec6Result[wo.id] || signing === wo.id}
+                        onClick={() => void handleSign(wo.id, 6)}
+                        className="self-start px-5 py-2 rounded-sm text-xs font-semibold uppercase tracking-wider transition-all"
+                        style={{
+                          background: !sec6Result[wo.id] || signing === wo.id ? 'hsl(var(--role-qa) / 0.4)' : 'hsl(var(--role-qa))',
+                          color: 'hsl(var(--primary-foreground))',
+                        }}>
+                        {signing === wo.id ? 'Signing…' : 'Sign Section 6 (Final)'}
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      {!sec5Done ? 'Complete Section 5 first' : !canSign ? 'QA role required to sign' : 'Awaiting QA final sign-off'}
+                    </p>
+                  )}
+                </div>
+
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function QaTrackerPage() {
   const navigate = useNavigate();
   const [isReadOnly, setIsReadOnly] = useState(() =>
@@ -1144,10 +1458,12 @@ export default function QaTrackerPage() {
   const [sessionRole, setSessionRole] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : ''
   );
-  const [activeTab, setActiveTab] = useState<'queue' | 'search' | 'inp-log'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'search' | 'inp-log' | 'wo-review'>('queue');
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [searchResults, setSearchResults] = useState<QueueItem[]>([]);
   const [queueLoading, setQueueLoading] = useState(false);
+  const [woQueue, setWoQueue] = useState<WoReviewItem[]>([]);
+  const [woQueueLoading, setWoQueueLoading] = useState(false);
   const [selectedItem, setSelectedItem] = useState<QueueItem | null>(null);
   const [toast, setToast] = useState<InspectResult | null>(null);
 
@@ -1161,9 +1477,19 @@ export default function QaTrackerPage() {
     }
   }, []);
 
+  const loadWoQueue = useCallback(async () => {
+    setWoQueueLoading(true);
+    try {
+      const res = await fetch('/api/qa-tracker/wo-queue');
+      if (res.ok) setWoQueue(await res.json() as WoReviewItem[]);
+    } finally {
+      setWoQueueLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    if (inspectorName) loadQueue();
-  }, [inspectorName, loadQueue]);
+    if (inspectorName) { loadQueue(); loadWoQueue(); }
+  }, [inspectorName, loadQueue, loadWoQueue]);
 
   function handleInspectionDone(result: InspectResult) {
     const inspectedId   = selectedItem?.id;
@@ -1291,7 +1617,7 @@ export default function QaTrackerPage() {
                 style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
                 ↻ Refresh
               </button>
-              <button onClick={() => { clearModuleSession('qa'); navigate(-1); }}
+              <button onClick={() => { clearModuleSession('qa'); sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
                 className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
                 style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
                 ← Workspace
@@ -1300,19 +1626,21 @@ export default function QaTrackerPage() {
           </motion.div>
 
           {/* Tabs */}
-          <div className="flex gap-1 mb-6 p-1 rounded-sm"
+          <div className="flex gap-1 mb-6 p-1 rounded-sm flex-wrap"
             style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-            {(['queue', 'search', 'inp-log'] as const).map((tab) => (
+            {(['queue', 'wo-review', 'search', 'inp-log'] as const).map((tab) => (
               <button key={tab} onClick={() => setActiveTab(tab)}
-                className="flex-1 py-2 rounded-sm text-xs font-semibold tracking-wider uppercase transition-all duration-150"
+                className="flex-1 py-2 rounded-sm text-xs font-semibold tracking-wider uppercase transition-all duration-150 min-w-[80px]"
                 style={{
                   background: activeTab === tab ? 'hsl(var(--primary))' : 'transparent',
                   color: activeTab === tab ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
                 }}>
                 {tab === 'queue'
-                  ? `Pending Queue${queue.length > 0 ? ` (${queue.length})` : ''}`
+                  ? `Pending${queue.length > 0 ? ` (${queue.length})` : ''}`
+                  : tab === 'wo-review'
+                  ? `WO Review${woQueue.filter(w => !w.step6SignedBy).length > 0 ? ` (${woQueue.filter(w => !w.step6SignedBy).length})` : ''}`
                   : tab === 'search'
-                  ? 'Search Records'
+                  ? 'Search'
                   : 'Inp Log'}
               </button>
             ))}
@@ -1353,8 +1681,30 @@ export default function QaTrackerPage() {
             )}
           </AnimatePresence>
 
+          {/* WO Review panel */}
+          <AnimatePresence mode="wait">
+            {activeTab === 'wo-review' && (
+              <motion.div
+                key="wo-review"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.2 }}
+              >
+                <WoReviewPanel
+                  items={woQueue}
+                  loading={woQueueLoading}
+                  inspectorName={inspectorName}
+                  sessionRole={sessionRole}
+                  isReadOnly={isReadOnly}
+                  onRefresh={loadWoQueue}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           {/* Items list — queue and search only */}
-          {activeTab !== 'inp-log' && (
+          {activeTab !== 'inp-log' && activeTab !== 'wo-review' && (
           <div className="flex flex-col gap-3">
             {activeTab === 'queue' && queueLoading && (
               <div className="text-center py-12">

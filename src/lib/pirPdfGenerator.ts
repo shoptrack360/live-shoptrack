@@ -28,10 +28,16 @@ interface ProductionSummary {
   woEntries: number;
   ncrCount: number;
   openNcrs: number;
+  recNcrCount: number;
+  openRecNcrs: number;
   qaApprovals: number;
   qaApproved: number;
   qaRework: number;
   firstPassYield: number | null;
+  receivingInspections: number;
+  partsIssued: number;
+  toolingCerts: number;
+  trainingRecords: number;
 }
 
 interface LaborRecord {
@@ -100,9 +106,104 @@ interface ComplianceSummary {
   reworkPct: string;
   openNcrs: number;
   closedNcrs: number;
+  openRecNcrs: number;
+  closedRecNcrs: number;
   firstPassYield: string;
   qaApproved: number;
   qaRework: number;
+  partsIssued: number;
+  toolingCerts: number;
+  trainingRecords: number;
+}
+
+interface RecInspEntry {
+  poNumber: string;
+  kitNumber: string;
+  partNumber: string;
+  partDescription: string;
+  quantity: string;
+  vendor: string;
+  receivedBy: string;
+  receivedAt: string;
+  inspectionResult: string;
+  inspectorName: string;
+  inspectorStamp: string;
+  notes: string;
+  createdAt: string;
+}
+
+interface RecNcrEntry {
+  recNcrNumber: string;
+  poNumber: string;
+  kitNumber: string;
+  partNumber: string;
+  partDescription: string;
+  ncType: string;
+  severity: string;
+  disposition: string;
+  rootCauseCategory: string;
+  initiatedBy: string;
+  step1SignedBy: string; step1SignedAt: string;
+  step6SignedBy: string; step6SignedAt: string;
+  ncrStatus: string;
+  createdAt: string;
+}
+
+interface QaInspEntry {
+  inspectionId: string;
+  inspectorName: string;
+  inspectorStamp: string;
+  inspectionType: string;
+  taskNumber: string;
+  workOrderNumber: string;
+  stepNumber: string;
+  result: string;
+  notes: string;
+  createdAt: string;
+}
+
+interface TaskPlanEntry {
+  taskNumber: string;
+  aircraftNumber: string;
+  team: string;
+  plannedHours: string;
+  revLevel: string;
+  target: string;
+  estimatedHours: string;
+}
+
+interface StockroomEntry {
+  movementType: string;
+  partNumber: string;
+  kitNumber: string;
+  itemDescription: string;
+  quantity: string;
+  performedBy: string;
+  referenceWo: string;
+  referenceTask: string;
+  notes: string;
+  createdAt: string;
+}
+
+interface ToolingEntry {
+  toolId: string;
+  toolName: string;
+  certificationDate: string;
+  expiryDate: string;
+  certifiedBy: string;
+}
+
+interface TrainingEntry {
+  trainingId: string;
+  employeeName: string;
+  badgeNumber: string;
+  trainingType: string;
+  taskNumber: string;
+  courseName: string;
+  completionDate: string;
+  expiryDate: string;
+  instructor: string;
+  department: string;
 }
 
 export interface PirData {
@@ -113,6 +214,13 @@ export interface PirData {
   woLog: WoEntry[];
   ncrLog: NcrEntry[];
   qaApprovals: QaEntry[];
+  receivingInspections: RecInspEntry[];
+  receivingNcrs: RecNcrEntry[];
+  qaInspections: QaInspEntry[];
+  taskPlanning: TaskPlanEntry[];
+  stockroomMovements: StockroomEntry[];
+  toolingCerts: ToolingEntry[];
+  employeeTraining: TrainingEntry[];
   complianceSummary: ComplianceSummary;
 }
 
@@ -264,9 +372,7 @@ class PirPdf {
       this.doc.setFontSize(6.5);
       this.doc.setTextColor(255, 255, 255);
       this.doc.setFont('helvetica', 'bold');
-      // eslint-disable-next-line security/detect-object-injection
       this.doc.text(h.toUpperCase(), cx, this.y + 4.5, { maxWidth: widths[i] - 2 });
-      // eslint-disable-next-line security/detect-object-injection
       cx += widths[i];
     });
     this.y += headerH;
@@ -283,9 +389,7 @@ class PirPdf {
         this.doc.setFontSize(6.5);
         this.doc.setTextColor(...(isRework ? C_REWORK : C_TEXT));
         this.doc.setFont('helvetica', 'normal');
-        // eslint-disable-next-line security/detect-object-injection
         this.doc.text(safe(cell), cx, this.y + 4, { maxWidth: widths[ci] - 2 });
-        // eslint-disable-next-line security/detect-object-injection
         cx += widths[ci];
       });
       this.y += rowH;
@@ -388,11 +492,17 @@ class PirPdf {
       { label: 'Labor Entries', value: ps.totalLaborEntries },
       { label: 'Completed', value: ps.completedEntries },
       { label: 'WO Entries', value: ps.woEntries },
-      { label: 'NCR Count', value: ps.ncrCount },
-      { label: 'Open NCRs', value: ps.openNcrs },
+      { label: 'Shop NCRs', value: ps.ncrCount },
+      { label: 'Open Shop NCRs', value: ps.openNcrs },
+      { label: 'Rec NCRs', value: ps.recNcrCount },
+      { label: 'Open Rec NCRs', value: ps.openRecNcrs },
       { label: 'QA Approvals', value: ps.qaApprovals },
       { label: 'QA Approved', value: ps.qaApproved },
       { label: 'First-Pass Yield', value: ps.firstPassYield !== null ? `${ps.firstPassYield}%` : '—' },
+      { label: 'Rec Inspections', value: ps.receivingInspections },
+      { label: 'Parts Issued', value: ps.partsIssued },
+      { label: 'Tooling Certs', value: ps.toolingCerts },
+      { label: 'Training Records', value: ps.trainingRecords },
     ]);
   }
 
@@ -555,12 +665,16 @@ class PirPdf {
     this.statGrid([
       { label: 'Total Hours', value: cs.totalHours },
       { label: 'Rework Hours', value: cs.reworkHours },
-      { label: 'Rework %', value: cs.reworkPct },
+      { label: 'Rework %', value: `${cs.reworkPct}%` },
       { label: 'First-Pass Yield', value: cs.firstPassYield },
-      { label: 'Open NCRs', value: cs.openNcrs },
-      { label: 'Closed NCRs', value: cs.closedNcrs },
+      { label: 'Open Shop NCRs', value: cs.openNcrs },
+      { label: 'Closed Shop NCRs', value: cs.closedNcrs },
+      { label: 'Open Rec NCRs', value: cs.openRecNcrs },
+      { label: 'Closed Rec NCRs', value: cs.closedRecNcrs },
       { label: 'QA Approved', value: cs.qaApproved },
       { label: 'QA Rework', value: cs.qaRework },
+      { label: 'Parts Issued', value: cs.partsIssued },
+      { label: 'Tooling Certs', value: cs.toolingCerts },
     ]);
 
     this.gap(4);
@@ -569,9 +683,146 @@ class PirPdf {
       'This Permanent Inspection Record (PIR) E-Book was generated by ShopTrack 360 and ' +
       'represents a complete, unaltered export of all production, quality, and compliance data ' +
       'recorded for the above aircraft serial number. All labor entries, work order logs, ' +
-      'non-conformance records, and QA approvals are sourced directly from the live production ' +
-      'database at the time of generation. This document is intended for AS9100 and FAA ' +
-      'regulatory compliance purposes.'
+      'non-conformance records, QA approvals, receiving inspections, stockroom movements, ' +
+      'tooling certifications, and employee training records are sourced directly from the live ' +
+      'production database at the time of generation. This document is intended for AS9100 Rev D ' +
+      'and FAA Part 145 regulatory compliance purposes.'
+    );
+  }
+
+  private section8(entries: RecInspEntry[]) {
+    this.newPage();
+    this.heading(`Section 8 — Receiving Inspections  (${entries.length})`);
+    if (entries.length === 0) { this.para('No receiving inspection records linked to this S/N.'); return; }
+    this.table(
+      ['PO #', 'Kit #', 'Part #', 'Description', 'Qty', 'Vendor', 'Result', 'Inspector', 'Date'],
+      entries.map(e => [
+        e.poNumber, e.kitNumber, e.partNumber, e.partDescription,
+        String(e.quantity), e.vendor, e.inspectionResult, e.inspectorName, e.createdAt,
+      ]),
+      [22, 18, 18, 30, 8, 22, 16, 22, 26],
+    );
+  }
+
+  private section9(ncrs: RecNcrEntry[]) {
+    this.newPage();
+    this.heading(`Section 9 — Receiving NCRs  (${ncrs.length})`);
+    if (ncrs.length === 0) { this.para('No receiving NCR records found for this S/N.'); return; }
+    ncrs.forEach((n, idx) => {
+      this.checkY(50);
+      this.doc.setFillColor(...C_CARD);
+      this.doc.roundedRect(MARGIN, this.y, CONTENT_W, 8, 1, 1, 'F');
+      this.doc.setFontSize(8);
+      this.doc.setTextColor(...C_PRIMARY);
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.text(`RNCR ${idx + 1}  —  ${n.recNcrNumber}`, MARGIN + 2, this.y + 5.5);
+      const statusColor: [number,number,number] = n.ncrStatus === 'CLOSED' ? C_GREEN : C_REWORK;
+      this.doc.setTextColor(...statusColor);
+      this.doc.text(n.ncrStatus, MARGIN + CONTENT_W - 2, this.y + 5.5, { align: 'right' });
+      this.y += 10;
+      const half = CONTENT_W / 2;
+      const fields: [string, string][] = [
+        ['RNCR Number', n.recNcrNumber],
+        ['PO Number', n.poNumber],
+        ['Kit Number', n.kitNumber],
+        ['Part Number', n.partNumber],
+        ['NC Type', n.ncType],
+        ['Severity', n.severity],
+        ['Disposition', n.disposition],
+        ['Root Cause', n.rootCauseCategory],
+      ];
+      fields.forEach((f, i) => {
+        const x = i % 2 === 0 ? MARGIN : MARGIN + half;
+        if (i % 2 === 0) this.checkY(10);
+        this.label(f[0], x, this.y);
+        this.doc.setFontSize(8);
+        this.doc.setTextColor(...C_TEXT);
+        this.doc.setFont('helvetica', 'bold');
+        this.doc.text(safe(f[1]), x, this.y + 4.5, { maxWidth: half - 4 });
+        if (i % 2 === 1) this.y += 10;
+      });
+      if (fields.length % 2 !== 0) this.y += 10;
+      this.checkY(12);
+      this.doc.setFontSize(7);
+      this.doc.setTextColor(...C_MUTED);
+      this.doc.text(`Initiated By: ${n.initiatedBy}   Step 1: ${n.step1SignedBy} ${n.step1SignedAt}   QA Close: ${n.step6SignedBy} ${n.step6SignedAt}`, MARGIN, this.y);
+      this.y += 6;
+      this.gap(4);
+      if (idx < ncrs.length - 1) {
+        this.doc.setDrawColor(...C_BORDER);
+        this.doc.setLineWidth(0.2);
+        this.doc.line(MARGIN, this.y, MARGIN + CONTENT_W, this.y);
+        this.y += 4;
+      }
+    });
+  }
+
+  private section10(entries: QaInspEntry[]) {
+    this.newPage();
+    this.heading(`Section 10 — QA Formal Inspections  (${entries.length})`);
+    if (entries.length === 0) { this.para('No formal QA inspection records found.'); return; }
+    this.table(
+      ['Inspection ID', 'Inspector', 'Stamp', 'Type', 'Result', 'Notes', 'Date'],
+      entries.map(e => [
+        e.inspectionId, e.inspectorName, e.inspectorStamp,
+        e.inspectionType, e.result, e.notes, e.createdAt,
+      ]),
+      [30, 28, 16, 20, 16, 36, 36],
+    );
+  }
+
+  private section11(entries: TaskPlanEntry[]) {
+    this.newPage();
+    this.heading(`Section 11 — Task Planning  (${entries.length})`);
+    if (entries.length === 0) { this.para('No task planning records found for this S/N.'); return; }
+    this.table(
+      ['Task #', 'Team', 'Rev', 'Planned Hrs', 'Est. Hrs', 'Target'],
+      entries.map(e => [
+        e.taskNumber, e.team, e.revLevel,
+        String(e.plannedHours), String(e.estimatedHours), e.target,
+      ]),
+      [28, 24, 16, 24, 24, 66],
+    );
+  }
+
+  private section12(entries: StockroomEntry[]) {
+    this.newPage();
+    this.heading(`Section 12 — Stockroom Movements  (${entries.length})`);
+    if (entries.length === 0) { this.para('No stockroom movement records linked to this S/N.'); return; }
+    this.table(
+      ['Type', 'Part #', 'Kit #', 'Description', 'Qty', 'Performed By', 'Ref W/O', 'Date'],
+      entries.map(e => [
+        e.movementType, e.partNumber, e.kitNumber, e.itemDescription,
+        String(e.quantity), e.performedBy, e.referenceWo, e.createdAt,
+      ]),
+      [18, 18, 18, 36, 8, 24, 20, 40],
+    );
+  }
+
+  private section13(entries: ToolingEntry[]) {
+    this.newPage();
+    this.heading(`Section 13 — Tooling Certifications  (${entries.length})`);
+    if (entries.length === 0) { this.para('No tooling certification records found.'); return; }
+    this.table(
+      ['Tool ID', 'Tool Name', 'Certified By', 'Cert Date', 'Expiry Date'],
+      entries.map(e => [
+        e.toolId, e.toolName, e.certifiedBy, e.certificationDate, e.expiryDate,
+      ]),
+      [28, 50, 36, 28, 28],
+    );
+  }
+
+  private section14(entries: TrainingEntry[]) {
+    this.newPage();
+    this.heading(`Section 14 — Employee Training  (${entries.length})`);
+    if (entries.length === 0) { this.para('No employee training records found for techs on this S/N.'); return; }
+    this.table(
+      ['Employee', 'Badge', 'Training Type', 'Course', 'Completed', 'Expires', 'Instructor'],
+      entries.map(e => [
+        e.employeeName, e.badgeNumber, e.trainingType,
+        e.courseName, e.completionDate, e.expiryDate, e.instructor,
+      ]),
+      [30, 14, 24, 36, 22, 22, 34],
     );
   }
 
@@ -584,6 +835,13 @@ class PirPdf {
     this.section5(d.ncrLog);
     this.section6(d.qaApprovals);
     this.section7(d.complianceSummary);
+    this.section8(d.receivingInspections);
+    this.section9(d.receivingNcrs);
+    this.section10(d.qaInspections);
+    this.section11(d.taskPlanning);
+    this.section12(d.stockroomMovements);
+    this.section13(d.toolingCerts);
+    this.section14(d.employeeTraining);
     return this.doc;
   }
 }

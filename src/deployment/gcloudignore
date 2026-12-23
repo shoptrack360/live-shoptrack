@@ -1,0 +1,25 @@
+# This file controls what is uploaded to Cloud Build.
+# Keep the ZIP small — node_modules are installed inside the Docker build.
+.gcloudignore
+.git
+.gitignore
+node_modules
+dist
+dist-ssr
+.vite
+coverage
+.env
+.env.*
+*.log
+.DS_Store
+.idea
+.vscode
+.cache
+.parcel-cache
+.publish/
+.import-*
+.memory/
+.airo/
+.claude/
+.ssl/
+*.tsbuildinfo

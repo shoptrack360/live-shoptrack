@@ -30,7 +30,7 @@ export default function ReportsPage() {
             <span>{reports.authGate.message}</span>
           </p>
           <button
-            onClick={() => navigate('/?returnTo=/reports')}
+            onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/?returnTo=/reports'); }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
             <span>{reports.authGate.signInButton}</span>
@@ -51,7 +51,7 @@ export default function ReportsPage() {
 
       <ReportsPanelContent
         initialReport={initialReport}
-        onClose={() => navigate(-1)}
+        onClose={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
       />
     </>
   );

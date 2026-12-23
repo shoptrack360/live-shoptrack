@@ -195,7 +195,6 @@ export async function collectSitemapRoutes(
 
 function escapeXml(s: string): string {
 	return s.replace(/[&<>"']/g, (c) =>
-		// eslint-disable-next-line security/detect-object-injection
 		({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!,
 	);
 }

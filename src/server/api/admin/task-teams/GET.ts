@@ -22,7 +22,6 @@ export default async function handler(_req: Request, res: Response) {
 
     const result: Record<string, string> = {};
     for (const [taskNumber, teams] of Object.entries(map)) {
-      // eslint-disable-next-line security/detect-object-injection
       result[taskNumber] = [...teams].sort().join(', ');
     }
 

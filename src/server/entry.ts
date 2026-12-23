@@ -180,6 +180,7 @@ import onboarding__check_slug__get from "./api/onboarding/check-slug/GET";
 import onboarding__register__post from "./api/onboarding/register/POST";
 import portal__aircraft_models__get from "./api/portal/aircraft-models/GET";
 import portal__auth__post from "./api/portal/auth/POST";
+import portal__logout__post from "./api/portal/logout/POST";
 import portal__delivery_events__get from "./api/portal/delivery-events/GET";
 import portal__delivery_readiness__get from "./api/portal/delivery-readiness/GET";
 import portal__delivery_readiness__send_qa__post from "./api/portal/delivery-readiness/send-qa/POST";
@@ -189,8 +190,6 @@ import portal__kpis__performance__get from "./api/portal/kpis/performance/GET";
 import portal__kpis__safety__get from "./api/portal/kpis/safety/GET";
 import portal__kpis__workforce__get from "./api/portal/kpis/workforce/GET";
 import portal__module_access__get from "./api/portal/module-access/GET";
-import tenant_logo__get from "./api/tenant-logo/[tenantId]/GET";
-import admin__tenant_logo__post from "./api/admin/tenant-logo/POST";
 import portal__passkey__auth_options__post from "./api/portal/passkey/auth-options/POST";
 import portal__passkey__auth_verify__post from "./api/portal/passkey/auth-verify/POST";
 import portal__passkey__check_exists__post from "./api/portal/passkey/check-exists/POST";
@@ -227,6 +226,7 @@ import reports__sn_list__get from "./api/reports/sn-list/GET";
 import reports__stockroom_movement__get from "./api/reports/stockroom-movement/GET";
 import reports__team_hours_rollup__get from "./api/reports/team-hours-rollup/GET";
 import reports__team_task_status__get from "./api/reports/team-task-status/GET";
+import reports__timesheet_dashboard__get from "./api/reports/timesheet-dashboard/GET";
 import stockroom__adjust__post from "./api/stockroom/adjust/POST";
 import stockroom__count__post from "./api/stockroom/count/POST";
 import stockroom__inventory__get from "./api/stockroom/inventory/GET";
@@ -274,6 +274,14 @@ import wo_template__steps__post from "./api/wo-template/steps/POST";
 import wo_template__id__release__patch from "./api/wo-template/[id]/release/PATCH";
 import wo_template__id__sign__put from "./api/wo-template/[id]/sign/PUT";
 import wo_template__id__tracker_data__get from "./api/wo-template/[id]/tracker-data/GET";
+import wo_template__repeat__post from "./api/wo-template/repeat/POST";
+import qa_tracker__wo_queue__get from "./api/qa-tracker/wo-queue/GET";
+import mro__kpis__get from "./api/mro/kpis/GET";
+import mro__work_orders__get from "./api/mro/work-orders/GET";
+import mro__timesheets__get from "./api/mro/timesheets/GET";
+import mro__steps__get from "./api/mro/steps/GET";
+import wo_library__get from "./api/wo-library/GET";
+import wo_library__id__get from "./api/wo-library/[id]/GET";
 import wo_tracker__get from "./api/wo-tracker/GET";
 import wo_tracker__active__get from "./api/wo-tracker/active/GET";
 import wo_tracker__dropdowns__get from "./api/wo-tracker/dropdowns/GET";
@@ -387,6 +395,8 @@ app.use('/api', apiLimiter);
 
 // Health check — must respond instantly for Cloud Run startup probe
 app.get('/healthz', (_req, res) => { res.status(200).json({ ok: true }); });
+
+
 
 // <api-registrations>
 app.get("/api/admin/access", admin__access__get);
@@ -512,6 +522,7 @@ app.get("/api/onboarding/check-slug", onboarding__check_slug__get);
 app.post("/api/onboarding/register", onboarding__register__post);
 app.get("/api/portal/aircraft-models", portal__aircraft_models__get);
 app.post("/api/portal/auth", portal__auth__post);
+app.post("/api/portal/logout", portal__logout__post);
 app.get("/api/portal/delivery-events", portal__delivery_events__get);
 app.get("/api/portal/delivery-readiness", portal__delivery_readiness__get);
 app.post("/api/portal/delivery-readiness/send-qa", portal__delivery_readiness__send_qa__post);
@@ -521,8 +532,6 @@ app.get("/api/portal/kpis/performance", portal__kpis__performance__get);
 app.get("/api/portal/kpis/safety", portal__kpis__safety__get);
 app.get("/api/portal/kpis/workforce", portal__kpis__workforce__get);
 app.get("/api/portal/module-access", portal__module_access__get);
-app.get("/api/tenant-logo/:tenantId", tenant_logo__get);
-app.post("/api/admin/tenant-logo", admin__tenant_logo__post);
 app.post("/api/portal/passkey/auth-options", portal__passkey__auth_options__post);
 app.post("/api/portal/passkey/auth-verify", portal__passkey__auth_verify__post);
 app.post("/api/portal/passkey/check-exists", portal__passkey__check_exists__post);
@@ -559,6 +568,7 @@ app.get("/api/reports/sn-list", reports__sn_list__get);
 app.get("/api/reports/stockroom-movement", reports__stockroom_movement__get);
 app.get("/api/reports/team-hours-rollup", reports__team_hours_rollup__get);
 app.get("/api/reports/team-task-status", reports__team_task_status__get);
+app.get("/api/reports/timesheet-dashboard", reports__timesheet_dashboard__get);
 app.post("/api/stockroom/adjust", stockroom__adjust__post);
 app.post("/api/stockroom/count", stockroom__count__post);
 app.get("/api/stockroom/inventory", stockroom__inventory__get);
@@ -606,6 +616,14 @@ app.post("/api/wo-template/steps", wo_template__steps__post);
 app.patch("/api/wo-template/:id/release", wo_template__id__release__patch);
 app.put("/api/wo-template/:id/sign", wo_template__id__sign__put);
 app.get("/api/wo-template/:id/tracker-data", wo_template__id__tracker_data__get);
+app.post("/api/wo-template/repeat/:id", wo_template__repeat__post);
+app.get("/api/qa-tracker/wo-queue", qa_tracker__wo_queue__get);
+app.get("/api/mro/kpis", mro__kpis__get);
+app.get("/api/mro/work-orders", mro__work_orders__get);
+app.get("/api/mro/timesheets", mro__timesheets__get);
+app.get("/api/mro/steps", mro__steps__get);
+app.get("/api/wo-library", wo_library__get);
+app.get("/api/wo-library/:id", wo_library__id__get);
 app.get("/api/wo-tracker", wo_tracker__get);
 app.get("/api/wo-tracker/active", wo_tracker__active__get);
 app.get("/api/wo-tracker/dropdowns", wo_tracker__dropdowns__get);
@@ -791,7 +809,6 @@ function baseUrl(req: Request): string {
 
 function escapeXml(s: string): string {
 	return s.replace(/[&<>"']/g, (c) =>
-		// eslint-disable-next-line security/detect-object-injection
 		({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!,
 	);
 }

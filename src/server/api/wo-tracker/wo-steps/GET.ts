@@ -13,6 +13,9 @@ export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
     const workOrder = (req.query.workOrder as string | undefined)?.trim();
+    // mode=all: return ALL steps with their approval status (used by WO Tracker for MFG WOs)
+    // mode=next (default): return only the next available step (sequential gate)
+    const mode = (req.query.mode as string | undefined) ?? 'next';
 
     if (!workOrder) {
       return res.status(400).json({ error: 'workOrder query param required' });
@@ -87,6 +90,28 @@ export default async function handler(req: Request, res: Response) {
     // Step N is available only if steps 1…N-1 are all in approvedSteps.
     // Steps that are already approved are excluded (they drop off the dropdown).
     const sortedSteps = [...allSteps].sort((a, b) => a.seq - b.seq);
+
+    if (mode === 'all') {
+      // Return ALL steps with approval status AND sequential availability.
+      // A step is "available" (clickable for tech stamp) only when ALL prior steps
+      // are QA-approved — same gate as mode=next, but we return every step so the
+      // grid can show approved (✓), available (clickable), and locked (greyed) states.
+      const allAvailable = sortedSteps.map(s => {
+        const isApproved = approvedSteps.has(String(s.seq));
+        const priorSteps = sortedSteps.filter(p => p.seq < s.seq);
+        const allPriorApproved = priorSteps.every(p => approvedSteps.has(String(p.seq)));
+        // Step 1 is always available (no prior steps). Others need all prior approved.
+        const isAvailable = !isApproved && allPriorApproved;
+        return {
+          seq: s.seq,
+          label: `Step ${s.seq}${s.description ? ` — ${s.description}` : ''}`,
+          value: String(s.seq),
+          approved: isApproved,
+          available: isAvailable,
+        };
+      });
+      return res.json({ steps: allAvailable });
+    }
 
     const available: { seq: number; label: string; value: string }[] = [];
     for (const s of sortedSteps) {

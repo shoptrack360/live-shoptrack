@@ -20,13 +20,14 @@ interface Props {
 
 const inp: React.CSSProperties = {
   background: 'hsl(var(--background))',
-  border: '1px solid hsl(var(--border) / 0.4)',
+  border: '1px solid hsl(var(--border) / 0.35)',
   color: 'hsl(var(--foreground))',
   borderRadius: '4px',
-  padding: '6px 10px',
+  padding: '7px 10px',
   fontSize: '13px',
   width: '100%',
   outline: 'none',
+  fontFamily: 'inherit',
 };
 
 function Field({
@@ -36,11 +37,14 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+      <label
+        className="text-[10px] font-bold tracking-widest uppercase"
+        style={{ color: 'hsl(var(--primary))' }}
+      >
         {label}
         {required && <span style={{ color: 'hsl(var(--destructive))' }}> *</span>}
         {hint && (
-          <span className="ml-1 font-normal" style={{ color: 'hsl(var(--muted-foreground))', opacity: 0.7 }}>
+          <span className="ml-1 font-normal normal-case tracking-normal" style={{ color: 'hsl(var(--muted-foreground))', opacity: 0.7 }}>
             — {hint}
           </span>
         )}

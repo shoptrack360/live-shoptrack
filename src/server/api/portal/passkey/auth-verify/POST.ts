@@ -48,7 +48,6 @@ export default async function handler(req: Request, res: Response) {
     if (!passkeys.length) return res.status(401).json({ error: 'NO_PASSKEY' });
     const pk = passkeys[0];
 
-    // eslint-disable-next-line security/detect-object-injection
     const rpId = (req.headers[RP_ID_HEADER] as string | undefined)?.split(':')[0] ?? req.hostname;
     const expectedOrigin = `https://${rpId}`;
 

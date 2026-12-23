@@ -49,7 +49,7 @@ export const seoRoutes: SeoRoute[] = [
   { path: "/onboarding", changefreq: "monthly", priority: 0.8 },
   { path: "/qr-login", changefreq: "monthly", priority: 0.8 },
   { path: "/qr-generate", changefreq: "monthly", priority: 0.8 },
-  // /system-status is owner-gated — excluded from sitemap
+  { path: "/system-status", changefreq: "monthly", priority: 0.8 },
   { path: "/metrics", changefreq: "monthly", priority: 0.8 },
   { path: "/gdash", changefreq: "monthly", priority: 0.8 },
   { path: "/kpis-dash", changefreq: "monthly", priority: 0.8 },
@@ -60,6 +60,8 @@ export const seoRoutes: SeoRoute[] = [
   { path: "/reports/rec-ncr", changefreq: "monthly", priority: 0.5 },
   { path: "/reports/inventory", changefreq: "monthly", priority: 0.5 },
   { path: "/team-hours-report", changefreq: "monthly", priority: 0.8 },
+  { path: "/timesheet-dashboard", changefreq: "monthly", priority: 0.8 },
+  { path: "/ncr-dashboard", changefreq: "monthly", priority: 0.8 },
   { path: "/support-kb", changefreq: "monthly", priority: 0.8 },
   { path: "/platform-guide", changefreq: "monthly", priority: 0.8 },
   { path: "/reports", changefreq: "monthly", priority: 0.8 },
@@ -68,4 +70,6 @@ export const seoRoutes: SeoRoute[] = [
   { path: "/system-overview", changefreq: "monthly", priority: 0.8 },
   { path: "/instructions", changefreq: "monthly", priority: 0.8 },
   { path: "/hub-prototype", changefreq: "monthly", priority: 0.8 },
+  { path: "/mro-dashboard", changefreq: "monthly", priority: 0.8 },
+  { path: "/wo-library", changefreq: "monthly", priority: 0.8 },
 ];

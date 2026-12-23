@@ -90,13 +90,15 @@ export default async function handler(req: Request, res: Response) {
 
     // Fetch S/Ns from active (non-closed) MFG WO templates so the aircraft
     // dropdown only shows aircraft that actually have open work orders.
+    // Include OPEN and RELEASED MFG WOs — both are active/workable.
+    // CLOSED is the only status that should hide a WO from the tracker dropdown.
     const activeWoTemplates = await db
       .select({ aircraftSN: woTemplates.aircraftSN })
       .from(woTemplates)
       .where(and(
         eq(woTemplates.tenantId, tenant.id),
         eq(woTemplates.woType, 'mfg'),
-        eq(woTemplates.woStatus, 'OPEN'),
+        or(eq(woTemplates.woStatus, 'OPEN'), eq(woTemplates.woStatus, 'RELEASED')),
       ));
     // Collect unique S/Ns from active MFG WO templates (strip "S/N " prefix if present)
     const activeWoSnSet = new Set(

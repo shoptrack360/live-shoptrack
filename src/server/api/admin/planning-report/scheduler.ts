@@ -12,6 +12,8 @@
  * Called once at server startup from src/server/entry.ts.
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import { buildPlanningCSV } from './POST.js';
 import { sendEmail } from '../../../email.js';
 import { getSecret } from '#airo/secrets';
@@ -19,11 +21,28 @@ import { db } from '../../../db/index.js';
 import { tenants } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 
-// Target hour in UTC (0 = midnight UTC = 5 PM MST / 6 PM MDT)
-const DAILY_REPORT_HOUR_UTC = 0;
+// Target hour in UTC (15 = 8 AM MST / 9 AM MDT)
+const DAILY_REPORT_HOUR_UTC = 15;
 
-// Tracks the last UTC date string the report ran (YYYY-MM-DD)
-let lastRunDateUtc: string | null = null;
+// Persistent run-date file — survives server restarts so catch-up fires only once per day
+const RUN_FLAG_PATH = '/private/qa-report-last-run.txt';
+
+function readPersistedRunDate(): string | null {
+  try {
+    return fs.readFileSync(RUN_FLAG_PATH, 'utf-8').trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+function writePersistedRunDate(dateStr: string): void {
+  try {
+    fs.mkdirSync(path.dirname(RUN_FLAG_PATH), { recursive: true });
+    fs.writeFileSync(RUN_FLAG_PATH, dateStr, 'utf-8');
+  } catch (e) {
+    console.error('[planning-report/daily] Could not write run flag:', e);
+  }
+}
 
 let schedulerTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -55,7 +74,6 @@ async function runDailyReport(targetDate?: string) {
       let s = '';
       for (let i = 0; i < raw.length; i++) {
         const c = raw.charCodeAt(i);
-        // eslint-disable-next-line security/detect-object-injection
         if (c !== 13 && c !== 10 && c !== 9) s += raw[i];
       }
       return s.trim();
@@ -72,10 +90,11 @@ async function runDailyReport(targetDate?: string) {
         .filter((r) => r.length > 0 && isValidEmail(r))
     )];
 
-    const activeTenants = await db
+    const allTenants = await db
       .select({ id: tenants.id, name: tenants.name })
       .from(tenants)
       .where(eq(tenants.active, 1 as unknown as boolean));
+    const activeTenants = allTenants.filter(t => !/live.?demo/i.test(t.name ?? ''));
 
     for (const t of activeTenants) {
       try {
@@ -144,8 +163,8 @@ async function runDailyReport(targetDate?: string) {
       }
     }
 
-    // Record that today's run completed
-    lastRunDateUtc = todayUtcDateString();
+    // Record that today's run completed (persisted so restarts don't re-fire)
+    writePersistedRunDate(todayUtcDateString());
 
   } catch (err) {
     console.error('[planning-report/daily] Failed to run daily report', err);
@@ -161,10 +180,11 @@ export function startDailyReportScheduler() {
   const now = new Date();
   const todayUtc = todayUtcDateString();
 
-  // Catch-up check: if the server started after midnight UTC today and we haven't
-  // run yet today, fire immediately for yesterday's data.
+  // Catch-up check: if the server started after the scheduled hour UTC today and
+  // the persistent flag shows we haven't run yet today, fire once for yesterday's data.
   const hourUtc = now.getUTCHours();
-  const missedTodaysRun = hourUtc >= DAILY_REPORT_HOUR_UTC && lastRunDateUtc !== todayUtc;
+  const persistedRunDate = readPersistedRunDate();
+  const missedTodaysRun = hourUtc >= DAILY_REPORT_HOUR_UTC && persistedRunDate !== todayUtc;
 
   if (missedTodaysRun) {
     const yesterday = new Date(now);

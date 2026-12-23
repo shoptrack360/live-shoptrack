@@ -22,6 +22,26 @@
   var CLEAR_BG_ATTR = 'data-airo-bg-video-clear-bg'
   var mediaTypes = {}
   var committedSlots = {}
+  // Per slot: the sequence number (nextMediaSeq) of the read or commit that set mediaTypes[slot].
+  var kindSeqs = {}
+
+  // The mediaType values airo-media.json may record (@airo/shared MediaType). Any other value is not a kind:
+  // it never reaches mediaTypes, so the slot stays unknown (neither image nor video). Same set as dev-tools
+  // MEDIA_SLOT_TYPES.
+  var MEDIA_SLOT_TYPES = { image: true, video: true, generated: true, logo: true }
+
+  function isMediaSlotType(value) {
+    return typeof value === 'string' && Object.prototype.hasOwnProperty.call(MEDIA_SLOT_TYPES, value)
+  }
+
+  // One counter for this script and dev-tools in the same window, so a manifest read, a commit and a hold
+  // can be ordered across both patchers. A read takes its number when its request is sent, so a response
+  // that resolves late still ranks as old. Same global as dev-tools nextMediaSeq.
+  function nextMediaSeq() {
+    var current = typeof window.__airoMediaSeq === 'number' ? window.__airoMediaSeq : 0
+    window.__airoMediaSeq = current + 1
+    return window.__airoMediaSeq
+  }
 
   function configureAutoplayVideo(video) {
     // Keep in lockstep with dev-tools/src/utils/autoplay-video.ts (parity test).
@@ -100,22 +120,20 @@
     var slotPath = extractSlotPath(img.src)
 
     if (img.getAttribute('data-airo-video-patched')) {
-      // Slot reverted to image — reveal the img and drop the injected video.
-      // Also covers the orphan case where React already removed the video.
+      // Slot reverted to image — reveal the img, even when its injected video is already
+      // gone, then drop only injected videos no patched host owns.
       if (isImageSlot(slotPath)) {
-        var stale = img.parentNode && img.parentNode.querySelector('video[data-slot="' + slotPath + '"]')
-        if (stale) stale.remove()
         img.removeAttribute('data-airo-video-patched')
         img.style.display = ''
+        removeOrphanedInjectedVideos(img, slotPath)
       }
       return
     }
 
     if (!isVideoSlot(slotPath)) return
 
-    // Remove any existing video for this slot to prevent duplicates after re-renders
-    var existing = img.parentNode && img.parentNode.querySelector('video[data-slot="' + slotPath + '"]')
-    if (existing) existing.remove()
+    // Drop this img's stale injected video before inserting a new one (re-render duplicates)
+    removeOrphanedInjectedVideos(img, slotPath)
 
     var videoUrl = img.src.replace(SLOT_PREFIX_IMAGES, SLOT_PREFIX_VIDEOS)
     var video = document.createElement('video')
@@ -170,10 +188,202 @@
     el.insertBefore(video, el.firstChild)
   }
 
+  // Injected <video>s (this script's and dev-tools') carry data-airo-video. Callers skip
+  // data-airo-bg-video and data-airo-media-preview nodes first (these carry no marker either);
+  // among the remaining slot videos, one without data-airo-video is page source React owns.
+  // Cleanup must never remove such a node (dev-tools isInjectedSlotVideo mirrors this).
+  function isInjectedSlotVideo(video) {
+    return video.hasAttribute('data-airo-video')
+  }
+
+  // Remove the injected videos for slotPath in host's parent that no patched host owns: host's
+  // own stale sibling or a remount leftover. Only data-airo-video nodes are removed, and another
+  // patched host's sibling stays. Every slot-video cleanup that removes by slot goes through here.
+  function removeOrphanedInjectedVideos(host, slotPath) {
+    var parent = host.parentNode
+    if (!parent) return
+    var child = parent.firstElementChild
+    while (child) {
+      var next = child.nextElementSibling
+      var previous = child.previousElementSibling
+      var ownedByPatchedHost = previous && previous.getAttribute('data-airo-video-patched')
+      if (
+        child !== host &&
+        child.tagName === 'VIDEO' &&
+        isInjectedSlotVideo(child) &&
+        child.getAttribute('data-slot') === slotPath &&
+        !ownedByPatchedHost
+      ) {
+        child.remove()
+      }
+      child = next
+    }
+  }
+
+  // Set by holdPosterPlayback to the source the browser had selected (currentSrc) when the hold began.
+  // The hold's load() with preload 'none' makes the browser pick a candidate again without fetching it,
+  // so currentSrc can fall back to a first <source> that fails only when fetched; while the hold lasts,
+  // the recorded source is the one the video plays. Same attribute name as dev-tools media-slot-dom.ts.
+  var HELD_SOURCE_ATTR = 'data-airo-held-src'
+
+  // True when one of the video's <source> children names url (resolved, as currentSrc reports it).
+  function videoHasSourceCandidate(video, url) {
+    for (var child = video.firstElementChild; child; child = child.nextElementSibling) {
+      if (child.tagName === 'SOURCE' && child.hasAttribute('src') && child.src === url) return true
+    }
+    return false
+  }
+
+  // First <source> child with a src: the guess while the browser has selected nothing yet.
+  function firstSourceSrc(video) {
+    for (var child = video.firstElementChild; child; child = child.nextElementSibling) {
+      if (child.tagName === 'SOURCE' && child.getAttribute('src')) return child.getAttribute('src')
+    }
+    return null
+  }
+
+  // The source the browser selected among a video's <source> children, or '' before it has selected
+  // one (and in jsdom, which never selects). During a poster hold this is the source recorded when the
+  // hold began, while that source is still a candidate.
+  function selectedSource(video) {
+    if (video.hasAttribute('data-airo-poster-hold')) {
+      var held = video.getAttribute(HELD_SOURCE_ATTR)
+      if (held && videoHasSourceCandidate(video, held)) return held
+    }
+    return video.currentSrc || ''
+  }
+
+  // The slot a page video plays, or null. The browser plays the src attribute when there is one and
+  // then ignores <source> children. Otherwise it plays the <source> it selected (currentSrc): a first
+  // source of an unsupported type, or one that fails to load, gives way to a later one. Before the
+  // browser has selected one, the first <source> child with a src is the guess, and the selection
+  // listeners below re-evaluate. When that URL is not a slot URL (a non-literal src), data-slot names
+  // the slot. Mirrors dev-tools videoPlaybackSlot.
+  function playbackSlot(video) {
+    var url = null
+    if (video.hasAttribute('src')) {
+      url = video.getAttribute('src')
+    } else {
+      url = selectedSource(video) || firstSourceSrc(video)
+    }
+    return extractSlotPath(url) || video.getAttribute('data-slot') || null
+  }
+
+  // Events after which the source a video plays can differ: a new selection starts (loadstart), one is
+  // loaded (loadedmetadata, canplay), or a <source> fails and the browser moves to the next (error, on
+  // the <source>). None bubbles, so the listeners sit on the document in the capture phase. Mirrors
+  // dev-tools VIDEO_SELECTION_EVENTS.
+  var VIDEO_SELECTION_EVENTS = ['loadstart', 'loadedmetadata', 'canplay', 'error']
+
+  // A selection event names either the video or a failed <source> child; map both to the video.
+  function selectionEventVideo(target) {
+    if (target instanceof HTMLVideoElement) return target
+    if (target instanceof HTMLSourceElement && target.parentElement instanceof HTMLVideoElement) return target.parentElement
+    return null
+  }
+
+  // Once a held video loads a source (play pressed, or the page called load()), that source is the one
+  // it plays and replaces the record, because only a load is a real selection under preload 'none'.
+  function noteLoadedVideoSource(video, eventType) {
+    if (eventType !== 'loadedmetadata' && eventType !== 'canplay') return
+    if (video.hasAttribute('data-airo-poster-hold') && video.currentSrc) video.setAttribute(HELD_SOURCE_ATTR, video.currentSrc)
+  }
+
+  function videoPlaysSlot(video, slotPath) {
+    return playbackSlot(video) === slotPath
+  }
+
+  // Same attribute names as dev-tools media-slot-dom.ts, so either side can undo the other's hold.
+  var SOURCE_HOLD_ATTR = 'data-airo-source-hold'
+  var PRESERVED_POSTER_ATTR = 'data-airo-preserved-poster'
+  // The kind sequence (nextMediaSeq) of the image read a hold rests on, and the slot and kind sequence of the
+  // video read that last ended one. A shared hold ends only on a video read newer than its own image read, and
+  // a hold starts only on an image read newer than the video read that ended the last hold on that slot, so
+  // neither patcher can undo the other's newer decision with an older response or cache.
+  var HOLD_SEQ_ATTR = 'data-airo-hold-seq'
+  var RELEASED_SLOT_ATTR = 'data-airo-released-slot'
+  var RELEASE_SEQ_ATTR = 'data-airo-release-seq'
+
+  function seqAttr(video, attr) {
+    var value = Number(video.getAttribute(attr))
+    return isFinite(value) ? value : 0
+  }
+
+  function kindSeq(slotPath) {
+    return kindSeqs[slotPath] || 0
+  }
+
+  // A video read newer than the image read the hold rests on.
+  function videoKindEndsHold(video, slotPath) {
+    return isVideoSlot(slotPath) && kindSeq(slotPath) > seqAttr(video, HOLD_SEQ_ATTR)
+  }
+
+  // A video read at least as new as this image read already ended a hold on this slot.
+  function releasedByNewerVideoKind(video, slotPath, seq) {
+    return video.getAttribute(RELEASED_SLOT_ATTR) === slotPath && seqAttr(video, RELEASE_SEQ_ATTR) >= seq
+  }
+
+  // A page video on an image slot keeps its node: the slot image becomes its poster and playback
+  // is held. The page's own poster is set aside so releaseSourceVideoHold can put it back.
+  function holdSourceVideoOnImageSlot(video, slotPath, seq) {
+    if (video.getAttribute(SOURCE_HOLD_ATTR) !== slotPath) {
+      releaseSourceVideoHold(video)
+      var poster = video.getAttribute('poster')
+      if (poster !== null) video.setAttribute(PRESERVED_POSTER_ATTR, poster)
+      video.setAttribute(SOURCE_HOLD_ATTR, slotPath)
+      video.setAttribute('poster', SLOT_PREFIX_IMAGES + slotPath)
+    }
+    if (seq > seqAttr(video, HOLD_SEQ_ATTR)) video.setAttribute(HOLD_SEQ_ATTR, String(seq))
+    video.removeAttribute(RELEASED_SLOT_ATTR)
+    video.removeAttribute(RELEASE_SEQ_ATTR)
+    holdPosterPlayback(video)
+  }
+
+  // Undo holdSourceVideoOnImageSlot: the page poster comes back only while the installed slot
+  // image is still the poster (a poster the page set since then stays). releaseSeq is the video
+  // read that ended the hold, recorded so an older image read cannot start it again.
+  function releaseSourceVideoHold(video, releaseSeq) {
+    var heldSlot = video.getAttribute(SOURCE_HOLD_ATTR)
+    if (heldSlot === null) return
+    if (releaseSeq) {
+      video.setAttribute(RELEASED_SLOT_ATTR, heldSlot)
+      video.setAttribute(RELEASE_SEQ_ATTR, String(releaseSeq))
+    }
+    var poster = video.getAttribute('poster') || ''
+    if (poster.indexOf(SLOT_PREFIX_IMAGES) !== -1 && extractSlotPath(poster) === heldSlot) {
+      var preserved = video.getAttribute(PRESERVED_POSTER_ATTR)
+      if (preserved !== null) video.setAttribute('poster', preserved)
+      else video.removeAttribute('poster')
+    }
+    video.removeAttribute(PRESERVED_POSTER_ATTR)
+    video.removeAttribute(SOURCE_HOLD_ATTR)
+    video.removeAttribute(HOLD_SEQ_ATTR)
+    releasePosterPlayback(video)
+  }
+
+  // A page video (React's node: no data-airo-video, -bg-video or -media-preview) whose playback
+  // slot is an image slot is held on it. Runs on scans, insertions, changes of the video's own
+  // content or data-slot, and selection events; never on a poster change. A release by a newer
+  // video read blocks a start from an older image read, so this script and dev-tools cannot
+  // re-install each other's releases in a loop.
+  function holdSourceVideoIfImageSlot(video) {
+    if (isInjectedSlotVideo(video)) return
+    if (video.hasAttribute('data-airo-bg-video')) return
+    if (video.hasAttribute('data-airo-media-preview')) return
+    var slotPath = playbackSlot(video)
+    if (!isImageSlot(slotPath)) return
+    if (releasedByNewerVideoKind(video, slotPath, kindSeq(slotPath))) return
+    holdSourceVideoOnImageSlot(video, slotPath, kindSeq(slotPath))
+  }
+
   function unpatchVideo(video) {
     if (video.hasAttribute('data-airo-bg-video')) return
     // dev-tools owns its provisional preview nodes (data-airo-media-preview)
     if (video.hasAttribute('data-airo-media-preview')) return
+    if (!isInjectedSlotVideo(video)) {
+      holdSourceVideoIfImageSlot(video)
+      return
+    }
     var slotPath = video.getAttribute('data-slot') || extractSlotPath(video.src)
     if (!isImageSlot(slotPath)) return
 
@@ -184,24 +394,12 @@
       ? prevHost
       : null
 
-    if (patchedHost || video.hasAttribute('data-airo-video')) {
-      if (patchedHost) {
-        patchedHost.removeAttribute('data-airo-video-patched')
-        patchedHost.style.display = ''
-        if (patchedHost.tagName === 'VIDEO') holdPosterPlayback(patchedHost)
-      }
-      video.remove()
-      return
+    if (patchedHost) {
+      patchedHost.removeAttribute('data-airo-video-patched')
+      patchedHost.style.display = ''
+      if (patchedHost.tagName === 'VIDEO') holdPosterPlayback(patchedHost)
     }
-
-    // Source declares <video> for a slot that now holds an image — swap in an
-    // <img> so the asset renders instead of leaving an empty video box.
-    var img = document.createElement('img')
-    img.src = SLOT_PREFIX_IMAGES + slotPath
-    img.className = video.className
-    img.style.cssText = video.style.cssText
-    img.alt = video.getAttribute('aria-label') || ''
-    if (video.parentNode) video.parentNode.replaceChild(img, video)
+    video.remove()
   }
 
   // Show the poster instead of an autoplaying frame. Leave src and <source> in
@@ -213,6 +411,7 @@
     }
     video.setAttribute('data-airo-preserved-preload', video.getAttribute('preload') || '')
     video.setAttribute('data-airo-poster-hold', '')
+    if (video.currentSrc) video.setAttribute(HELD_SOURCE_ATTR, video.currentSrc)
     video.removeAttribute('autoplay')
     video.autoplay = false
     video.preload = 'none'
@@ -224,6 +423,7 @@
   function releasePosterPlayback(video) {
     if (!video.hasAttribute('data-airo-poster-hold')) return
     video.removeAttribute('data-airo-poster-hold')
+    video.removeAttribute(HELD_SOURCE_ATTR)
     var preload = video.getAttribute('data-airo-preserved-preload')
     video.removeAttribute('data-airo-preserved-preload')
     if (preload) video.setAttribute('preload', preload)
@@ -234,44 +434,39 @@
       video.removeAttribute('data-airo-preserved-autoplay')
       video.autoplay = true
     }
-    if (restoreAutoplay && video.style.display !== 'none') video.load()
+    // Only a paused video reloads to resume autoplay; one the viewer already plays keeps playing.
+    if (restoreAutoplay && video.style.display !== 'none' && video.paused) video.load()
   }
 
   // Page load and observer passes must not pause an ordinary <video> that uses an
   // image slot as its poster. A hold is started only when unpatchVideo reveals a
-  // host this script previously upgraded. This function only releases that hold
-  // once the poster is no longer an image slot.
+  // host it upgraded or keeps a source-rendered video on an image slot. Both patchers share
+  // these holds, so only an authoritative kind ends one: a slot known to be a video, read after
+  // the image read the hold rests on. A kind this script has not read yet is not a transition
+  // (dev-tools may have installed the hold from its own manifest), and neither is an older video
+  // read. A source-video hold also ends when the node stops playing its slot; any other hold
+  // ends once the poster names no slot.
   function holdImagePoster(video) {
     if (video.hasAttribute('data-airo-video')) return
     if (video.hasAttribute('data-airo-bg-video')) return
     if (video.hasAttribute('data-airo-media-preview')) return
+    var heldSlot = video.getAttribute(SOURCE_HOLD_ATTR)
+    if (heldSlot !== null) {
+      if (videoKindEndsHold(video, heldSlot)) releaseSourceVideoHold(video, kindSeq(heldSlot))
+      else if (!videoPlaysSlot(video, heldSlot)) releaseSourceVideoHold(video)
+      return
+    }
     var posterSlot = extractSlotPath(video.getAttribute('poster') || '')
-    var shouldHold = isImageSlot(posterSlot)
-    if (shouldHold) {
-      var ownSlot = video.getAttribute('data-slot') || extractSlotPath(video.getAttribute('src') || '')
-      if (ownSlot === posterSlot) shouldHold = false
-      var sources = video.querySelectorAll('source')
-      for (var i = 0; shouldHold && i < sources.length; i++) {
-        if (extractSlotPath(sources[i].getAttribute('src')) === posterSlot) shouldHold = false
-      }
-    }
-    if (!shouldHold) {
-      if (video.style.display === 'none') return
-      releasePosterPlayback(video)
-    }
+    if (posterSlot && !isVideoSlot(posterSlot)) return
+    if (video.style.display === 'none') return
+    releasePosterPlayback(video)
   }
 
   // The video's own content already represents this slot (not a poster-only
-  // match) — nothing to insert. video.src is empty when playback comes from
-  // a <source> child, so those children count too.
+  // match) — nothing to insert. Only the source it plays counts (see playbackSlot),
+  // never an ignored or fallback <source> (mirrors dev-tools videoOwnSrcMatchesSlot).
   function posterOwnContentMatches(video, posterSlot) {
-    var ownSlot = video.getAttribute('data-slot') || extractSlotPath(video.src)
-    if (ownSlot === posterSlot) return true
-    var sources = video.querySelectorAll('source')
-    for (var i = 0; i < sources.length; i++) {
-      if (extractSlotPath(sources[i].getAttribute('src')) === posterSlot) return true
-    }
-    return false
+    return !!posterSlot && videoPlaysSlot(video, posterSlot)
   }
 
   // Upgrade a poster-only video host (not one of our injected/background/preview
@@ -306,22 +501,7 @@
     // Drop only this host's injected video: its next sibling, or a remount leftover
     // whose previous sibling is no longer a patched host. Another host's video in the
     // same parent stays.
-    var child = parent.firstElementChild
-    while (child) {
-      var next = child.nextElementSibling
-      var previous = child.previousElementSibling
-      var ownedByPatchedHost = previous && previous.getAttribute('data-airo-video-patched')
-      if (
-        child !== video &&
-        child.tagName === 'VIDEO' &&
-        child.hasAttribute('data-airo-video') &&
-        child.getAttribute('data-slot') === posterSlot &&
-        !ownedByPatchedHost
-      ) {
-        child.remove()
-      }
-      child = next
-    }
+    removeOrphanedInjectedVideos(video, posterSlot)
 
     var inserted = document.createElement('video')
     inserted.className = video.className
@@ -377,37 +557,66 @@
   }
 
   window.airoSetMediaSlotType = function (slotPath, mediaType) {
-    if (slotPath && mediaType) {
+    if (slotPath && isMediaSlotType(mediaType)) {
       mediaTypes[slotPath] = mediaType // dev-tools commits a type after our load-time manifest read; without this the next observer pass reverts its swap
       committedSlots[slotPath] = mediaType
+      kindSeqs[slotPath] = nextMediaSeq()
     }
   }
 
-  // Both manifest ingest sites route through here. A dev-tools commit outranks manifest
-  // responses that disagree with it — the in-flight initial fetch, or a poll that has not
-  // caught up — but only until the manifest agrees, after which the slot rejoins normal
-  // synchronization so a later change of kind is not ignored for the rest of the session.
-  function ingestManifestType(slotPath, mediaType) {
+  // dev-tools passes on a type it read from the manifest or a hot update, with the sequence number of that
+  // read. It is ingested like a manifest response, never as a commit, so a later poll of another kind still
+  // applies, and a response of ours sent before that read cannot overwrite it. A separate name, so a preview
+  // never sends this to an older script as a commit.
+  window.airoIngestMediaSlotType = function (slotPath, mediaType, seq) {
+    if (!slotPath) return
+    ingestManifestType(slotPath, mediaType, typeof seq === 'number' && isFinite(seq) ? seq : nextMediaSeq())
+  }
+
+  // Every manifest kind (both fetch sites and the dev-tools hand-off) routes through here. Only a
+  // known mediaType is a kind. A read older than the one that set the slot's kind may only refine
+  // the exact type of that same kind; it never changes or restores a kind. A dev-tools commit outranks manifest responses of the other kind (video vs any image kind) — the
+  // in-flight initial fetch, or a poll that has not caught up — but only until the manifest agrees
+  // on the kind, after which the slot rejoins normal synchronization so a later change of kind is
+  // not ignored for the rest of the session. Kind, not exact type: dev-tools commits 'image' for
+  // every image write and the manifest may record it as e.g. 'generated' (dev-tools mirrors this).
+  function ingestManifestType(slotPath, mediaType, seq) {
+    if (!isMediaSlotType(mediaType)) return false
+    var current = mediaTypes[slotPath]
+    if (seq < kindSeq(slotPath) && (current === undefined || (current === 'video') !== (mediaType === 'video'))) return false
     if (committedSlots[slotPath]) {
-      if (committedSlots[slotPath] !== mediaType) return false
+      if ((committedSlots[slotPath] === 'video') !== (mediaType === 'video')) return false
       delete committedSlots[slotPath]
     }
+    if (seq > kindSeq(slotPath)) kindSeqs[slotPath] = seq
     if (mediaTypes[slotPath] === mediaType) return false
     mediaTypes[slotPath] = mediaType
     return true
   }
 
+  // A manifest response is a JSON object of slot entries; anything else carries no kinds.
+  function manifestEntries(manifest) {
+    var entries = []
+    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return entries
+    for (var key in manifest) {
+      if (!Object.prototype.hasOwnProperty.call(manifest, key)) continue
+      var entry = manifest[key]
+      if (entry && typeof entry === 'object') entries.push([key, entry.mediaType])
+    }
+    return entries
+  }
+
   // Fetch manifest then start observing
+  var initialManifestSeq = nextMediaSeq()
   fetch('/airo-media.json')
     .then(function (res) {
       if (!res.ok) return {}
       return res.json()
     })
     .then(function (manifest) {
-      for (var key in manifest) {
-        if (manifest[key] && manifest[key].mediaType) {
-          ingestManifestType(key, manifest[key].mediaType)
-        }
+      var initialEntries = manifestEntries(manifest)
+      for (var n = 0; n < initialEntries.length; n++) {
+        ingestManifestType(initialEntries[n][0], initialEntries[n][1], initialManifestSeq)
       }
       // Patch existing images
       patchAll()
@@ -433,6 +642,7 @@
                 // what its own content represents — reconcile the host, not just its
                 // own src/poster attributes.
                 patchVideoPoster(mutation.target)
+                holdSourceVideoIfImageSlot(mutation.target)
                 holdImagePoster(mutation.target)
               }
             }
@@ -457,12 +667,25 @@
                 node.querySelectorAll('[style*="background"]').forEach(patchBgElement)
               }
             }
+          } else if (mutation.type === 'attributes' && mutation.attributeName === 'data-slot') {
+            // React can reuse a video for another slot by changing only data-slot (a non-literal
+            // src keeps its URL): that decides which slot the node plays, so reconcile the hold.
+            if (mutation.target instanceof HTMLVideoElement) {
+              patchVideoPoster(mutation.target)
+              holdSourceVideoIfImageSlot(mutation.target)
+              holdImagePoster(mutation.target)
+            }
           } else if (mutation.type === 'attributes' && (mutation.attributeName === 'style' || mutation.attributeName === 'poster' || mutation.attributeName === 'src' || mutation.attributeName === 'srcset')) {
             var target = mutation.target
-            if ((mutation.attributeName === 'poster' || mutation.attributeName === 'src') && target instanceof HTMLVideoElement) {
+            if (mutation.attributeName === 'poster' && target instanceof HTMLVideoElement) {
+              // A poster change may only end a hold, never start one (see holdSourceVideoIfImageSlot).
+              patchVideoPoster(target)
+              holdImagePoster(target)
+            } else if (mutation.attributeName === 'src' && target instanceof HTMLVideoElement) {
               // The video's own content, not just its poster, decides whether it's a
               // poster-only match — re-evaluate when that content's src changes too.
               patchVideoPoster(target)
+              holdSourceVideoIfImageSlot(target)
               holdImagePoster(target)
             } else if (
               (mutation.attributeName === 'src' || mutation.attributeName === 'srcset') &&
@@ -473,6 +696,7 @@
               var sourceVideo = target.closest('video')
               if (sourceVideo) {
                 patchVideoPoster(sourceVideo)
+                holdSourceVideoIfImageSlot(sourceVideo)
                 holdImagePoster(sourceVideo)
               }
             } else if (target instanceof HTMLElement) {
@@ -498,8 +722,21 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['style', 'poster', 'src', 'srcset']
+        attributeFilter: ['style', 'poster', 'src', 'srcset', 'data-slot']
       })
+
+      // The browser's source selection is no DOM mutation: re-evaluate the video when it moves.
+      var onVideoSelection = function (event) {
+        var selectedVideo = selectionEventVideo(event.target)
+        if (!selectedVideo) return
+        noteLoadedVideoSource(selectedVideo, event.type)
+        patchVideoPoster(selectedVideo)
+        holdSourceVideoIfImageSlot(selectedVideo)
+        holdImagePoster(selectedVideo)
+      }
+      for (var e = 0; e < VIDEO_SELECTION_EVENTS.length; e++) {
+        document.addEventListener(VIDEO_SELECTION_EVENTS[e], onVideoSelection, true)
+      }
 
       // Re-fetch manifest periodically to pick up changes (dev mode only — HMR may not work due to CORS)
       // Use __AIRO_DEV_MODE__ flag set by dev-supervisor, falling back to localhost check
@@ -507,14 +744,16 @@
       if (isDevMode) {
         var pollFailures = 0
         var pollIntervalId = setInterval(function () {
+          var pollSeq = nextMediaSeq()
           fetch('/airo-media.json').then(function (r) {
             if (!r.ok) return {}
             return r.json()
           }).then(function (m) {
             pollFailures = 0
             var changed = false
-            for (var k in m) {
-              if (m[k] && m[k].mediaType && ingestManifestType(k, m[k].mediaType)) {
+            var pollEntries = manifestEntries(m)
+            for (var k = 0; k < pollEntries.length; k++) {
+              if (ingestManifestType(pollEntries[k][0], pollEntries[k][1], pollSeq)) {
                 changed = true
               }
             }

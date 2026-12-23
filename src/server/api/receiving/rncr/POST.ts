@@ -21,10 +21,23 @@ import { receivingLog, recNcrForms } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { nextNcrNumber } from '../../../lib/ncr-sequence.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    // Require a valid portal session
+    const rawToken = req.headers['x-portal-token'];
+    const portalToken = Array.isArray(rawToken) ? rawToken[0] : (rawToken ?? '');
+    const session = await validatePortalTokenAsync(portalToken);
+    if (!session) {
+      return res.status(401).json({ error: 'PORTAL_AUTH_REQUIRED', message: 'Valid portal session required' });
+    }
+    if (['visitor'].includes(session.role.toLowerCase())) {
+      return res.status(403).json({ error: 'READ_ONLY', message: 'Read-only access.' });
+    }
+
     const { receivingLogId, ncDescription, ncType, severity, initiatedBy } = req.body as {
       receivingLogId: number;
       ncDescription?: string;

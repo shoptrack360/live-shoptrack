@@ -123,7 +123,7 @@ export default function InstructionsPage() {
               <div className="flex items-center gap-2 mb-5">
                 <button
                   type="button"
-                  onClick={() => navigate(-1)}
+                  onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
                   className="text-[11px] font-mono px-2 py-1 rounded transition-colors"
                   style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
                   onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--border))'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
@@ -179,7 +179,6 @@ export default function InstructionsPage() {
 
             {/* Category blocks — inlined, no CategoryBlock component */}
             {instructions.CATEGORIES.map((cat) => {
-              // eslint-disable-next-line security/detect-object-injection
               const sections = cat.sectionIds.map((id) => sectionMap[id]).filter(Boolean) as SectionData[];
               if (sections.length === 0) return null;
               const accent = `hsl(var(${cat.color}))`;

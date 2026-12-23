@@ -130,7 +130,7 @@ export default function TeamHoursReportPage() {
           style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
           <Users size={36} className="mx-auto mb-4" style={{ color: 'hsl(var(--primary))' }} />
           <p className="text-sm font-mono mb-4" style={{ color: CG.fg }}>Portal session required to view this report.</p>
-          <button onClick={() => navigate('/?returnTo=/team-hours-report')}
+          <button onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/?returnTo=/team-hours-report'); }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
             ← Sign In
@@ -187,7 +187,7 @@ export default function TeamHoursReportPage() {
           </button>
           <LiveClock />
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full transition-colors"
             style={{ background: CG.surf, border: `1px solid ${CG.border}`, color: CG.muted }}
             onMouseEnter={(e) => (e.currentTarget.style.color = CG.fg)}

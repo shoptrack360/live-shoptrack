@@ -1,0 +1,1 @@
+ALTER TABLE `planning_history` ADD `changed_by` varchar(64);

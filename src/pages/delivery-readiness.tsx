@@ -392,7 +392,7 @@ export default function DeliveryReadinessPage() {
             <RefreshCw size={10} className={loading ? 'animate-spin' : ''} />
             {lastRefresh ? lastRefresh.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Refresh'}
           </button>
-          <button type="button" onClick={() => navigate(-1)}
+          <button type="button" onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150"
             style={{ border: '1px solid hsl(var(--primary) / 0.2)', color: 'hsl(var(--muted-foreground))' }}
             onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}

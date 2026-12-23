@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { qaInspections } from '../../../db/schema.js';
-import { asc, inArray, and, gte, eq, SQL } from 'drizzle-orm';
+import { desc, inArray, and, gte, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -24,7 +24,7 @@ export default async function handler(req: Request, res: Response) {
       .select()
       .from(qaInspections)
       .where(and(...conditions))
-      .orderBy(asc(qaInspections.workOrderNumber), asc(qaInspections.stepNumber))
+      .orderBy(desc(qaInspections.createdAt))
       .limit(500);
 
     res.json(rows);

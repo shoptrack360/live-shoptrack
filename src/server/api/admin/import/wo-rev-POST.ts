@@ -3,7 +3,8 @@
  *
  * Bulk upsert WO & Rev planning rows into team_hours.
  * Composite key: (tenant_id, wo_number)
- * - woNumber is required (format: MFG-0001)
+ * - woNumber is required — any non-empty string; accepts 360 registry numbers (MFG-XXXX)
+ *   AND client MRP numbers (e.g. WO-001, 12345, ABC-REV2). No format restriction.
  * - revLevel is required (e.g. "Rev A")
  * - team, aircraftNumber, plannedHours, target, plannedProductivity are optional
  *
@@ -18,9 +19,6 @@ import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
 
 const MAX_ROWS = 2000;
-
-// MFG-XXXX format — at least 4 digits after the dash
-const WO_PATTERN = /^MFG-\d{4,}$/i;
 
 interface WoRevRow {
   woNumber:             string;
@@ -67,11 +65,6 @@ export default async function handler(req: Request, res: Response) {
 
       if (!woNumber) {
         results.push({ key, status: 'error', message: 'woNumber is required' });
-        errors++;
-        continue;
-      }
-      if (!WO_PATTERN.test(woNumber)) {
-        results.push({ key, status: 'error', message: `Invalid WO format — expected MFG-XXXX, got "${woNumber}"` });
         errors++;
         continue;
       }

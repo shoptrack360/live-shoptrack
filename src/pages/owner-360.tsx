@@ -5,6 +5,7 @@
  * Accessible only with super_admin credentials.
  */
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router';
 import React from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { tenant_admin } from 'virtual:content';
@@ -99,7 +100,6 @@ const PLAN_COLOR_VARS: Record<string, string> = {
 };
 
 function planColorVar(plan: string) {
-  // eslint-disable-next-line security/detect-object-injection
   return PLAN_COLOR_VARS[plan] ?? '--muted-foreground';
 }
 
@@ -1048,13 +1048,15 @@ export default function TenantAdminPage() {
         <div className="flex items-center justify-between px-4 py-3 border-b"
           style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.06)' }}>
           <div className="flex items-center gap-3">
-            <a href="/"
+            <button
+              type="button"
+              onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
               className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all"
               style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted))'; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted) / 0.5)'; }}>
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'hsl(var(--muted))'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'hsl(var(--muted) / 0.5)'; }}>
               <span>{tenant_admin.backToPortalLabel}</span>
-            </a>
+            </button>
             <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
             <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
               🔐 <span>{tenant_admin.topBarTitle}</span>
@@ -1103,10 +1105,8 @@ export default function TenantAdminPage() {
         <div className="flex-1 p-4 md:p-6 overflow-auto">
           <div className="max-w-6xl mx-auto">
             <div className="flex items-center gap-2 mb-5">
-              {/* eslint-disable-next-line security/detect-object-injection */}
               <span className="text-lg">{tabDefs[tab].icon}</span>
               <h1 className="text-sm font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                {/* eslint-disable-next-line security/detect-object-injection */}
                 <span>{tabDefs[tab].label}</span>
               </h1>
 
@@ -1131,6 +1131,7 @@ export default function TenantAdminPage() {
 
 // ── Embedded variant (no page chrome) — used by Admin Developer tab ───────────
 export function OwnerPortalEmbed() {
+  const navigate = useNavigate();
   const [superAdmin, setSuperAdmin] = useState<string | null>(
     () => sessionStorage.getItem(SA_SESSION_KEY)
   );
@@ -1193,16 +1194,13 @@ export function OwnerPortalEmbed() {
       {/* Content */}
       <div className="p-4">
         <div className="flex items-center gap-2 mb-4">
-          {/* eslint-disable-next-line security/detect-object-injection */}
           <span className="text-base">{tabDefs[tab].icon}</span>
           <h2 className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-            {/* eslint-disable-next-line security/detect-object-injection */}
             <span>{tabDefs[tab].label}</span>
           </h2>
           <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
         </div>
         {tab === 'tenants' && <TenantsTab superAdmin={superAdmin} />}
-        // eslint-disable-next-line security/detect-object-injection
         {tab === 'create'  && <CreateTenantTab superAdmin={superAdmin} onCreated={() => handleTab('tenants')} />}
         {tab === 'domains' && <DomainsTab superAdmin={superAdmin} />}
       </div>

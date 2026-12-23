@@ -30,7 +30,6 @@ export default async function handler(req: Request, res: Response) {
     const LEGACY_KEY_MAP: Record<string, string> = {
       'wo-tracker': 'wiseverse',
     };
-    // eslint-disable-next-line security/detect-object-injection
     const legacyKey = LEGACY_KEY_MAP[module];
 
     // Resolve userId from username + tenantId

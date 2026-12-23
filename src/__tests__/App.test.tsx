@@ -34,7 +34,7 @@ vi.mock('@/components/CookieBannerErrorBoundary', () => ({
 vi.mock('../routes', () => ({
   routes: [{ path: '*', element: React.createElement('span') }] as RouteObject[],
 }));
-vi.mock('../../dev-tools/src/AiroErrorBoundary', () => ({
+vi.mock('../../export-plugins/AiroErrorBoundary', () => ({
   default: ({ children }: { children: React.ReactNode }) =>
     React.createElement(React.Fragment, null, children),
 }));

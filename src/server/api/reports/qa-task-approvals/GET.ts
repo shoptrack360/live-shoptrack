@@ -109,32 +109,35 @@ export default async function handler(req: Request, res: Response) {
       aircraftNumber: string | null;
       taskNumber: string | null;
       ncrNumber: string | null;
+      workOrderNumber: string | null;
       status: string;
       dateTime: Date | null;
     };
 
     const merged: Row[] = [
       ...qaRows.map((r) => ({
-        id:             r.id,
-        logId:          r.logId,
-        name:           r.name,
-        stampNumber:    r.stampNumber,
-        aircraftNumber: r.aircraftNumber ?? null,
-        taskNumber:     r.taskNumber ?? null,
-        ncrNumber:      r.ncrNumber ?? null,
-        status:         r.status,
-        dateTime:       r.dateTime ?? null,
+        id:              r.id,
+        logId:           r.logId,
+        name:            r.name,
+        stampNumber:     r.stampNumber,
+        aircraftNumber:  r.aircraftNumber ?? null,
+        taskNumber:      r.taskNumber ?? null,
+        ncrNumber:       r.ncrNumber ?? null,
+        workOrderNumber: null,
+        status:          r.status,
+        dateTime:        r.dateTime ?? null,
       })),
       ...inspRows.map((r) => ({
-        id:             r.id,
-        logId:          r.inspectionId,
-        name:           r.inspectorName,
-        stampNumber:    r.inspectorStamp,
-        aircraftNumber: r.aircraftSN ?? null,
-        taskNumber:     r.taskNumber ?? null,
-        ncrNumber:      null,
-        status:         r.result,
-        dateTime:       r.createdAt ?? null,
+        id:              r.id,
+        logId:           r.inspectionId,
+        name:            r.inspectorName,
+        stampNumber:     r.inspectorStamp,
+        aircraftNumber:  r.aircraftSN ?? null,
+        taskNumber:      r.taskNumber ?? null,
+        ncrNumber:       null,
+        workOrderNumber: r.workOrderNumber ?? null,
+        status:          r.result,
+        dateTime:        r.createdAt ?? null,
       })),
     ].sort((a, b) => new Date(b.dateTime ?? 0).getTime() - new Date(a.dateTime ?? 0).getTime());
 

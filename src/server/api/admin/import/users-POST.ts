@@ -126,9 +126,7 @@ export default async function handler(req: Request, res: Response) {
       );
 
       for (let j = 0; j < batch.length; j++) {
-        // eslint-disable-next-line security/detect-object-injection
         const v    = batch[j];
-        // eslint-disable-next-line security/detect-object-injection
         const hash = hashed[j];
         const r    = v.row;
 

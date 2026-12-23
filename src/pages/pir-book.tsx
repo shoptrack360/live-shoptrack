@@ -10,7 +10,7 @@ import {
   BookOpen, ChevronDown, Printer, ArrowLeft,
   AlertTriangle, FileText,
   Users, Wrench, ClipboardList, ShieldCheck, BarChart3,
-  Download, Clock, CheckCircle,
+  Download, Clock, CheckCircle, Package,
 } from 'lucide-react';
 import { downloadPirPdf } from '@/lib/pirPdfGenerator';
 import type { PirData as PirPdfData } from '@/lib/pirPdfGenerator';
@@ -38,10 +38,16 @@ interface ProductionSummary {
   woEntries: number;
   ncrCount: number;
   openNcrs: number;
+  recNcrCount: number;
+  openRecNcrs: number;
   qaApprovals: number;
   qaApproved: number;
   qaRework: number;
   firstPassYield: number | null;
+  receivingInspections: number;
+  partsIssued: number;
+  toolingCerts: number;
+  trainingRecords: number;
 }
 
 interface LaborRecord {
@@ -110,9 +116,52 @@ interface ComplianceSummary {
   reworkPct: string;
   openNcrs: number;
   closedNcrs: number;
+  openRecNcrs: number;
+  closedRecNcrs: number;
   firstPassYield: string;
   qaApproved: number;
   qaRework: number;
+  partsIssued: number;
+  toolingCerts: number;
+  trainingRecords: number;
+}
+
+interface RecInspEntry {
+  poNumber: string; kitNumber: string; partNumber: string; partDescription: string;
+  quantity: string; vendor: string; receivedBy: string; receivedAt: string;
+  inspectionResult: string; inspectorName: string; inspectorStamp: string;
+  notes: string; createdAt: string;
+}
+interface RecNcrEntry {
+  recNcrNumber: string; poNumber: string; kitNumber: string; partNumber: string;
+  partDescription: string; ncType: string; severity: string; disposition: string;
+  rootCauseCategory: string; initiatedBy: string;
+  step1SignedBy: string; step1SignedAt: string;
+  step6SignedBy: string; step6SignedAt: string;
+  ncrStatus: string; createdAt: string;
+}
+interface QaInspEntry {
+  inspectionId: string; inspectorName: string; inspectorStamp: string;
+  inspectionType: string; taskNumber: string; workOrderNumber: string; stepNumber: string;
+  result: string; notes: string; createdAt: string;
+}
+interface TaskPlanEntry {
+  taskNumber: string; aircraftNumber: string; team: string;
+  plannedHours: string; revLevel: string; target: string; estimatedHours: string;
+}
+interface StockroomEntry {
+  movementType: string; partNumber: string; kitNumber: string; itemDescription: string;
+  quantity: string; performedBy: string; referenceWo: string; referenceTask: string;
+  notes: string; createdAt: string;
+}
+interface ToolingEntry {
+  toolId: string; toolName: string; certificationDate: string;
+  expiryDate: string; certifiedBy: string;
+}
+interface TrainingEntry {
+  trainingId: string; employeeName: string; badgeNumber: string; trainingType: string;
+  taskNumber: string; courseName: string; completionDate: string; expiryDate: string;
+  instructor: string; department: string;
 }
 
 interface PirData {
@@ -123,6 +172,13 @@ interface PirData {
   woLog: WoEntry[];
   ncrLog: NcrEntry[];
   qaApprovals: QaEntry[];
+  receivingInspections: RecInspEntry[];
+  receivingNcrs: RecNcrEntry[];
+  qaInspections: QaInspEntry[];
+  taskPlanning: TaskPlanEntry[];
+  stockroomMovements: StockroomEntry[];
+  toolingCerts: ToolingEntry[];
+  employeeTraining: TrainingEntry[];
   complianceSummary: ComplianceSummary;
 }
 
@@ -347,7 +403,7 @@ export default function PirBookPage() {
             Session required to access PIR E-Book.
           </p>
           <button
-            onClick={() => navigate('/?returnTo=/pir-book')}
+            onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
             Return to Gateway
@@ -609,7 +665,7 @@ export default function PirBookPage() {
           style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--border) / 0.4)' }}>
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-md transition-colors"
             style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
             <ArrowLeft size={13} />
@@ -756,7 +812,7 @@ export default function PirBookPage() {
                 </div>
                 <div className="pir-cover-meta text-[10px] font-mono opacity-40 space-y-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   <p>Generated: {fmtNow()}</p>
-                  <p>ShopTrack 360 · AS9100 / FAA Compliance Record</p>
+                  <p><span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}<span style={{ color: 'hsl(var(--accent))' }}>360</span> · AS9100 / FAA Compliance Record</p>
                   <p>This document is a live export — data reflects current database state at time of generation.</p>
                 </div>
               </div>
@@ -774,8 +830,14 @@ export default function PirBookPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 <StatCard label="Labor Entries" value={data.productionSummary.totalLaborEntries} sub={`${data.productionSummary.completedEntries} complete`} />
                 <StatCard label="WO Entries" value={data.productionSummary.woEntries} />
-                <StatCard label="Closed NCRs" value={data.productionSummary.ncrCount} sub={`${data.productionSummary.openNcrs} open`} />
+                <StatCard label="Shop NCRs" value={data.productionSummary.ncrCount} sub={`${data.productionSummary.openNcrs} open`} />
+                <StatCard label="Rec NCRs" value={data.productionSummary.recNcrCount ?? 0} sub={`${data.productionSummary.openRecNcrs ?? 0} open`} />
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
                 <StatCard label="QA Approvals" value={data.productionSummary.qaApproved} sub={`${data.productionSummary.qaRework} rework`} />
+                <StatCard label="Rec Inspections" value={data.productionSummary.receivingInspections ?? 0} />
+                <StatCard label="Parts Issued" value={data.productionSummary.partsIssued ?? 0} />
+                <StatCard label="Training Records" value={data.productionSummary.trainingRecords ?? 0} />
               </div>
             </div>
 
@@ -881,11 +943,17 @@ export default function PirBookPage() {
             {/* Section 7 — Compliance Summary */}
             <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
               <SectionHeader icon={<ClipboardList size={16} />} title="Section 7 — Compliance Summary" />
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
                 <StatCard label="Total Hours" value={data.complianceSummary.totalHours} />
                 <StatCard label="Rework Hours" value={data.complianceSummary.reworkHours} sub={`${data.complianceSummary.reworkPct}% of total`} />
                 <StatCard label="1st Pass Yield" value={data.complianceSummary.firstPassYield} />
-                <StatCard label="Open NCRs" value={data.complianceSummary.openNcrs} sub={`${data.complianceSummary.closedNcrs} closed`} />
+                <StatCard label="Open Shop NCRs" value={data.complianceSummary.openNcrs} sub={`${data.complianceSummary.closedNcrs} closed`} />
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                <StatCard label="Open Rec NCRs" value={data.complianceSummary.openRecNcrs ?? 0} sub={`${data.complianceSummary.closedRecNcrs ?? 0} closed`} />
+                <StatCard label="Parts Issued" value={data.complianceSummary.partsIssued ?? 0} />
+                <StatCard label="Tooling Certs" value={data.complianceSummary.toolingCerts ?? 0} />
+                <StatCard label="Training Records" value={data.complianceSummary.trainingRecords ?? 0} />
               </div>
               <div className="rounded-lg p-4 mb-6" style={{ background: 'hsl(var(--muted) / 0.4)', border: '1px solid hsl(var(--border) / 0.3)' }}>
                 <p className="text-[10px] font-mono leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
@@ -912,6 +980,139 @@ export default function PirBookPage() {
                   </div>
                 ))}
               </div>
+            </div>
+
+
+            {/* Section 8 — Receiving Inspections */}
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+              <SectionHeader icon={<Package size={16} />} title="Section 8 — Receiving Inspections" count={data.receivingInspections?.length ?? 0} />
+              {!data.receivingInspections?.length ? (
+                <p className="text-xs font-mono opacity-50 py-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No receiving inspection records linked to this S/N.</p>
+              ) : (
+                <DataTable
+                  headers={['PO #', 'Kit #', 'Part #', 'Description', 'Qty', 'Vendor', 'Result', 'Inspector', 'Date']}
+                  rows={data.receivingInspections.map(r => [
+                    r.poNumber, r.kitNumber, r.partNumber, r.partDescription,
+                    r.quantity, r.vendor,
+                    <span key="res" className="text-[10px] px-1.5 py-0.5 rounded font-mono"
+                      style={{ background: r.inspectionResult === 'PASS' ? 'hsl(var(--success) / 0.15)' : 'hsl(var(--destructive) / 0.15)', color: r.inspectionResult === 'PASS' ? 'hsl(var(--success))' : 'hsl(var(--destructive))' }}>
+                      {r.inspectionResult}
+                    </span>,
+                    r.inspectorName, r.createdAt,
+                  ])}
+                />
+              )}
+            </div>
+
+            {/* Section 9 — Receiving NCRs */}
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+              <SectionHeader icon={<AlertTriangle size={16} />} title="Section 9 — Receiving NCRs" count={data.receivingNcrs?.length ?? 0} />
+              {!data.receivingNcrs?.length ? (
+                <div className="flex items-center gap-2 text-xs font-mono py-4 opacity-50" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  <CheckCircle size={14} style={{ color: 'hsl(var(--success))' }} />
+                  No receiving NCRs on record for this S/N.
+                </div>
+              ) : (
+                <DataTable
+                  headers={['RNCR #', 'PO #', 'Kit #', 'Part #', 'Type', 'Severity', 'Disposition', 'Status', 'Created']}
+                  rows={data.receivingNcrs.map(r => [
+                    <span key="n" className="font-bold" style={{ color: 'hsl(var(--primary))' }}>{r.recNcrNumber}</span>,
+                    r.poNumber, r.kitNumber, r.partNumber, r.ncType, r.severity, r.disposition,
+                    <span key="s" className="text-[10px] px-1.5 py-0.5 rounded font-mono"
+                      style={{ background: r.ncrStatus === 'CLOSED' ? 'hsl(var(--success) / 0.15)' : 'hsl(var(--destructive) / 0.15)', color: r.ncrStatus === 'CLOSED' ? 'hsl(var(--success))' : 'hsl(var(--destructive))' }}>
+                      {r.ncrStatus}
+                    </span>,
+                    r.createdAt,
+                  ])}
+                />
+              )}
+            </div>
+
+            {/* Section 10 — QA Formal Inspections */}
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+              <SectionHeader icon={<CheckCircle size={16} />} title="Section 10 — QA Formal Inspections" count={data.qaInspections?.length ?? 0} />
+              {!data.qaInspections?.length ? (
+                <p className="text-xs font-mono opacity-50 py-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No formal QA inspection records found.</p>
+              ) : (
+                <DataTable
+                  headers={['Inspection ID', 'Inspector', 'Stamp', 'Type', 'Result', 'Notes', 'Date']}
+                  rows={data.qaInspections.map(r => [
+                    r.inspectionId, r.inspectorName, r.inspectorStamp, r.inspectionType,
+                    <span key="res" className="text-[10px] px-1.5 py-0.5 rounded font-mono"
+                      style={{ background: r.result === 'APPROVED' ? 'hsl(var(--success) / 0.15)' : 'hsl(var(--destructive) / 0.15)', color: r.result === 'APPROVED' ? 'hsl(var(--success))' : 'hsl(var(--destructive))' }}>
+                      {r.result}
+                    </span>,
+                    r.notes, r.createdAt,
+                  ])}
+                />
+              )}
+            </div>
+
+            {/* Section 11 — Task Planning */}
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+              <SectionHeader icon={<ClipboardList size={16} />} title="Section 11 — Task Planning" count={data.taskPlanning?.length ?? 0} />
+              {!data.taskPlanning?.length ? (
+                <p className="text-xs font-mono opacity-50 py-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No task planning records found for this S/N.</p>
+              ) : (
+                <DataTable
+                  headers={['Task #', 'Team', 'Rev', 'Planned Hrs', 'Est. Hrs', 'Target']}
+                  rows={data.taskPlanning.map(r => [
+                    r.taskNumber, r.team, r.revLevel,
+                    String(r.plannedHours), String(r.estimatedHours), r.target,
+                  ])}
+                />
+              )}
+            </div>
+
+            {/* Section 12 — Stockroom Movements */}
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+              <SectionHeader icon={<Package size={16} />} title="Section 12 — Stockroom Movements" count={data.stockroomMovements?.length ?? 0} />
+              {!data.stockroomMovements?.length ? (
+                <p className="text-xs font-mono opacity-50 py-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No stockroom movement records linked to this S/N.</p>
+              ) : (
+                <DataTable
+                  headers={['Type', 'Part #', 'Kit #', 'Description', 'Qty', 'Performed By', 'Ref W/O', 'Date']}
+                  rows={data.stockroomMovements.map(r => [
+                    <span key="t" className="text-[10px] px-1.5 py-0.5 rounded font-mono"
+                      style={{ background: r.movementType === 'ISSUE' ? 'hsl(var(--warning) / 0.15)' : 'hsl(var(--success) / 0.15)', color: r.movementType === 'ISSUE' ? 'hsl(var(--warning))' : 'hsl(var(--success))' }}>
+                      {r.movementType}
+                    </span>,
+                    r.partNumber, r.kitNumber, r.itemDescription,
+                    String(r.quantity), r.performedBy, r.referenceWo, r.createdAt,
+                  ])}
+                />
+              )}
+            </div>
+
+            {/* Section 13 — Tooling Certifications */}
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+              <SectionHeader icon={<Wrench size={16} />} title="Section 13 — Tooling Certifications" count={data.toolingCerts?.length ?? 0} />
+              {!data.toolingCerts?.length ? (
+                <p className="text-xs font-mono opacity-50 py-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No tooling certification records found.</p>
+              ) : (
+                <DataTable
+                  headers={['Tool ID', 'Tool Name', 'Certified By', 'Cert Date', 'Expiry Date']}
+                  rows={data.toolingCerts.map(r => [
+                    r.toolId, r.toolName, r.certifiedBy, r.certificationDate, r.expiryDate,
+                  ])}
+                />
+              )}
+            </div>
+
+            {/* Section 14 — Employee Training */}
+            <div className="pir-section rounded-xl p-6 mb-6 page-break" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border) / 0.4)' }}>
+              <SectionHeader icon={<Users size={16} />} title="Section 14 — Employee Training" count={data.employeeTraining?.length ?? 0} />
+              {!data.employeeTraining?.length ? (
+                <p className="text-xs font-mono opacity-50 py-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No employee training records found for techs on this S/N.</p>
+              ) : (
+                <DataTable
+                  headers={['Employee', 'Badge', 'Training Type', 'Course', 'Completed', 'Expires', 'Instructor']}
+                  rows={data.employeeTraining.map(r => [
+                    r.employeeName, r.badgeNumber, r.trainingType,
+                    r.courseName, r.completionDate, r.expiryDate, r.instructor,
+                  ])}
+                />
+              )}
             </div>
 
             {/* Footer */}

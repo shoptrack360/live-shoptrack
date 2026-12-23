@@ -93,7 +93,7 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
         </button>
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
           className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
           style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)', background: 'transparent' }}
           onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}

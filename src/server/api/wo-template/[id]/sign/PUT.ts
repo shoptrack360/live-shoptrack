@@ -114,13 +114,13 @@ async function sendWoClosureEmail(
 
 // Role gates mirror WO_STEP_ROLE_GATES in the frontend — kept in sync here.
 const STEP_ROLE_GATES: Record<number, string[]> = {
-  1: ['inspector', 'manufacturing_engineer', 'admin'],
-  2: ['manufacturing_engineer', 'admin'],
-  3: ['manufacturing_engineer', 'admin'],
-  4: ['tech', 'manufacturing_engineer', 'admin'],
-  5: ['qa', 'admin'],
-  6: ['qa', 'admin'],
-  7: ['admin'],
+  1: ['inspector', 'manufacturing_engineer', 'admin', 'system', 'owner'],
+  2: ['manufacturing_engineer', 'admin', 'system', 'owner'],
+  3: ['manufacturing_engineer', 'admin', 'system', 'owner'],
+  4: ['tech', 'manufacturing_engineer', 'admin', 'system', 'owner'],
+  5: ['qa', 'admin', 'system', 'owner'],
+  6: ['qa', 'admin', 'system', 'owner'],
+  7: ['admin', 'system', 'owner'],
 };
 
 export default async function handler(req: Request, res: Response) {
@@ -162,8 +162,25 @@ export default async function handler(req: Request, res: Response) {
       });
     }
 
+    // ── Guard 2b: verify all prior steps are signed (sequential enforcement) ──
+    // Fetch the full WO row to check prior step signatures
+    const fullWoRows = await db
+      .select()
+      .from(woTemplates)
+      .where(eq(woTemplates.id, id))
+      .limit(1);
+    if (fullWoRows.length) {
+      const w = fullWoRows[0] as Record<string, unknown>;
+      for (let s = 1; s < step; s++) {
+        if (!w[`step${s}SignedBy`]) {
+          return res.status(409).json({
+            error: `Section ${s} must be signed before signing Section ${step}`,
+          });
+        }
+      }
+    }
+
     // ── Guard 3: role must be permitted for this step ─────────────────────────
-    // eslint-disable-next-line security/detect-object-injection
     const allowedRoles = STEP_ROLE_GATES[step] ?? [];
     if (role && !allowedRoles.includes(role)) {
       return res.status(403).json({

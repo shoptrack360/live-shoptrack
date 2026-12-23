@@ -24,10 +24,25 @@ function toCSV(rows: Record<string, unknown>[]): string {
   const headers = Object.keys(rows[0]);
   const lines = [headers.join(',')];
   for (const r of rows) {
-    // eslint-disable-next-line security/detect-object-injection
     lines.push(headers.map(h => escapeCell(r[h])).join(','));
   }
   return lines.join('\n');
+}
+
+// Format a UTC timestamp for display in America/Phoenix (MST, UTC-7, no DST).
+// Used in CSV columns so dates match the Arizona calendar day, not UTC.
+const PHX_TZ = 'America/Phoenix';
+function fmtPhxDateTime(d: Date | string | null | undefined): string {
+  if (!d) return '';
+  const dt = typeof d === 'string' ? new Date(d) : d;
+  if (isNaN(dt.getTime())) return '';
+  return dt.toLocaleString('en-US', { timeZone: PHX_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+function fmtPhxDate(d: Date | string | null | undefined): string {
+  if (!d) return '';
+  const dt = typeof d === 'string' ? new Date(d) : d;
+  if (isNaN(dt.getTime())) return '';
+  return dt.toLocaleDateString('en-CA', { timeZone: PHX_TZ }); // YYYY-MM-DD
 }
 
 export interface PlanningReportResult {
@@ -103,7 +118,7 @@ export async function buildPlanningCSV(
 
   const taskCsvRows = taskRows.map(r => ({
     'Report Date':          dateLabel,
-    'Approval Date/Time':   r.approvalDateTime ? new Date(r.approvalDateTime).toISOString() : '',
+    'Approval Date/Time':   fmtPhxDateTime(r.approvalDateTime),
     'Product Line':         r.productLine ?? '',
     'Model':                r.model ?? '',
     'S/N':                  r.aircraftSN,
@@ -112,10 +127,10 @@ export async function buildPlanningCSV(
     'NCR #':                r.ncrNumber ?? '',
     'RNCR #':               '',
     'Tech Stamp #':         '',
-    'Task Completion Date': r.approvalDateTime ? new Date(r.approvalDateTime).toISOString().slice(0, 10) : '',
+    'Task Completion Date': fmtPhxDate(r.approvalDateTime),
     'QA Stamp #':           r.qaStamp,
     'QA Inspector':         r.qaName,
-    'QA Approval Date':     r.approvalDateTime ? new Date(r.approvalDateTime).toISOString().slice(0, 10) : '',
+    'QA Approval Date':     fmtPhxDate(r.approvalDateTime),
     'Record Type':          'Task Approval',
     'Status':               r.status,
   }));
@@ -150,7 +165,7 @@ export async function buildPlanningCSV(
 
   const shopNcrCsvRows = shopNcrRows.map(r => ({
     'Report Date':          dateLabel,
-    'Approval Date/Time':   r.step6SignedAt ? new Date(r.step6SignedAt).toISOString() : '',
+    'Approval Date/Time':   fmtPhxDateTime(r.step6SignedAt),
     'Product Line':         r.productLine ?? '',
     'Model':                r.model ?? '',
     'S/N':                  r.aircraftSN,
@@ -159,10 +174,10 @@ export async function buildPlanningCSV(
     'NCR #':                r.ncrNumber,
     'RNCR #':               '',
     'Tech Stamp #':         r.techStamp ?? '',
-    'Task Completion Date': r.step6SignedAt ? new Date(r.step6SignedAt).toISOString().slice(0, 10) : '',
+    'Task Completion Date': fmtPhxDate(r.step6SignedAt),
     'QA Stamp #':           r.qaApprovalStamp ?? '',
     'QA Inspector':         r.step6SignedBy ?? '',
-    'QA Approval Date':     r.step6SignedAt ? new Date(r.step6SignedAt).toISOString().slice(0, 10) : '',
+    'QA Approval Date':     fmtPhxDate(r.step6SignedAt),
     'Record Type':          'Shop NCR',
     'Status':               'CLOSED',
   }));
@@ -190,7 +205,7 @@ export async function buildPlanningCSV(
 
   const recNcrCsvRows = recNcrRows.map(r => ({
     'Report Date':          dateLabel,
-    'Approval Date/Time':   r.step6SignedAt ? new Date(r.step6SignedAt).toISOString() : '',
+    'Approval Date/Time':   fmtPhxDateTime(r.step6SignedAt),
     'Product Line':         '',
     'Model':                '',
     'S/N':                  '',
@@ -199,10 +214,10 @@ export async function buildPlanningCSV(
     'NCR #':                '',
     'RNCR #':               r.recNcrNumber,
     'Tech Stamp #':         r.techStamp ?? '',
-    'Task Completion Date': r.step6SignedAt ? new Date(r.step6SignedAt).toISOString().slice(0, 10) : '',
+    'Task Completion Date': fmtPhxDate(r.step6SignedAt),
     'QA Stamp #':           r.qaApprovalStamp ?? '',
     'QA Inspector':         r.step6SignedBy ?? '',
-    'QA Approval Date':     r.step6SignedAt ? new Date(r.step6SignedAt).toISOString().slice(0, 10) : '',
+    'QA Approval Date':     fmtPhxDate(r.step6SignedAt),
     'Record Type':          'Receiving NCR',
     'Status':               'CLOSED',
   }));
@@ -361,7 +376,6 @@ export function buildHtmlReport(opts: {
     return rows.map((r, i) => {
       const bg = i % 2 === 0 ? '#ffffff' : '#f8fafc';
       const cells = COLS.map(col => {
-        // eslint-disable-next-line security/detect-object-injection
         const val = r[col];
         if (col === 'Status' || col === 'Record Type') {
           return `<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap">${badge(val)}</td>`;

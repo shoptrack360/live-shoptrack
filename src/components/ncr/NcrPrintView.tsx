@@ -394,133 +394,83 @@ function buildRecHtml(ncr: RecNcr, mode: 'step4' | 'step6'): string {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// In-page print overlay (replaces new-tab approach)
-// Renders the NCR as a full-screen overlay inside the current page so that
-// window.print() and the close button work in all environments (including
-// iframe-embedded previews where window.open is sandboxed).
+// New-tab print approach
+// Opens a standalone HTML document in a new browser tab so the user can
+// print cleanly without the dashboard chrome, and close the tab to return.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const OVERLAY_ID = 'ncr-print-overlay';
-
-function injectOverlayStyles(): void {
-  if (document.getElementById('ncr-print-overlay-styles')) return;
-  const style = document.createElement('style');
-  style.id = 'ncr-print-overlay-styles';
-  style.textContent = `
-    #${OVERLAY_ID} {
-      position: fixed; inset: 0; z-index: 99999;
-      background: #fff; overflow-y: auto;
-      font-family: Arial, sans-serif; font-size: 10.5px; color: #111;
-      box-sizing: border-box;
-    }
-    #${OVERLAY_ID} *, #${OVERLAY_ID} *::before, #${OVERLAY_ID} *::after { box-sizing: border-box; }
-    #${OVERLAY_ID} .ncr-print-inner { max-width: 800px; margin: 0 auto; padding: 28px 32px; }
-
-    /* document header */
-    #${OVERLAY_ID} .doc-header { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; border:2px solid #111; }
-    #${OVERLAY_ID} .logo-cell { padding:8px 12px; border-right:1px solid #555; }
-    #${OVERLAY_ID} .logo-cell img { height:44px; object-fit:contain; display:block; }
-    #${OVERLAY_ID} .title-cell { text-align:center; padding:8px 16px; }
-    #${OVERLAY_ID} .title-cell .doc-title { font-size:15px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; }
-    #${OVERLAY_ID} .title-cell .doc-subtitle { font-size:10px; color:#555; margin-top:2px; }
-    #${OVERLAY_ID} .client-cell { padding:8px 12px; border-left:1px solid #555; text-align:right; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:4px; }
-    #${OVERLAY_ID} .client-logo-img { height:44px; object-fit:contain; max-width:140px; }
-    #${OVERLAY_ID} .client-logo-placeholder { width:120px; height:44px; border:1px dashed #bbb; display:flex; align-items:center; justify-content:center; font-size:9px; color:#bbb; letter-spacing:0.05em; }
-
-    /* meta row */
-    #${OVERLAY_ID} .meta-row { display:grid; grid-template-columns:1fr 1fr 1fr; border:2px solid #111; border-top:none; }
-    #${OVERLAY_ID} .meta-cell { padding:4px 10px; font-size:10px; border-right:1px solid #555; }
-    #${OVERLAY_ID} .meta-cell:last-child { border-right:none; }
-    #${OVERLAY_ID} .meta-label { font-weight:700; text-transform:uppercase; font-size:9px; color:#555; }
-    #${OVERLAY_ID} .meta-value { font-size:12px; font-weight:700; color:#0ea5e9; }
-
-    /* tables */
-    #${OVERLAY_ID} table { width:100%; border-collapse:collapse; border:2px solid #111; border-top:none; font-size:10.5px; margin:0; }
-    #${OVERLAY_ID} .sec-hdr td { font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.05em; padding:5px 10px; color:#fff; border:none; }
-    #${OVERLAY_ID} .band-blue .sec-hdr td { background:#0ea5e9; }
-    #${OVERLAY_ID} .band-yellow .sec-hdr td { background:#d97706; }
-    #${OVERLAY_ID} .band-cyan .sec-hdr td { background:#0891b2; }
-    #${OVERLAY_ID} .band-green .sec-hdr td { background:#059669; }
-    #${OVERLAY_ID} td { border:1px solid #bbb; padding:4px 8px; vertical-align:top; }
-    #${OVERLAY_ID} td.lbl { font-weight:700; font-size:9.5px; text-transform:uppercase; color:#444; white-space:nowrap; width:110px; background:#f7f7f7; }
-    #${OVERLAY_ID} td.val, #${OVERLAY_ID} td.val-wide { background:#fff; }
-    #${OVERLAY_ID} .text-area { min-height:48px; padding:6px 8px; background:#fff; white-space:pre-wrap; word-break:break-word; font-size:10.5px; }
-
-    /* signatures */
-    #${OVERLAY_ID} .sig-hdr td { background:#e5e7eb; font-weight:700; font-size:9.5px; text-transform:uppercase; letter-spacing:0.04em; color:#333; padding:3px 8px; border:1px solid #bbb; }
-    #${OVERLAY_ID} .sig-data td { padding:5px 8px; font-size:10px; border:1px solid #bbb; background:#fff; }
-    #${OVERLAY_ID} .sig-data .sig-name-line { border-bottom:1px solid #555; min-height:22px; margin-bottom:2px; }
-    #${OVERLAY_ID} .sig-data .sig-sub { font-size:9px; color:#666; }
-
-    /* wet-sig block */
-    #${OVERLAY_ID} .wet-sig-section { border:2px solid #111; border-top:none; padding:12px 16px 16px; }
-    #${OVERLAY_ID} .wet-sig-title { font-size:9.5px; font-weight:700; text-transform:uppercase; color:#555; letter-spacing:0.05em; margin-bottom:10px; }
-    #${OVERLAY_ID} .wet-sig-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
-    #${OVERLAY_ID} .wet-sig-col .line { border-bottom:1px solid #333; height:26px; margin-bottom:3px; }
-    #${OVERLAY_ID} .wet-sig-col .label { font-size:9px; font-weight:700; text-transform:uppercase; color:#555; }
-    #${OVERLAY_ID} .wet-sig-col .sub { font-size:9px; color:#888; }
-
-    /* supersedes / footer */
-    #${OVERLAY_ID} .supersedes-bar { border:2px solid #111; border-top:none; background:#fef3c7; padding:3px 10px; font-size:9.5px; color:#92400e; font-weight:600; }
-    #${OVERLAY_ID} .doc-footer { border:2px solid #111; border-top:1px solid #bbb; display:flex; justify-content:space-between; align-items:center; padding:4px 10px; font-size:9px; color:#888; }
-
-    @page { size: letter portrait; margin: 0.5in; }
-    @media print {
-      body > *:not(#${OVERLAY_ID}) { display: none !important; }
-      #${OVERLAY_ID} { position: static !important; overflow: visible !important; }
-      #${OVERLAY_ID} .ncr-action-bar { display: none !important; }
-      #${OVERLAY_ID} .ncr-print-inner { padding: 0 !important; max-width: 100% !important; }
-    }
-  `;
-  document.head.appendChild(style);
-}
+const PRINT_CSS = [
+  '*{box-sizing:border-box;margin:0;padding:0}',
+  'body{font-family:Arial,sans-serif;font-size:10.5px;color:#111;background:#fff;padding:28px 32px}',
+  '.page{max-width:800px;margin:0 auto}',
+  '.action-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}',
+  '.btn{padding:7px 20px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600}',
+  '.btn-close{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}',
+  '.btn-print{background:#0ea5e9;color:#fff;border:none}',
+  '.doc-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border:2px solid #111}',
+  '.logo-cell{padding:8px 12px;border-right:1px solid #555}',
+  '.logo-cell img{height:44px;object-fit:contain;display:block}',
+  '.title-cell{text-align:center;padding:8px 16px}',
+  '.title-cell .doc-title{font-size:15px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase}',
+  '.title-cell .doc-subtitle{font-size:10px;color:#555;margin-top:2px}',
+  '.client-cell{padding:8px 12px;border-left:1px solid #555;text-align:right;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px}',
+  '.client-logo-img{height:44px;object-fit:contain;max-width:140px}',
+  '.client-logo-placeholder{width:120px;height:44px;border:1px dashed #bbb;display:flex;align-items:center;justify-content:center;font-size:9px;color:#bbb;letter-spacing:0.05em}',
+  '.meta-row{display:grid;grid-template-columns:1fr 1fr 1fr;border:2px solid #111;border-top:none}',
+  '.meta-cell{padding:4px 10px;font-size:10px;border-right:1px solid #555}',
+  '.meta-cell:last-child{border-right:none}',
+  '.meta-label{font-weight:700;text-transform:uppercase;font-size:9px;color:#555}',
+  '.meta-value{font-size:12px;font-weight:700;color:#0ea5e9}',
+  'table{width:100%;border-collapse:collapse;border:2px solid #111;border-top:none;font-size:10.5px;margin:0}',
+  '.sec-hdr td{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;padding:5px 10px;color:#fff;border:none}',
+  '.band-blue .sec-hdr td{background:#0ea5e9}',
+  '.band-yellow .sec-hdr td{background:#d97706}',
+  '.band-cyan .sec-hdr td{background:#0891b2}',
+  '.band-green .sec-hdr td{background:#059669}',
+  'td{border:1px solid #bbb;padding:4px 8px;vertical-align:top}',
+  'td.lbl{font-weight:700;font-size:9.5px;text-transform:uppercase;color:#444;white-space:nowrap;width:110px;background:#f7f7f7}',
+  'td.val,td.val-wide{background:#fff}',
+  '.text-area{min-height:48px;padding:6px 8px;background:#fff;white-space:pre-wrap;word-break:break-word;font-size:10.5px}',
+  '.sig-hdr td{background:#e5e7eb;font-weight:700;font-size:9.5px;text-transform:uppercase;letter-spacing:0.04em;color:#333;padding:3px 8px;border:1px solid #bbb}',
+  '.sig-data td{padding:5px 8px;font-size:10px;border:1px solid #bbb;background:#fff}',
+  '.sig-data .sig-name-line{border-bottom:1px solid #555;min-height:22px;margin-bottom:2px}',
+  '.sig-data .sig-sub{font-size:9px;color:#666}',
+  '.wet-sig-section{border:2px solid #111;border-top:none;padding:12px 16px 16px}',
+  '.wet-sig-title{font-size:9.5px;font-weight:700;text-transform:uppercase;color:#555;letter-spacing:0.05em;margin-bottom:10px}',
+  '.wet-sig-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}',
+  '.wet-sig-col .line{border-bottom:1px solid #333;height:26px;margin-bottom:3px}',
+  '.wet-sig-col .label{font-size:9px;font-weight:700;text-transform:uppercase;color:#555}',
+  '.wet-sig-col .sub{font-size:9px;color:#888}',
+  '.supersedes-bar{border:2px solid #111;border-top:none;background:#fef3c7;padding:3px 10px;font-size:9.5px;color:#92400e;font-weight:600}',
+  '.doc-footer{border:2px solid #111;border-top:1px solid #bbb;display:flex;justify-content:space-between;align-items:center;padding:4px 10px;font-size:9px;color:#888}',
+  '@page{size:letter portrait;margin:0.5in}',
+  '@media print{.action-bar{display:none}.page{padding:0}}',
+].join('\n');
 
 export function openPrintView(ncr: AnyNcr, mode: 'step4' | 'step6', ncrType: NcrType): void {
   const bodyHtml = ncrType === 'rec'
     ? buildRecHtml(ncr as RecNcr, mode)
     : buildShopHtml(ncr as ShopNcr, mode);
 
-  injectOverlayStyles();
+  const html = '<!DOCTYPE html>\n'
+    + '<html lang="en">\n<head>\n<meta charset="UTF-8"/>\n'
+    + '<title>NCR Print View</title>\n'
+    + '<style>' + PRINT_CSS + '</style>\n'
+    + '</head>\n<body>\n<div class="page">\n'
+    + '<div class="action-bar">'
+    + '<button id="pv-close" class="btn btn-close">\u2715 Close</button>'
+    + '<button id="pv-print" class="btn btn-print">\uD83D\uDDB8 Print / Save as PDF</button>'
+    + '</div>\n'
+    + bodyHtml
+    + '\n</div>\n'
+    + '<script>document.getElementById("pv-close").addEventListener("click",function(){window.close();});'
+    + 'document.getElementById("pv-print").addEventListener("click",function(){window.print();});<\/script>'
+    + '\n</body>\n</html>';
 
-  // Remove any existing overlay
-  document.getElementById(OVERLAY_ID)?.remove();
-
-  const overlay = document.createElement('div');
-  overlay.id = OVERLAY_ID;
-
-  // Build the outer shell with DOM methods — no user data in this layer
-  const inner = document.createElement('div');
-  inner.className = 'ncr-print-inner';
-
-  const actionBar = document.createElement('div');
-  actionBar.className = 'ncr-action-bar';
-  actionBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;';
-
-  const btnClose = document.createElement('button');
-  btnClose.id = 'ncr-btn-close';
-  btnClose.style.cssText = 'padding:7px 20px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;background:#f3f4f6;color:#374151;border:1px solid #d1d5db;';
-  btnClose.textContent = '← Back to Workspace';
-
-  const btnPrint = document.createElement('button');
-  btnPrint.id = 'ncr-btn-print';
-  btnPrint.style.cssText = 'padding:7px 20px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;background:#0ea5e9;color:#fff;border:none;';
-  btnPrint.textContent = '🖨  Print / Save as PDF';
-
-  actionBar.appendChild(btnClose);
-  actionBar.appendChild(btnPrint);
-  inner.appendChild(actionBar);
-
-  // bodyHtml contains only pre-escaped user data (all fields passed through esc()).
-  // Use DOMParser to avoid innerHTML on a variable — the parsed nodes are appended directly.
-  const parser = new DOMParser();
-  const parsed = parser.parseFromString(`<div>${bodyHtml}</div>`, 'text/html');
-  const contentNodes = parsed.body.firstElementChild;
-  if (contentNodes) inner.appendChild(contentNodes);
-
-  overlay.appendChild(inner);
-  document.body.appendChild(overlay);
-
-  // Wire buttons via addEventListener — never inline onclick on injected HTML
-  btnClose.addEventListener('click', () => { overlay.remove(); });
-  btnPrint.addEventListener('click', () => { window.print(); });
+  // Use Blob URL — works in sandboxed iframes (builder preview) and normal tabs alike.
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if (!win) { alert('Pop-up blocked. Please allow pop-ups for this site.'); }
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

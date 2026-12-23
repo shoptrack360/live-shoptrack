@@ -66,14 +66,12 @@ export default async function handler(req: Request<{ id: string }>, res: Respons
 
     // Check source has enough qty
     const fromCol = QTY_COL[from as Location];
-    // eslint-disable-next-line security/detect-object-injection
     const currentFrom = (row[fromCol] as number) ?? 0;
     if (currentFrom < qty) {
       return res.status(400).json({ error: `Only ${currentFrom} unit(s) available in ${from}` });
     }
 
     const toCol = QTY_COL[to as Location];
-    // eslint-disable-next-line security/detect-object-injection
     const currentTo = (row[toCol] as number) ?? 0;
 
     const newFrom = currentFrom - qty;

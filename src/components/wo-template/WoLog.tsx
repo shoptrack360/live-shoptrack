@@ -24,6 +24,7 @@ interface Props {
 const STATUS_CHIPS = [
 { key: 'ALL', label: 'All' },
 { key: 'OPEN', label: 'Open' },
+{ key: 'RELEASED', label: 'Released' },
 { key: 'STEP4_SIGNED', label: 'Tech Signed' },
 { key: 'QA1_PASSED', label: 'QA1 Approved' },
 { key: 'QA1_FAILED', label: 'QA1 Failed' },
@@ -42,6 +43,29 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
   // ── Add-to-Trackers (per-row) ──────────────────────────────────────────────
   // Maps wo.id → 'idle' | 'loading' | 'done' | 'error'
   const [addState, setAddState] = useState<Record<number, 'idle' | 'loading' | 'done' | 'error'>>({});
+
+  // ── Repeat WO (per-row, MFG RELEASED/CLOSED only) ─────────────────────────
+  const [repeatState, setRepeatState] = useState<Record<number, 'idle' | 'loading' | 'done' | 'error'>>({});
+
+  async function handleRepeat(wo: WoTemplate) {
+    setRepeatState((s) => ({ ...s, [wo.id]: 'loading' }));
+    try {
+      const res = await fetch(`/api/wo-template/repeat/${wo.id}`, { method: 'POST' });
+      const data = (await res.json()) as { ok?: boolean; woNumber?: string; error?: string };
+      if (!res.ok) {
+        setRepeatState((s) => ({ ...s, [wo.id]: 'error' }));
+        return;
+      }
+      setRepeatState((s) => ({ ...s, [wo.id]: 'done' }));
+      // Refresh the list so the new WO appears
+      void load();
+      // Brief feedback then reset
+      setTimeout(() => setRepeatState((s) => ({ ...s, [wo.id]: 'idle' })), 3000);
+      if (data.woNumber) alert(`New WO created: ${data.woNumber}`);
+    } catch {
+      setRepeatState((s) => ({ ...s, [wo.id]: 'error' }));
+    }
+  }
 
   // ── Load WO Planner log ────────────────────────────────────────────────────
   const load = useCallback(async () => {
@@ -303,42 +327,108 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
                   return `Step ${Math.min(wo.currentStep, total)}/${total}`;
                 })()}
                   </span>
-                  {canCreate &&
-              <button
-                onClick={(e) => {e.stopPropagation();void handleAddToTrackers(wo);}}
-                disabled={addState[wo.id] === 'loading' || addState[wo.id] === 'done'}
-                className="text-xs px-2 py-0.5 rounded transition-all"
-                title="Manually sync this WO number into the work_orders tracker table"
-                style={{
-                  background: addState[wo.id] === 'done' ?
-                  'hsl(var(--muted) / 0.5)' :
-                  addState[wo.id] === 'error' ?
-                  'hsl(var(--destructive) / 0.12)' :
-                  'hsl(var(--primary) / 0.1)',
-                  color: addState[wo.id] === 'done' ?
-                  'hsl(var(--muted-foreground))' :
-                  addState[wo.id] === 'error' ?
-                  'hsl(var(--destructive))' :
-                  'hsl(var(--primary))',
-                  border: `1px solid ${
-                  addState[wo.id] === 'done' ?
-                  'hsl(var(--border) / 0.3)' :
-                  addState[wo.id] === 'error' ?
-                  'hsl(var(--destructive) / 0.4)' :
-                  'hsl(var(--primary) / 0.3)'}`,
-
-                  opacity: addState[wo.id] === 'loading' ? 0.6 : 1
-                }}>
-                
-                      {addState[wo.id] === 'done' ?
-                '✓ In Trackers' :
-                addState[wo.id] === 'loading' ?
-                'Adding…' :
-                addState[wo.id] === 'error' ?
-                '✕ Failed' :
-                '+ Trackers'}
-                    </button>
-              }
+                  {canCreate && (
+                    wo.woStatus === 'CLOSED' ? (
+                      <div className="flex flex-col items-end gap-1">
+                        <span
+                          className="text-xs px-2 py-0.5 rounded"
+                          style={{ background: 'hsl(var(--success, 142 71% 45%) / 0.1)', color: 'hsl(var(--success, 142 71% 45%))', border: '1px solid hsl(var(--success, 142 71% 45%) / 0.3)' }}
+                        >
+                          ✓ Closed
+                        </span>
+                        {wo.woType === 'mfg' && (
+                          <button
+                            onClick={(e) => { e.stopPropagation(); void handleRepeat(wo); }}
+                            disabled={repeatState[wo.id] === 'loading'}
+                            className="text-xs px-2 py-0.5 rounded transition-all"
+                            title="Clone this MFG WO into a new WO (Sections 1–3 copied, new number, today's date)"
+                            style={{
+                              background: repeatState[wo.id] === 'done' ? 'hsl(var(--success, 142 71% 45%) / 0.1)' :
+                                          repeatState[wo.id] === 'error' ? 'hsl(var(--destructive) / 0.12)' :
+                                          'hsl(var(--secondary) / 0.1)',
+                              color: repeatState[wo.id] === 'done' ? 'hsl(var(--success, 142 71% 45%))' :
+                                     repeatState[wo.id] === 'error' ? 'hsl(var(--destructive))' :
+                                     'hsl(var(--secondary))',
+                              border: `1px solid ${
+                                repeatState[wo.id] === 'done' ? 'hsl(var(--success, 142 71% 45%) / 0.3)' :
+                                repeatState[wo.id] === 'error' ? 'hsl(var(--destructive) / 0.4)' :
+                                'hsl(var(--secondary) / 0.3)'}`,
+                              opacity: repeatState[wo.id] === 'loading' ? 0.6 : 1,
+                            }}
+                          >
+                            {repeatState[wo.id] === 'done' ? '✓ Repeated' :
+                             repeatState[wo.id] === 'loading' ? 'Cloning…' :
+                             repeatState[wo.id] === 'error' ? '✕ Failed' :
+                             '↺ Repeat WO'}
+                          </button>
+                        )}
+                      </div>
+                    ) : wo.woType === 'mfg' && wo.woStatus === 'RELEASED' ? (
+                      <div className="flex flex-col items-end gap-1">
+                        <span
+                          className="text-xs px-2 py-0.5 rounded"
+                          style={{ background: 'hsl(var(--secondary) / 0.12)', color: 'hsl(var(--secondary))', border: '1px solid hsl(var(--secondary) / 0.3)' }}
+                        >
+                          ✓ Released
+                        </span>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); void handleRepeat(wo); }}
+                          disabled={repeatState[wo.id] === 'loading'}
+                          className="text-xs px-2 py-0.5 rounded transition-all"
+                          title="Clone this MFG WO into a new WO (Sections 1–3 copied, new number, today's date)"
+                          style={{
+                            background: repeatState[wo.id] === 'done' ? 'hsl(var(--success, 142 71% 45%) / 0.1)' :
+                                        repeatState[wo.id] === 'error' ? 'hsl(var(--destructive) / 0.12)' :
+                                        'hsl(var(--secondary) / 0.1)',
+                            color: repeatState[wo.id] === 'done' ? 'hsl(var(--success, 142 71% 45%))' :
+                                   repeatState[wo.id] === 'error' ? 'hsl(var(--destructive))' :
+                                   'hsl(var(--secondary))',
+                            border: `1px solid ${
+                              repeatState[wo.id] === 'done' ? 'hsl(var(--success, 142 71% 45%) / 0.3)' :
+                              repeatState[wo.id] === 'error' ? 'hsl(var(--destructive) / 0.4)' :
+                              'hsl(var(--secondary) / 0.3)'}`,
+                            opacity: repeatState[wo.id] === 'loading' ? 0.6 : 1,
+                          }}
+                        >
+                          {repeatState[wo.id] === 'done' ? '✓ Repeated' :
+                           repeatState[wo.id] === 'loading' ? 'Cloning…' :
+                           repeatState[wo.id] === 'error' ? '✕ Failed' :
+                           '↺ Repeat WO'}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={(e) => {e.stopPropagation();void handleAddToTrackers(wo);}}
+                        disabled={addState[wo.id] === 'loading' || addState[wo.id] === 'done'}
+                        className="text-xs px-2 py-0.5 rounded transition-all"
+                        title="Sync this WO number into the WO Tracker and QA Tracker"
+                        style={{
+                          background: addState[wo.id] === 'done' ?
+                          'hsl(var(--muted) / 0.5)' :
+                          addState[wo.id] === 'error' ?
+                          'hsl(var(--destructive) / 0.12)' :
+                          'hsl(var(--primary) / 0.1)',
+                          color: addState[wo.id] === 'done' ?
+                          'hsl(var(--muted-foreground))' :
+                          addState[wo.id] === 'error' ?
+                          'hsl(var(--destructive))' :
+                          'hsl(var(--primary))',
+                          border: `1px solid ${
+                          addState[wo.id] === 'done' ?
+                          'hsl(var(--border) / 0.3)' :
+                          addState[wo.id] === 'error' ?
+                          'hsl(var(--destructive) / 0.4)' :
+                          'hsl(var(--primary) / 0.3)'}`,
+                          opacity: addState[wo.id] === 'loading' ? 0.6 : 1
+                        }}
+                      >
+                        {addState[wo.id] === 'done' ? '✓ In Trackers' :
+                         addState[wo.id] === 'loading' ? 'Adding…' :
+                         addState[wo.id] === 'error' ? '✕ Failed' :
+                         '+ Trackers'}
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
             </button>

@@ -16,14 +16,42 @@ import { eq, gte, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { desc } from 'drizzle-orm';
 
+/**
+ * Return midnight of a given date in America/Phoenix (UTC-7, no DST).
+ * Uses the Intl offset trick — no external library needed.
+ */
+function phoenixMidnight(date: Date): Date {
+  // Get the calendar date string in Phoenix time (YYYY-MM-DD)
+  const phxDateStr = date.toLocaleDateString('en-CA', { timeZone: 'America/Phoenix' });
+  const [year, month, day] = phxDateStr.split('-').map(Number);
+  // Phoenix is always UTC-7 (no DST), so midnight Phoenix = 07:00 UTC
+  return new Date(Date.UTC(year, month - 1, day, 7, 0, 0, 0));
+}
+
 function periodStart(period: string): Date | null {
   const now = new Date();
   switch (period) {
-    case 'daily':       { const d = new Date(now); d.setHours(0,0,0,0); return d; }
-    case 'weekly':      { const d = new Date(now); d.setDate(d.getDate() - 6); d.setHours(0,0,0,0); return d; }
-    case 'cum-monthly': { return new Date(now.getFullYear(), now.getMonth(), 1); }
-    case 'cum-yearly':  { return new Date(now.getFullYear(), 0, 1); }
-    default:            return null;
+    case 'daily': {
+      return phoenixMidnight(now);
+    }
+    case 'weekly': {
+      // 6 days ago at Phoenix midnight
+      const sixDaysAgo = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000);
+      return phoenixMidnight(sixDaysAgo);
+    }
+    case 'cum-monthly': {
+      // First day of current month at Phoenix midnight
+      const phxDateStr = now.toLocaleDateString('en-CA', { timeZone: 'America/Phoenix' });
+      const [year, month] = phxDateStr.split('-').map(Number);
+      return new Date(Date.UTC(year, month - 1, 1, 7, 0, 0, 0));
+    }
+    case 'cum-yearly': {
+      // Jan 1 of current year at Phoenix midnight
+      const phxDateStr = now.toLocaleDateString('en-CA', { timeZone: 'America/Phoenix' });
+      const [year] = phxDateStr.split('-').map(Number);
+      return new Date(Date.UTC(year, 0, 1, 7, 0, 0, 0));
+    }
+    default: return null;
   }
 }
 

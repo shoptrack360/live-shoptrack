@@ -36,7 +36,7 @@ import {
   stockroomMovement,
   inventoryTracker,
 } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, desc } from 'drizzle-orm';
 import { sendEmail } from '../../../email.js';
 import { getSecret } from '#airo/secrets';
 
@@ -62,7 +62,6 @@ function rowsToCsv(rows: Record<string, unknown>[]): string {
   const headers = Object.keys(rows[0]);
   const lines = [
     headers.join(','),
-    // eslint-disable-next-line security/detect-object-injection
     ...rows.map(row => headers.map(h => escapeCell(row[h])).join(',')),
   ];
   return lines.join('\n');
@@ -81,68 +80,68 @@ function makeTrackers(tenantId: number): TrackerTable[] {
     {
       label: 'Task Timesheets',
       filename: 'task-timesheets.csv',
-      fetch: (tid) => db.select().from(taskTimesheets).where(eq(taskTimesheets.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(taskTimesheets).where(eq(taskTimesheets.tenantId, tid)).orderBy(desc(taskTimesheets.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'Work Orders',
       filename: 'work-orders.csv',
-      fetch: (tid) => db.select().from(workOrders).where(eq(workOrders.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(workOrders).where(eq(workOrders.tenantId, tid)).orderBy(desc(workOrders.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'QA Inspections',
       filename: 'qa-inspections.csv',
-      fetch: (tid) => db.select().from(qaInspections).where(eq(qaInspections.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(qaInspections).where(eq(qaInspections.tenantId, tid)).orderBy(desc(qaInspections.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'QA Task Approvals',
       filename: 'qa-task-approvals.csv',
-      fetch: (tid) => db.select().from(qaTaskApprovals).where(eq(qaTaskApprovals.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(qaTaskApprovals).where(eq(qaTaskApprovals.tenantId, tid)).orderBy(desc(qaTaskApprovals.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'NCR Log',
       filename: 'ncr-log.csv',
-      fetch: (tid) => db.select().from(ncrLog).where(eq(ncrLog.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(ncrLog).where(eq(ncrLog.tenantId, tid)).orderBy(desc(ncrLog.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'NCR Workflow',
       filename: 'ncr-workflow.csv',
-      fetch: (tid) => db.select().from(ncrWorkflow).where(eq(ncrWorkflow.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(ncrWorkflow).where(eq(ncrWorkflow.tenantId, tid)).orderBy(desc(ncrWorkflow.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'Rec NCR Forms',
       filename: 'rec-ncr-forms.csv',
-      fetch: (tid) => db.select().from(recNcrForms).where(eq(recNcrForms.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(recNcrForms).where(eq(recNcrForms.tenantId, tid)).orderBy(desc(recNcrForms.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'Receiving Inspection',
       filename: 'receiving-inspection.csv',
-      fetch: (tid) => db.select().from(receivingInspection).where(eq(receivingInspection.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(receivingInspection).where(eq(receivingInspection.tenantId, tid)).orderBy(desc(receivingInspection.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'Tooling Certifications',
       filename: 'tooling-certifications.csv',
-      fetch: (tid) => db.select().from(toolingCertifications).where(eq(toolingCertifications.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(toolingCertifications).where(eq(toolingCertifications.tenantId, tid)).orderBy(desc(toolingCertifications.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'Employee Training',
       filename: 'employee-training.csv',
-      fetch: (tid) => db.select().from(employeeTraining).where(eq(employeeTraining.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(employeeTraining).where(eq(employeeTraining.tenantId, tid)).orderBy(desc(employeeTraining.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'Task Planning',
       filename: 'task-planning.csv',
-      fetch: (tid) => db.select().from(taskPlanning).where(eq(taskPlanning.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(taskPlanning).where(eq(taskPlanning.tenantId, tid)).orderBy(desc(taskPlanning.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'Stockroom Movement',
       filename: 'stockroom-movement.csv',
-      fetch: (tid) => db.select().from(stockroomMovement).where(eq(stockroomMovement.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+      fetch: (tid) => db.select().from(stockroomMovement).where(eq(stockroomMovement.tenantId, tid)).orderBy(desc(stockroomMovement.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'Inventory Tracker',
       filename: 'inventory-tracker.csv',
       // inventory_tracker has no tenant_id — export full table; scoped via aircraft S/N join in live queries
-      fetch: (_tid) => db.select().from(inventoryTracker) as Promise<Record<string, unknown>[]>,
+      fetch: (_tid) => db.select().from(inventoryTracker).orderBy(desc(inventoryTracker.id)) as Promise<Record<string, unknown>[]>,
     },
   ];
 }
@@ -190,7 +189,7 @@ export interface ExportResult {
 
 export async function runNightlyExport(): Promise<ExportResult[]> {
   const allTenants = await db.select({ id: tenants.id, name: tenants.name, active: tenants.active, qa_email: tenants.qaEmail }).from(tenants);
-  const activeTenants = allTenants.filter(t => t.active);
+  const activeTenants = allTenants.filter(t => t.active && !/live.?demo/i.test(t.name ?? ''));
 
   const results: ExportResult[] = [];
 
@@ -282,7 +281,6 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
         let s = '';
         for (let i = 0; i < raw.length; i++) {
           const c = raw.charCodeAt(i);
-          // eslint-disable-next-line security/detect-object-injection
           if (c !== 13 && c !== 10 && c !== 9) s += raw[i];
         }
         return s.trim();

@@ -17,7 +17,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { WoTemplate, WoSession, TrackerData, WoTrackerRow, QaInspRow, MfgDrawingItem, MfgToolingItem } from './types';
 import {
-  WO_STEP_ROLE_GATES, WO_STEP_LABELS, WO_STEP_ROLE_LABELS, MFG_STEP_LABELS,
+  WO_STEP_ROLE_GATES, WO_STEP_LABELS, MFG_STEP_LABELS,
   woStatusLabel, woStatusColor, formatDT, formatDateMMDDYYYY,
 } from './types';
 import { openWoPrintView } from './WoTemplatePrintView';
@@ -33,31 +33,20 @@ interface ListItem      { seq: number; description: string; }
 interface PartItem      { seq: number; partNumber: string; description: string; quantity: string; }
 interface StepExecution { seq: number; description: string; techNotes: string; techStamp: string; qaStamp: string; }
 
-// ── Colour helpers ────────────────────────────────────────────────────────────
-function stepActiveColor(step: number): string {
-  if (step === 1) return 'hsl(var(--portal-status-red, 0 72% 51%))';
-  if (step <= 3)  return 'hsl(var(--portal-status-amber, 38 92% 50%))';
-  if (step === 4) return 'hsl(var(--info, 210 100% 56%))';
-  if (step <= 6)  return 'hsl(var(--primary))';
-  return 'hsl(var(--success, 142 71% 45%))';
-}
-function stepSignedColor(step: number): string {
-  if (step >= 6) return 'hsl(var(--success, 142 71% 45%))';
-  if (step === 5) return 'hsl(var(--info, 210 100% 56%))';
-  return 'hsl(var(--muted-foreground))';
-}
+
 
 // ── Shared input styles ───────────────────────────────────────────────────────
 function inputStyle(locked: boolean): React.CSSProperties {
   return {
-    background: locked ? 'hsl(var(--muted) / 0.5)' : 'hsl(var(--background))',
-    border: '1px solid hsl(var(--border) / 0.4)',
+    background: locked ? 'hsl(var(--muted) / 0.4)' : 'hsl(var(--background))',
+    border: '1px solid hsl(var(--border) / 0.35)',
     color: 'hsl(var(--foreground))',
     borderRadius: '4px',
-    padding: '6px 10px',
+    padding: '7px 10px',
     fontSize: '13px',
     width: '100%',
     outline: 'none',
+    fontFamily: 'inherit',
   };
 }
 function textareaStyle(locked: boolean): React.CSSProperties {
@@ -67,35 +56,65 @@ function textareaStyle(locked: boolean): React.CSSProperties {
 // ── Sub-components (defined at module scope — never inside render) ─────────────
 
 function SectionHeader({
-  step, label, roleLabel, signed, signedBy, signedAt, color,
+  step, label, signed, signedBy, signedAt, open, onToggle,
 }: {
-  step: number; label: string; roleLabel: string;
-  signed: boolean; signedBy: string | null; signedAt: string | null; color: string;
+  step: number; label: string;
+  signed: boolean; signedBy: string | null; signedAt: string | null;
+  open: boolean; onToggle: () => void;
 }) {
   return (
-    <div
-      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 rounded-t-lg"
-      style={{ background: color }}
+    <button
+      type="button"
+      onClick={onToggle}
+      className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left"
+      style={{
+        background: 'hsl(var(--card))',
+        borderBottom: open ? '1px solid hsl(var(--border) / 0.25)' : 'none',
+        cursor: 'pointer',
+      }}
     >
-      <div className="flex items-center gap-2 min-w-0">
-        <span className="text-white font-bold text-sm shrink-0">Section {step}</span>
-        <span className="text-white text-sm opacity-90 truncate">— {label}</span>
-        <span className="text-white text-xs opacity-70 hidden sm:inline shrink-0">({roleLabel})</span>
+      <div className="flex items-center gap-3 min-w-0">
+        <span
+          className="text-xs font-bold tracking-widest uppercase shrink-0"
+          style={{ color: 'hsl(var(--primary))' }}
+        >
+          Section {step} — {label}
+        </span>
+        {signed && signedBy && (
+          <span
+            className="text-xs font-semibold hidden sm:inline shrink-0"
+            style={{ color: 'hsl(var(--success, 142 71% 45%))' }}
+          >
+            ✓ {signedBy}
+            {signedAt && (
+              <span className="font-normal ml-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {formatDT(signedAt)}
+              </span>
+            )}
+          </span>
+        )}
       </div>
-      {signed && (
-        <div className="text-white text-xs opacity-90 flex items-center gap-1.5 shrink-0">
-          <span className="font-semibold">✓ {signedBy}</span>
-          <span className="opacity-70 hidden sm:inline">{formatDT(signedAt)}</span>
-        </div>
-      )}
-    </div>
+      <span
+        className="text-xs shrink-0 transition-transform duration-200"
+        style={{
+          color: 'hsl(var(--muted-foreground))',
+          transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
+          display: 'inline-block',
+        }}
+      >
+        ▾
+      </span>
+    </button>
   );
 }
 
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-xs font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+      <label
+        className="text-[10px] font-bold tracking-widest uppercase"
+        style={{ color: 'hsl(var(--primary))' }}
+      >
         {label}
       </label>
       {children}
@@ -747,31 +766,12 @@ function PartsEditor({
 
 // ── Step 4: per-step execution rows ──────────────────────────────────────────
 function StepExecutionRows({
-  plannedSteps, executions, onChange, locked, trackerRows, qaRows, sessionStamp,
+  plannedSteps, trackerRows, qaRows,
 }: {
   plannedSteps: PlannedStep[];
-  executions: StepExecution[];
-  onChange: (execs: StepExecution[]) => void;
-  locked: boolean;
   trackerRows: WoTrackerRow[];
   qaRows: QaInspRow[];
-  sessionStamp: string;
 }) {
-  function getExec(seq: number): StepExecution {
-    return executions.find(e => e.seq === seq) ?? {
-      seq,
-      description: plannedSteps.find(p => p.seq === seq)?.description ?? '',
-      techNotes: '',
-      techStamp: sessionStamp,
-      qaStamp: '',
-    };
-  }
-  function updateExec(seq: number, patch: Partial<StepExecution>) {
-    const existing = getExec(seq);
-    const updated = { ...existing, ...patch };
-    const rest = executions.filter(e => e.seq !== seq);
-    onChange([...rest, updated].sort((a, b) => a.seq - b.seq));
-  }
   function trackerForStep(seq: number): WoTrackerRow | undefined {
     return trackerRows.find(r => r.stepNumber === String(seq) || r.stepNumber === `Step ${seq}`);
   }
@@ -780,87 +780,74 @@ function StepExecutionRows({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {plannedSteps.map(ps => {
-        const exec = getExec(ps.seq);
         const tracker = trackerForStep(ps.seq);
         const qa = qaForStep(ps.seq);
         const qaResult = qa?.result ?? (tracker?.qaStatus === 'APPROVED' ? 'APPROVED' : tracker?.qaStatus === 'REJECTED' ? 'REJECTED' : null);
-        const qaStampVal = qa?.inspectorStamp ?? exec.qaStamp ?? '';
-        const techStampVal = tracker?.stampNumber ?? exec.techStamp ?? sessionStamp;
+        const qaStampVal = qa?.inspectorStamp ?? '—';
+        const techStampVal = tracker?.stampNumber ?? '—';
+        const isComplete = tracker?.status === 'COMPLETED';
 
         return (
           <div key={ps.seq} className="rounded-lg overflow-hidden" style={{ border: '1px solid hsl(var(--border) / 0.3)' }}>
+            {/* Step header — procedure instruction (read-only) */}
             <div className="px-3 py-2 flex items-center gap-2" style={{ background: 'hsl(var(--muted) / 0.5)' }}>
               <span
-                className="text-xs font-bold font-mono px-2 py-0.5 rounded"
+                className="text-xs font-bold font-mono px-2 py-0.5 rounded shrink-0"
                 style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}
               >
                 Step {ps.seq}
               </span>
-              <span className="text-sm font-medium" style={{ color: 'hsl(var(--foreground))' }}>
+              <span className="text-sm font-medium flex-1" style={{ color: 'hsl(var(--foreground))' }}>
                 {ps.description || '—'}
               </span>
-              {tracker && (
-                <span
-                  className="ml-auto text-xs px-2 py-0.5 rounded-full font-semibold shrink-0"
-                  style={{
-                    background: tracker.status === 'COMPLETED' ? 'hsl(var(--success, 142 71% 45%) / 0.15)' : 'hsl(var(--muted))',
-                    color: tracker.status === 'COMPLETED' ? 'hsl(var(--success, 142 71% 45%))' : 'hsl(var(--muted-foreground))',
-                  }}
-                >
-                  {tracker.status}
-                </span>
-              )}
+              <span
+                className="text-xs px-2 py-0.5 rounded-full font-semibold shrink-0"
+                style={{
+                  background: isComplete ? 'hsl(var(--success, 142 71% 45%) / 0.15)' : 'hsl(var(--muted))',
+                  color: isComplete ? 'hsl(var(--success, 142 71% 45%))' : 'hsl(var(--muted-foreground))',
+                }}
+              >
+                {isComplete ? 'COMPLETED' : 'PENDING'}
+              </span>
             </div>
-            <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="sm:col-span-2">
-                <FieldRow label="Tech Notes / Work Performed">
-                  {locked ? (
-                    <ReadonlyField value={exec.techNotes} />
-                  ) : (
-                    <DraftTextarea
-                      value={exec.techNotes}
-                      onCommit={v => updateExec(ps.seq, { techNotes: v })}
-                      placeholder="Describe work performed for this step…"
-                      style={{ ...textareaStyle(false), minHeight: '60px' }}
-                    />
-                  )}
-                </FieldRow>
-              </div>
-              <FieldRow label="Tech Stamp #">
+            {/* Stamp record — synced from WO Tracker & QA Tracker */}
+            <div className="px-3 py-2 grid grid-cols-2 gap-3">
+              <div>
+                <div className="text-[10px] font-semibold mb-1 uppercase tracking-wide" style={{ color: 'hsl(var(--muted-foreground))' }}>Tech Stamp</div>
                 <div
-                  className="rounded px-3 py-2 text-sm flex items-center gap-2"
-                  style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.2)', color: 'hsl(var(--foreground))', minHeight: '36px' }}
+                  className="rounded px-3 py-1.5 text-sm flex items-center gap-2"
+                  style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.2)', color: 'hsl(var(--foreground))' }}
                 >
-                  <span>{techStampVal || '—'}</span>
+                  <span className="font-mono">{techStampVal}</span>
                   {tracker && (
                     <span className="text-xs ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      from tracker · {tracker.name}
+                      {tracker.name}
                     </span>
                   )}
                 </div>
-              </FieldRow>
-              <FieldRow label="QA Stamp #">
+              </div>
+              <div>
+                <div className="text-[10px] font-semibold mb-1 uppercase tracking-wide" style={{ color: 'hsl(var(--muted-foreground))' }}>QA Stamp</div>
                 <div
-                  className="rounded px-3 py-2 text-sm flex items-center gap-2"
+                  className="rounded px-3 py-1.5 text-sm flex items-center gap-2"
                   style={{
                     background: qaResult === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%) / 0.1)' : qaResult === 'REJECTED' ? 'hsl(var(--destructive) / 0.08)' : 'hsl(var(--muted) / 0.5)',
                     border: `1px solid ${qaResult === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%) / 0.3)' : qaResult === 'REJECTED' ? 'hsl(var(--destructive) / 0.3)' : 'hsl(var(--border) / 0.2)'}`,
                     color: 'hsl(var(--foreground))',
-                    minHeight: '36px',
                   }}
                 >
-                  <span>{qaStampVal || '—'}</span>
+                  <span className="font-mono">{qaStampVal}</span>
                   {qaResult ? (
                     <span className="ml-auto text-xs font-bold" style={{ color: qaResult === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%))' : 'hsl(var(--destructive))' }}>
                       {qaResult}
                     </span>
                   ) : (
-                    <span className="ml-auto text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>Pending QA</span>
+                    <span className="ml-auto text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>Pending</span>
                   )}
                 </div>
-              </FieldRow>
+              </div>
             </div>
           </div>
         );
@@ -933,36 +920,38 @@ function WoSection({
 }) {
   const signed = stepSigned(step);
   const active = wo.currentStep === step;
-  let color: string;
-  if (signed) color = stepSignedColor(step);
-  else if (active) color = stepActiveColor(step);
-  else color = 'hsl(var(--muted))';
+  // Auto-open: active section or signed section; collapsed otherwise
+  const [open, setOpen] = useState(signed || active);
 
   const signedBy = (wo as unknown as Record<string, string | null>)[`step${step}SignedBy`];
   const signedAt = (wo as unknown as Record<string, string | null>)[`step${step}SignedAt`];
 
   return (
     <div
-      className="rounded-lg mb-4 overflow-hidden"
+      className="rounded-lg mb-3 overflow-hidden"
       style={{
-        border: active ? `1px solid ${color}` : '1px solid hsl(var(--border) / 0.2)',
-        opacity: !signed && !active ? 0.55 : 1,
+        border: active
+          ? `1px solid hsl(var(--primary) / 0.5)`
+          : signed
+          ? '1px solid hsl(var(--border) / 0.3)'
+          : '1px solid hsl(var(--border) / 0.18)',
+        opacity: !signed && !active ? 0.65 : 1,
       }}
     >
       <SectionHeader
         step={step}
-        // eslint-disable-next-line security/detect-object-injection
         label={stepLabels[step] ?? `Section ${step}`}
-        // eslint-disable-next-line security/detect-object-injection
-        roleLabel={WO_STEP_ROLE_LABELS[step] ?? ''}
         signed={signed}
         signedBy={signedBy ?? null}
         signedAt={signedAt ?? null}
-        color={signed ? stepSignedColor(step) : color}
+        open={open}
+        onToggle={() => setOpen(o => !o)}
       />
-      <div className="p-4" style={{ background: 'hsl(var(--card))' }}>
-        {children}
-      </div>
+      {open && (
+        <div className="p-4" style={{ background: 'hsl(var(--card))' }}>
+          {children}
+        </div>
+      )}
     </div>
   );
 }
@@ -970,6 +959,7 @@ function WoSection({
 export default function WoWorkflow({ wo, session, onRefresh }: Props) {
   const isClosed = wo.woStatus === 'CLOSED';
   const isMfg = wo.woType === 'mfg';
+  const isReleased = ['RELEASED', 'CLOSED'].includes(wo.woStatus ?? '');
   const stepLabels = isMfg ? MFG_STEP_LABELS : WO_STEP_LABELS;
   const totalSections = isMfg ? 6 : 7;
 
@@ -978,6 +968,8 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
   const [signError, setSignError] = useState('');
   const [confirmStep, setConfirmStep] = useState<number | null>(null);
   const [trackerData, setTrackerData] = useState<TrackerData>({ trackerRows: [], qaRows: [] });
+  const [releasing, setReleasing] = useState(false);
+  const [releaseError, setReleaseError] = useState('');
 
   const plannedSteps: PlannedStep[] = (() => {
     try { return JSON.parse(wo.plannedSteps ?? '[]') as PlannedStep[]; } catch { return []; }
@@ -996,14 +988,12 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
   useEffect(() => { void loadTrackerData(); }, [loadTrackerData]);
 
   function d(key: string, fallback?: string | null): string {
-    // eslint-disable-next-line security/detect-object-injection
     return draft[key] ?? (wo as unknown as Record<string, string>)[key] ?? fallback ?? '';
   }
   function set(key: string, val: string) { setDraft(prev => ({ ...prev, [key]: val })); }
 
   function canSign(step: number): boolean {
     if (wo.currentStep !== step) return false;
-    // eslint-disable-next-line security/detect-object-injection
     return (WO_STEP_ROLE_GATES[step] ?? []).includes(session.role);
   }
   function stepSigned(step: number): boolean {
@@ -1015,7 +1005,6 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
     setSignError('');
     try {
       const fields: Record<string, unknown> = {};
-      // eslint-disable-next-line security/detect-object-injection
       Object.entries(draft).forEach(([k, v]) => { if (v !== undefined) fields[k] = v; });
 
       const res = await fetch(`/api/wo-template/${wo.id}/sign`, {
@@ -1037,6 +1026,26 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       setSignError('Network error');
     } finally {
       setSigning(false);
+    }
+  }
+
+  async function handleRelease() {
+    setReleasing(true);
+    setReleaseError('');
+    try {
+      const res = await fetch(`/api/wo-template/${wo.id}/release`, { method: 'PATCH' });
+      if (!res.ok) {
+        const data = await res.json() as { error?: string };
+        setReleaseError(data.error ?? 'Release failed');
+        return;
+      }
+      const refreshRes = await fetch(`/api/wo-template?id=${wo.id}`);
+      const updated = await refreshRes.json() as WoTemplate;
+      onRefresh(updated);
+    } catch {
+      setReleaseError('Network error');
+    } finally {
+      setReleasing(false);
     }
   }
 
@@ -1101,6 +1110,16 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
           >
             {woStatusLabel(wo.woStatus)}
           </span>
+          {/* Persistent print button — visible any time after Section 3 is signed */}
+          {stepSigned(3) && (
+            <button
+              onClick={() => openWoPrintView(wo, 'step3')}
+              className="text-xs px-3 py-1 rounded font-semibold flex items-center gap-1.5"
+              style={{ background: 'hsl(var(--muted) / 0.4)', border: '1px solid hsl(var(--border) / 0.35)', color: 'hsl(var(--foreground))' }}
+            >
+              🖨 Sec 1–3
+            </button>
+          )}
         </div>
       </div>
 
@@ -1349,8 +1368,67 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
         )}
       </WoSection>
 
-      {/* ── Section 4 — Tech Execution (shared) ───────────────────────────── */}
-      <WoSection step={4} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
+      {/* ── MFG: Status panel shown after Section 3 is signed ─────────────── */}
+      {isMfg && stepSigned(3) && (
+        <div className="rounded-lg p-4 mb-4" style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border) / 0.2)' }}>
+          {/* Release gate — shown until WO is RELEASED */}
+          {!isReleased ? (
+            <>
+              <div className="text-xs font-semibold mb-2 uppercase tracking-wide" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Planning Package Complete — Awaiting Release
+              </div>
+              <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Sections 1–3 are signed and locked. Release this WO to publish it to the WO Tracker and QA Tracker so techs and QA can begin execution.
+              </p>
+              {['admin', 'manufacturing_engineer', 'owner', 'system'].includes(session.role) ? (
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleRelease()}
+                    disabled={releasing}
+                    className="self-start px-5 py-2 rounded text-xs font-semibold tracking-wide uppercase transition-all"
+                    style={{
+                      background: releasing ? 'hsl(var(--secondary) / 0.4)' : 'hsl(var(--secondary))',
+                      color: 'hsl(var(--secondary-foreground))',
+                      border: 'none',
+                      cursor: releasing ? 'default' : 'pointer',
+                    }}
+                  >
+                    {releasing ? 'Releasing…' : '⬆ Release WO to Trackers'}
+                  </button>
+                  {releaseError && (
+                    <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>{releaseError}</p>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs italic" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Awaiting release by a Planner or Admin.
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2 mb-2">
+                <span
+                  className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                  style={{ background: 'hsl(var(--secondary) / 0.15)', color: 'hsl(var(--secondary))', border: '1px solid hsl(var(--secondary) / 0.3)' }}
+                >
+                  ✓ RELEASED
+                </span>
+                <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Execution in Progress
+                </span>
+              </div>
+              <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Techs stamp steps in the WO Tracker module; QA stamps in the QA Tracker module. Stamps sync to the printed traveler automatically.
+              </p>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ── Section 4 — Tech Execution (MRO only — MFG uses WO Tracker) ──── */}
+      {!isMfg && <WoSection step={4} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
         {plannedSteps.length === 0 ? (
           <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
             No planned steps defined in Section 2. Complete Section 2 first.
@@ -1358,24 +1436,21 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
         ) : (
           <>
             <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              Complete each planned work step. Tech and QA stamps are pulled from the WO Tracker automatically when available.
+              Read-only execution record. Techs stamp each step in the <strong>WO Tracker</strong>; QA stamps in the <strong>QA Tracker</strong>. Stamps sync here automatically.
             </p>
+
             <StepExecutionRows
               plannedSteps={plannedSteps}
-              executions={stepExecutions}
-              onChange={execs => set('stepExecutions', JSON.stringify(execs))}
-              locked={stepSigned(4)}
               trackerRows={trackerData.trackerRows}
               qaRows={trackerData.qaRows}
-              sessionStamp={session.stampNumber ?? ''}
             />
           </>
         )}
         <SignButton step={4} canSign={canSign(4)} {...signProps} />
-      </WoSection>
+      </WoSection>}
 
-      {/* ── Section 5 — QA Inspection #1 (shared) ─────────────────────────── */}
-      <WoSection step={5} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
+      {/* ── Section 5 — QA Inspection #1 (MRO only — MFG uses QA Tracker) ── */}
+      {!isMfg && <WoSection step={5} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
         <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
           QA results per planned step are pulled from the WO Tracker. Review each step result before signing.
         </p>
@@ -1401,7 +1476,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
             )}
           </FieldRow>
           <FieldRow label="QA Stamp #">
-            <ReadonlyField value={stepSigned(5) ? wo.qa1Stamp : (session.stampNumber ?? null)} />
+            <ReadonlyField value={stepSigned(5) ? wo.qa1Stamp : (session.stampNumber || session.username || null)} />
           </FieldRow>
         </div>
         <FieldRow label="Inspection Notes">
@@ -1427,10 +1502,10 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
             🖨 Print / View (QA1 Signed)
           </button>
         )}
-      </WoSection>
+      </WoSection>}
 
-      {/* ── Section 6 — QA Final Sign-Off (shared) ────────────────────────── */}
-      <WoSection step={6} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
+      {/* ── Section 6 — QA Final Sign-Off (MRO only — MFG uses QA Tracker) ── */}
+      {!isMfg && <WoSection step={6} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <FieldRow label="Final Result">
             {stepSigned(6) ? (
@@ -1448,7 +1523,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
             )}
           </FieldRow>
           <FieldRow label="QA Final Stamp #">
-            <ReadonlyField value={stepSigned(6) ? wo.qaFinalStamp : (session.stampNumber ?? null)} />
+            <ReadonlyField value={stepSigned(6) ? wo.qaFinalStamp : (session.stampNumber || session.username || null)} />
           </FieldRow>
         </div>
         <FieldRow label="Final QA Notes">
@@ -1491,14 +1566,35 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
             </button>
           </div>
         )}
-      </WoSection>
+      </WoSection>}
+
+      {/* ── MFG: Full document print block — shown when WO is CLOSED ─────── */}
+      {isMfg && isClosed && (
+        <div className="rounded-lg p-4 mb-4" style={{ background: 'hsl(var(--success, 142 71% 45%) / 0.08)', border: '1px solid hsl(var(--success, 142 71% 45%) / 0.25)' }}>
+          <div className="flex flex-wrap items-center gap-3">
+            <div
+              className="rounded px-3 py-2 text-xs font-semibold flex-1"
+              style={{ background: 'hsl(var(--success, 142 71% 45%) / 0.12)', color: 'hsl(var(--success, 142 71% 45%))', border: '1px solid hsl(var(--success, 142 71% 45%) / 0.3)' }}
+            >
+              ✓ Manufacturing WO CLOSED — all sections complete
+            </div>
+            <button
+              onClick={() => openWoPrintView(wo, 'step6')}
+              className="text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5 shrink-0"
+              style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))' }}
+            >
+              🖨 Print / View Full Document
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── Section 7 — Supervisor Close-Out (MRO only) ───────────────────── */}
       {!isMfg && (
         <WoSection step={7} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
           <div className="mb-3">
             <FieldRow label="Supervisor Stamp #">
-              <ReadonlyField value={stepSigned(7) ? wo.supervisorStamp : (session.stampNumber ?? null)} />
+              <ReadonlyField value={stepSigned(7) ? wo.supervisorStamp : (session.stampNumber || session.username || null)} />
             </FieldRow>
           </div>
           <FieldRow label="Close-Out Notes">

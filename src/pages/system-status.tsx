@@ -138,7 +138,7 @@ function SystemStatusGate({ onUnlock }: { onUnlock: () => void }) {
 
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
             onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
@@ -230,7 +230,7 @@ export default function SystemStatusPage() {
                 <div className="flex items-center gap-2 mb-4">
                   <button
                     type="button"
-                    onClick={() => navigate(-1)}
+                    onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
                     className="text-[11px] font-mono px-2 py-1 rounded transition-colors"
                     style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
                     onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--border))'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
@@ -837,7 +837,7 @@ export default function SystemStatusPage() {
               </p>
               <button
                 type="button"
-                onClick={() => navigate(-1)}
+                onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
                 className="inline-block px-6 py-2.5 rounded-lg text-sm font-bold transition-opacity"
                 style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
                 onMouseEnter={e => { e.currentTarget.style.opacity = '0.88'; }}

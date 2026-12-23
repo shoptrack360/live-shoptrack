@@ -1,8 +1,9 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { ncrWorkflow } from '../../../db/schema.js';
+import { ncrWorkflow, aircraft } from '../../../db/schema.js';
 import { desc, and, eq, sql, SQL } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { getPeriodRange } from '../../../lib/periodRange.js';
 
 const STEP_LABELS: Record<number, string> = {
   1: 'Step 1 — Description',
@@ -16,7 +17,10 @@ const STEP_LABELS: Record<number, string> = {
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { sn, dateFrom, dateTo } = req.query as Record<string, string | undefined>;
+    const { sn, period, dateFrom, dateTo } = req.query as Record<string, string | undefined>;
+    const periodRange = period ? getPeriodRange(period) : null;
+    const resolvedFrom = periodRange ? periodRange.from.toISOString() : dateFrom;
+    const resolvedTo   = periodRange ? periodRange.to.toISOString()   : dateTo;
     const snList: string[] = sn ? sn.split(',').map((v) => v.trim()).filter(Boolean) : [];
 
     // ── Base conditions (no S/N filter) — used for uniqueSns ─────────────────
@@ -35,21 +39,33 @@ export default async function handler(req: Request, res: Response) {
       // Strip prefix from stored value for comparison
       conditions.push(sql`TRIM(REPLACE(REPLACE(${ncrWorkflow.aircraftSN}, 'S/N ', ''), 'S/N', '')) IN (${snPh})` as unknown as SQL);
     }
-    if (dateFrom) {
-      conditions.push(sql`${ncrWorkflow.createdAt} >= ${dateFrom}` as unknown as SQL);
+    if (resolvedFrom) {
+      conditions.push(sql`${ncrWorkflow.createdAt} >= ${resolvedFrom}` as unknown as SQL);
     }
-    if (dateTo) {
-      conditions.push(sql`${ncrWorkflow.createdAt} <= ${dateTo + ' 23:59:59'}` as unknown as SQL);
+    if (resolvedTo) {
+      conditions.push(sql`${ncrWorkflow.createdAt} <= ${resolvedTo}` as unknown as SQL);
     }
 
-    // ── Fetch all S/Ns (unfiltered by S/N, but scoped to tenant+source) ───────
-    const allSnRows = await db
-      .select({ aircraftSN: ncrWorkflow.aircraftSN })
-      .from(ncrWorkflow)
-      .where(and(...baseConditions));
+    // ── Fetch only S/Ns that have NCRs in ncr_workflow ─────────────────────
+    // Normalize stored values (strip "S/N " prefix) and join to aircraft registry
+    // so the dropdown only shows aircraft that actually have NCR records.
+    const registrySnRows = await db
+      .select({ serialNumber: aircraft.serialNumber })
+      .from(aircraft)
+      .where(
+        and(
+          eq(aircraft.tenantId, tenant.id),
+          sql`EXISTS (
+            SELECT 1 FROM ncr_workflow nw
+            WHERE nw.tenant_id = ${tenant.id}
+              AND nw.source = 'shop'
+              AND TRIM(REPLACE(REPLACE(nw.aircraft_sn, 'S/N ', ''), 'S/N', '')) = ${aircraft.serialNumber}
+          )`
+        )
+      );
 
     const uniqueSns = [...new Set(
-      allSnRows.map((r) => (r.aircraftSN ?? '').replace(/^S\/N\s*/i, '').trim()).filter(Boolean)
+      registrySnRows.map((r) => (r.serialNumber ?? '').trim()).filter(Boolean)
     )].sort();
 
     // ── Fetch filtered data rows ───────────────────────────────────────────────
@@ -103,7 +119,6 @@ export default async function handler(req: Request, res: Response) {
     const stepCounts: Record<string, number> = {};
     for (const r of openRows) {
       const label = STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`;
-      // eslint-disable-next-line security/detect-object-injection
       stepCounts[label] = (stepCounts[label] ?? 0) + 1;
     }
     const stepDistribution = Object.entries(stepCounts)
@@ -118,7 +133,6 @@ export default async function handler(req: Request, res: Response) {
     const severityCounts: Record<string, number> = {};
     for (const r of rows) {
       const sev = r.severity ?? 'Unknown';
-      // eslint-disable-next-line security/detect-object-injection
       severityCounts[sev] = (severityCounts[sev] ?? 0) + 1;
     }
 
@@ -158,12 +172,18 @@ export default async function handler(req: Request, res: Response) {
       createdAt:        r.createdAt,
     }));
 
+    // ── Unique NCR statuses from live data ───────────────────────────────────
+    const uniqueStatuses = [...new Set(
+      rows.map((r) => (r.ncrStatus ?? 'OPEN').toUpperCase()).filter(Boolean)
+    )].sort();
+
     res.json({
       kpis: { total, open, closed, critical, avgDaysOpen },
       stepDistribution,
       severityCounts,
       rows: tableRows,
       uniqueSns,
+      uniqueStatuses,
     });
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch NCR dashboard', message: String(error) });

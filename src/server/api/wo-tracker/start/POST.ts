@@ -47,8 +47,8 @@ export default async function handler(req: Request, res: Response) {
     // not tied to a specific aircraft (tooling, training, general shop tasks).
     // Hours without an S/N still save and appear in the log but are excluded
     // from the per-aircraft dashboard rollup by design.
-    // Admin/system/owner bypass stamp AND step requirements.
-    if (!name || (!stampNumber && !isAdminRole) || (!workOrderNumber && !isAdminRole)) {
+    // Stamp is required for ALL roles — no bypass (role-access.md: everyone has a stamp).
+    if (!name || !stampNumber || (!workOrderNumber && !isAdminRole)) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber' });
     }
     // Step is optional — WOs may have no defined steps. Use 'N/A' when omitted.
@@ -68,10 +68,8 @@ export default async function handler(req: Request, res: Response) {
       '7': ['qa', 'admin', 'system', 'owner'],
     };
 
-    // eslint-disable-next-line security/detect-object-injection
     if (resolvedStep !== 'N/A' && WO_STEP_ROLE_GATES[resolvedStep]) {
       const sessionRoleForGate = session?.role?.toLowerCase() ?? '';
-      // eslint-disable-next-line security/detect-object-injection
       if (!WO_STEP_ROLE_GATES[resolvedStep].includes(sessionRoleForGate)) {
         return res.status(403).json({
           error: `Role '${sessionRoleForGate}' is not permitted to start step ${resolvedStep}`,
@@ -81,10 +79,8 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── One active session rule ───────────────────────────────────────────────
-    // Admin/system/owner have no stamp — guard by name instead
-    const conflict = isAdminRole
-      ? null
-      : await checkActiveSessions(tenant.id, String(stampNumber).trim());
+    // All roles have a stamp — always check by stamp number.
+    const conflict = await checkActiveSessions(tenant.id, String(stampNumber).trim());
     if (conflict) {
       return res.status(409).json({
         error: `You are currently clocked in to ${conflict.label}. Please clock out before starting a new session.`,

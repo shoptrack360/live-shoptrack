@@ -79,7 +79,7 @@ export default function RecNcrReportPage() {
         <div className="rounded-xl p-8 text-center max-w-sm w-full mx-4"
           style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
           <p className="text-sm font-mono mb-4" style={{ color: 'hsl(var(--foreground))' }}>Portal session required.</p>
-          <button onClick={() => navigate('/?returnTo=/reports/rec-ncr')}
+          <button onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
             ← Sign In
@@ -102,9 +102,7 @@ export default function RecNcrReportPage() {
       );
     })
     .sort((a, b) => {
-      // eslint-disable-next-line security/detect-object-injection
       const av = String(a[sortCol] ?? '');
-      // eslint-disable-next-line security/detect-object-injection
       const bv = String(b[sortCol] ?? '');
       const cmp = av.localeCompare(bv, undefined, { numeric: true });
       return sortDir === 'asc' ? cmp : -cmp;

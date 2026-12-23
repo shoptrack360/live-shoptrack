@@ -5,6 +5,5 @@
  */
 
 export function getSecret(name: string): string | undefined {
-  // eslint-disable-next-line security/detect-object-injection
   return process.env[name];
 }

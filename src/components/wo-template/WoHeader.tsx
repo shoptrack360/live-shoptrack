@@ -11,6 +11,7 @@ interface Props {
   activeWoNumber: string | null;
   onLock: () => void;
   onBack: () => void;
+  onPrint?: () => void;
 }
 
 const ROLE_LABELS: Record<string, string> = {
@@ -21,7 +22,7 @@ const ROLE_LABELS: Record<string, string> = {
   admin: 'admin',
 };
 
-export default function WoHeader({ session, activeWoNumber, onLock, onBack }: Props) {
+export default function WoHeader({ session, activeWoNumber, onLock, onBack, onPrint }: Props) {
   const navigate = useNavigate();
 
   return (
@@ -54,11 +55,11 @@ export default function WoHeader({ session, activeWoNumber, onLock, onBack }: Pr
         </p>
       </div>
 
-      {/* Right: WO Log + Lock + Workspace */}
+      {/* Right: WO Log + Print + Lock + Workspace */}
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={onBack}
+          onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); onBack(); }}
           className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
           style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)', background: 'transparent' }}
           onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
@@ -66,6 +67,18 @@ export default function WoHeader({ session, activeWoNumber, onLock, onBack }: Pr
         >
           ← WO Log
         </button>
+        {activeWoNumber && onPrint && (
+          <button
+            type="button"
+            onClick={onPrint}
+            className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
+            style={{ color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border) / 0.4)', background: 'hsl(var(--muted) / 0.5)' }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--muted))'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; }}
+          >
+            &#128438; Print
+          </button>
+        )}
         <button
           type="button"
           onClick={onLock}
@@ -78,7 +91,7 @@ export default function WoHeader({ session, activeWoNumber, onLock, onBack }: Pr
         </button>
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
           className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
           style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)', background: 'transparent' }}
           onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}

@@ -2,7 +2,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail, Printer, Warehouse, Users, BookOpen } from 'lucide-react';
+import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail, Printer, Warehouse, Users, BookOpen, BarChart2, GitBranch, Grid3X3, RefreshCw } from 'lucide-react';
 
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 import { openWoTrackerPrint } from '@/lib/woTrackerPrint';
@@ -123,6 +123,7 @@ interface TechLogRow {
 }
 
 interface QaTaskApprovalRow {
+  workOrderNumber?: string | null;
   id: number;
   logId: string;
   name: string;
@@ -319,7 +320,6 @@ export const REPORTS: ReadonlyArray<{
 { id: 'qa-ncr', label: 'QA NCR Report by S/N', Icon: ClipboardList, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-wo', label: 'QA WO Report', Icon: ShieldCheck, filters: ['wo'] },
 { id: 'ncr-log', label: 'NCR Log by S/N', Icon: FileWarning, filters: ['sn', 'task', 'wo'] },
-  { id: 'ncr-dashboard', label: 'NCR Process Dashboard', Icon: FileWarning, filters: [] },
 { id: 'inventory', label: 'Inventory Report', Icon: Package, filters: [] },
 { id: 'rec-ncr', label: 'Rec NCR Log by PO', Icon: Truck, filters: ['po'] },
 { id: 'actual-hours', label: 'Actual Hours', Icon: Clock, filters: ['sn', 'task', 'wo'] },
@@ -980,15 +980,15 @@ export function WoTrackerHoursReport({ filters, period, refreshKey = 0 }: {filte
 
   return (
     <div className="w-full" style={{ userSelect: 'none' }}>
-      <table className="w-full text-[11px] font-mono border-collapse">
+      <table className="w-full text-[11px] font-mono border-collapse table-fixed">
         <thead>
           <tr>
             <th className="sticky top-0 left-0 z-20 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
-            <th className="sticky top-0 z-10 px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Work Order #</th>
-            <th className="sticky top-0 z-10 px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Step #</th>
-            <th className="sticky top-0 z-10 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-green))' }}>Standard</th>
-            <th className="sticky top-0 z-10 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-amber))' }}>Rework</th>
-            <th className="sticky top-0 z-10 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Grand Total</th>
+            <th className="sticky top-0 z-10 w-32 px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Work Order #</th>
+            <th className="sticky top-0 z-10 w-20 px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Step #</th>
+            <th className="sticky top-0 z-10 w-28 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-green))' }}>Standard</th>
+            <th className="sticky top-0 z-10 w-28 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-amber))' }}>Rework</th>
+            <th className="sticky top-0 z-10 w-28 px-3 py-2 pr-5 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Grand Total</th>
           </tr>
           <tr>
             <th className="sticky top-[37px] left-0 z-20 w-8 px-2 py-1 border-r border-b select-none" style={thSubStyle} />
@@ -1003,7 +1003,7 @@ export function WoTrackerHoursReport({ filters, period, refreshKey = 0 }: {filte
             <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b select-none text-left font-bold tracking-[0.08em] uppercase text-[10px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }} colSpan={2}>Total</th>
             <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b text-right tabular-nums font-bold text-[11px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--portal-status-green))' }}>{fmtHms(grandNo)}</th>
             <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b text-right tabular-nums font-bold text-[11px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--portal-status-amber))' }}>{grandYes > 0 ? fmtHms(grandYes) : '—'}</th>
-            <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b text-right tabular-nums font-bold text-[11px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--foreground))' }}>{fmtHms(grand)}</th>
+            <th className="sticky top-[61px] z-10 px-3 py-1.5 pr-5 border-r border-b text-right tabular-nums font-bold text-[11px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--foreground))' }}>{fmtHms(grand)}</th>
           </tr>
         </thead>
         <tbody>
@@ -1021,20 +1021,20 @@ export function WoTrackerHoursReport({ filters, period, refreshKey = 0 }: {filte
                   {wo.steps.map((step, si) =>
               <tr key={`${wo.workOrderNumber}-${step.stepNumber}`} style={{ background: si % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
                       <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }} />
-                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-medium" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{step.workOrderNumber}</td>
-                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{step.stepNumber}</td>
+                      <td className="w-32 px-3 py-1.5 border-r border-b whitespace-nowrap font-medium" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{step.workOrderNumber}</td>
+                      <td className="w-20 px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{step.stepNumber}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: step.hoursNo > 0 ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{step.hoursNo > 0 ? fmtHms(step.hoursNo) : '—'}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: step.hoursYes > 0 ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{step.hoursYes > 0 ? fmtHms(step.hoursYes) : '—'}</td>
-                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{fmtHms(step.grandTotal)}</td>
+                      <td className="px-3 py-1.5 pr-5 border-r border-b whitespace-nowrap text-right tabular-nums font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{fmtHms(step.grandTotal)}</td>
                     </tr>
               )}
                   {/* WO subtotal row */}
                   <tr style={{ background: 'hsl(var(--primary) / 0.04)' }}>
                     <td className="sticky left-0 z-10 px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)' }} />
-                    <td colSpan={2} className="px-3 py-1.5 border-r border-b font-bold tracking-[0.07em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>{wo.workOrderNumber} Total</td>
+                    <td colSpan={2} className="w-52 px-3 py-1.5 border-r border-b font-bold tracking-[0.07em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>{wo.workOrderNumber} Total</td>
                     <td className="px-3 py-1.5 border-r border-b text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--portal-status-green))' }}>{wo.subtotalNo > 0 ? fmtHms(wo.subtotalNo) : '—'}</td>
                     <td className="px-3 py-1.5 border-r border-b text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--portal-status-amber))' }}>{wo.subtotalYes > 0 ? fmtHms(wo.subtotalYes) : '—'}</td>
-                    <td className="px-3 py-1.5 border-r border-b text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--foreground))' }}>{fmtHms(wo.subtotal)}</td>
+                    <td className="px-3 py-1.5 pr-5 border-r border-b text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--foreground))' }}>{fmtHms(wo.subtotal)}</td>
                   </tr>
                 </React.Fragment>
             )}
@@ -1060,7 +1060,7 @@ export function QaTaskApprovalsReport({ filters, period }: {filters: FilterState
 
   return (
     <ReportTable
-      columns={['Name', 'Stamp #', 'S/N', 'Task #', 'NCR #', 'Status', 'Date/Time']}
+      columns={['Name', 'Stamp #', 'S/N', 'Task #', 'WO #', 'NCR #', 'Status', 'Date/Time']}
       empty={rows.length === 0}>
       
       {rows.map((row, ri) =>
@@ -1068,8 +1068,9 @@ export function QaTaskApprovalsReport({ filters, period }: {filters: FilterState
           <RowNum n={ri} />
           <TCell>{row.name}</TCell>
           <TCell>{row.stampNumber}</TCell>
-          <TCell>{row.aircraftNumber}</TCell>
-          <TCell>{row.taskNumber}</TCell>
+          <TCell>{row.aircraftNumber ?? '—'}</TCell>
+          <TCell>{row.taskNumber ?? '—'}</TCell>
+          <TCell color="hsl(var(--primary))">{row.workOrderNumber ?? '—'}</TCell>
           <TCell color="hsl(var(--muted-foreground) / 0.5)">{row.ncrNumber ?? '—'}</TCell>
           <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
           <TCell>{fmtDt(row.dateTime)}</TCell>
@@ -1259,6 +1260,7 @@ interface NcrDashboardData {
   severityCounts: Record<string, number>;
   rows: NcrDashboardRow[];
   uniqueSns: string[];
+  uniqueStatuses: string[];
 }
 
 const STEP_COLORS = [
@@ -1306,34 +1308,47 @@ function QaDonut({ pct }: { pct: number }) {
   );
 }
 
-export function NcrProcessDashboard() {
+const NCR_PERIODS = [
+  { id: 'daily',       label: 'Today' },
+  { id: 'last7',       label: 'Last 7d' },
+  { id: 'weekly',      label: 'This Week' },
+  { id: 'cum-monthly', label: 'Cum Monthly' },
+  { id: 'cum-yearly',  label: 'Cum Yearly' },
+  { id: '',            label: 'All Time' },
+] as const;
+
+export function NcrProcessDashboard({ onBack }: { onBack?: () => void } = {}) {
   const [activeTab, setActiveTab]   = React.useState<'analytics' | 'canvas' | 'grid'>('analytics');
+  const [period, setPeriod]         = React.useState<string>('cum-monthly');
   const [snFilter, setSnFilter]     = React.useState('');
-  const [stepFilter, setStepFilter] = React.useState('');
-  const [sevFilter, setSevFilter]   = React.useState('');
-  const [caFilter, setCaFilter]     = React.useState('');
+  const [stepFilter, setStepFilter]       = React.useState('');
+  const [sevFilter, setSevFilter]         = React.useState('');
+  const [statusFilter, setStatusFilter]   = React.useState('');
   const [searchText, setSearchText] = React.useState('');
-  const [dateFrom, setDateFrom]     = React.useState('');
-  const [dateTo, setDateTo]         = React.useState('');
+  const [lastUpdated, setLastUpdated] = React.useState<Date | null>(null);
 
   const params = new URLSearchParams();
+  if (period)   params.set('period', period);
   if (snFilter) params.set('sn', snFilter);
-  if (dateFrom) params.set('dateFrom', dateFrom);
-  if (dateTo)   params.set('dateTo', dateTo);
 
-  const { data, loading } = useReportData<NcrDashboardData>(
+  const { data, loading, refresh: _refresh } = useReportData<NcrDashboardData>(
     `/api/reports/ncr-dashboard?${params}`,
-    [snFilter, dateFrom, dateTo],
+    [period, snFilter],
   );
+  const refresh = React.useCallback(() => { _refresh(); setLastUpdated(new Date()); }, [_refresh]);
+  // Set lastUpdated when data first arrives
+  React.useEffect(() => { if (data) setLastUpdated(new Date()); }, [data]);
 
   const kpis      = data?.kpis ?? { total: 0, open: 0, closed: 0, critical: 0, avgDaysOpen: 0 };
-  const uniqueSns = data?.uniqueSns ?? [];
-  const allRows   = data?.rows ?? [];
+  const uniqueSns      = data?.uniqueSns ?? [];
+  const uniqueStatuses = data?.uniqueStatuses ?? [];
+  const allRows        = data?.rows ?? [];
 
   const rows = allRows.filter((r) => {
-    if (stepFilter && r.stepStatus !== stepFilter) return false;
-    if (sevFilter  && (r.severity ?? 'Unknown') !== sevFilter) return false;
-    if (caFilter   && !(r.correctiveAction ?? '').toLowerCase().includes(caFilter.toLowerCase())) return false;
+    if (stepFilter   && r.stepStatus !== stepFilter) return false;
+    if (sevFilter    && (r.severity ?? 'Unknown') !== sevFilter) return false;
+    if (statusFilter && (r.ncrStatus ?? 'OPEN').toUpperCase() !== statusFilter.toUpperCase()) return false;
+
     if (searchText) {
       const q = searchText.toLowerCase();
       const hay = [r.ncrNumber, r.taskNumber, r.workOrder, r.ncDescription, r.ncType, r.aircraftSN]
@@ -1356,38 +1371,93 @@ export function NcrProcessDashboard() {
   const qaPct        = allRows.length > 0 ? Math.round((qaApproved / allRows.length) * 100) : 0;
   const totalRows    = allRows.length;
 
-  const clearAll  = () => { setSnFilter(''); setStepFilter(''); setSevFilter(''); setCaFilter(''); setSearchText(''); setDateFrom(''); setDateTo(''); };
-  const hasFilter = !!(snFilter || stepFilter || sevFilter || caFilter || searchText || dateFrom || dateTo);
+  const clearAll  = () => { setSnFilter(''); setStepFilter(''); setSevFilter(''); setStatusFilter(''); setSearchText(''); setPeriod('cum-monthly'); };
+  const hasFilter = !!(snFilter || stepFilter || sevFilter || statusFilter || searchText || period !== 'cum-monthly');
 
   if (loading) return <LoadingRow />;
+
+
+
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
 
-      {/* Header: tabs + item count */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3 pb-2 shrink-0"
+      {/* ── Header — matches Timesheet Dashboard layout ── */}
+      <div className="flex items-center justify-between px-4 pt-3 pb-2 shrink-0"
+        style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
+        <div className="flex items-center gap-2">
+          {onBack && (
+            <>
+              <button type="button" onClick={onBack}
+                className="text-[9px] font-mono transition-colors hover:opacity-70"
+                style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', cursor: 'pointer' }}>
+                ← Workspace
+              </button>
+              <span style={{ color: 'hsl(var(--border))', opacity: 0.4 }}>|</span>
+            </>
+          )}
+          <span className="text-[13px] font-bold" style={{ color: 'hsl(var(--foreground))' }}>NCR Process Dashboard</span>
+          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded"
+            style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>
+            {allRows.length} Reports
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>
+            ● Live Sync{lastUpdated ? ` · ${lastUpdated.toLocaleTimeString()}` : ''}
+          </span>
+          <button type="button" onClick={refresh}
+            className="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-semibold rounded transition-colors"
+            style={{ background: 'hsl(var(--card))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+            <RefreshCw size={11} />
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      {/* ── Tab bar ── */}
+      <div className="flex items-center px-4 pt-2 pb-2 shrink-0"
         style={{ borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
-        <div className="flex items-center gap-1">
-          {(['analytics', 'canvas', 'grid'] as const).map((tab) => (
-            <button key={tab} type="button" onClick={() => setActiveTab(tab)}
-              className="text-[9px] font-mono px-3 py-1.5 rounded-sm transition-colors"
+        <div className="flex items-center rounded-md overflow-hidden"
+          style={{ border: '1px solid hsl(var(--primary) / 0.25)', background: 'hsl(var(--card))' }}>
+          {([
+            { id: 'analytics', label: 'Analytics & Canvas', Icon: BarChart2 },
+            { id: 'canvas',    label: 'Workflow Pipeline',  Icon: GitBranch },
+            { id: 'grid',      label: 'Data Grid',          Icon: Grid3X3 },
+          ] as const).map(({ id, label, Icon }, idx) => (
+            <button key={id} type="button" onClick={() => setActiveTab(id)}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold transition-colors"
               style={{
-                background: activeTab === tab ? 'hsl(var(--primary))' : 'hsl(var(--card))',
-                color: activeTab === tab ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
-                border: `1px solid ${activeTab === tab ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.2)'}`,
+                background: activeTab === id ? 'hsl(var(--primary))' : 'transparent',
+                color: activeTab === id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                borderRight: idx < 2 ? '1px solid hsl(var(--primary) / 0.2)' : 'none',
+                letterSpacing: '0.01em',
               }}>
-              {tab === 'analytics' ? 'Analytics & Canvas' : tab === 'canvas' ? 'NCR Canvas' : 'Data Grid'}
+              <Icon size={12} />
+              {label}
             </button>
           ))}
         </div>
-        <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Showing {rows.length} of {allRows.length} items
-        </span>
       </div>
 
-      {/* Search + filter bar */}
+      {/* ── Filter bar ── */}
       <div className="flex flex-wrap items-center gap-2 px-4 py-2 shrink-0"
         style={{ borderBottom: '1px solid hsl(var(--primary) / 0.08)', background: 'hsl(var(--card) / 0.4)' }}>
+        {/* Period pills */}
+        <div className="flex items-center gap-1 flex-wrap">
+          {NCR_PERIODS.map((p) => (
+            <button key={p.id} type="button" onClick={() => setPeriod(p.id)}
+              className="text-[9px] font-mono px-2 py-1 rounded-sm transition-colors"
+              style={{
+                background: period === p.id ? 'hsl(var(--primary))' : 'hsl(var(--card))',
+                color: period === p.id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                border: `1px solid ${period === p.id ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.2)'}`,
+              }}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <div style={{ width: 1, height: 16, background: 'hsl(var(--primary) / 0.2)' }} />
         <div className="relative flex items-center">
           <svg className="absolute left-2 w-3 h-3 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }}
             fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -1406,10 +1476,17 @@ export function NcrProcessDashboard() {
           {uniqueSns.map((sn) => <option key={sn} value={sn}>{sn}</option>)}
         </select>
 
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
+          className="text-[9px] font-mono px-2 py-1 rounded-sm outline-none"
+          style={{ background: statusFilter ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--card))', color: statusFilter ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+          <option value="">NCR Status: All</option>
+          {uniqueStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
+
         <select value={sevFilter} onChange={(e) => setSevFilter(e.target.value)}
           className="text-[9px] font-mono px-2 py-1 rounded-sm outline-none"
           style={{ background: sevFilter ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--card))', color: sevFilter ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
-          <option value="">QA Status: All</option>
+          <option value="">Severity: All</option>
           {uniqueSevs.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
 
@@ -1420,10 +1497,7 @@ export function NcrProcessDashboard() {
           {uniqueSteps.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
 
-        <input type="text" value={caFilter} onChange={(e) => setCaFilter(e.target.value)}
-          placeholder="Corrective Action: All"
-          className="text-[9px] font-mono px-2 py-1 rounded-sm outline-none"
-          style={{ background: caFilter ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.3)', color: caFilter ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', width: '160px' }} />
+
 
         {hasFilter && (
           <button type="button" onClick={clearAll}
@@ -1434,20 +1508,24 @@ export function NcrProcessDashboard() {
         )}
       </div>
 
-      {/* KPI tiles */}
-      <div className="grid grid-cols-5 gap-2 px-4 py-2 shrink-0">
+      {/* ── KPI strip ── */}
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 px-4 py-2 shrink-0">
         {([
-          { label: 'Total NCRs',         value: kpis.total,    sub: null,                                                                                     color: 'hsl(var(--primary))' },
-          { label: 'QA Approved',        value: qaApproved,    sub: kpis.total > 0 ? `${Math.round((qaApproved / kpis.total) * 100)}%` : null,              color: 'hsl(var(--portal-status-green))' },
-          { label: 'In Progress',        value: kpis.open,     sub: kpis.total > 0 ? `${Math.round((kpis.open / kpis.total) * 100)}%` : null,               color: 'hsl(var(--warning))' },
-          { label: 'Corrective Actions', value: kpis.critical, sub: null,                                                                                     color: 'hsl(var(--role-mrb))' },
-          { label: 'Avg Days Open',      value: kpis.avgDaysOpen, sub: null,                                                                                  color: 'hsl(var(--muted-foreground))' },
-        ] as { label: string; value: number; sub: string | null; color: string }[]).map(({ label, value, sub, color }) => (
-          <div key={label} className="flex flex-col items-center justify-center gap-0.5 py-2 rounded-md"
-            style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
-            <span className="text-[20px] font-bold font-mono leading-none" style={{ color }}>{value}</span>
-            {sub && <span className="text-[8px] font-mono" style={{ color }}>{sub}</span>}
-            <span className="text-[7px] font-mono uppercase tracking-[0.12em] text-center px-1" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
+          { label: 'Total NCRs',         value: kpis.total,       sub: undefined,                                                                                       color: 'hsl(var(--primary))',            Icon: FileWarning },
+          { label: 'QA Approved',        value: qaApproved,       sub: kpis.total > 0 ? `${Math.round((qaApproved / kpis.total) * 100)}% rate` : undefined,         color: 'hsl(var(--portal-status-green))', Icon: ShieldCheck },
+          { label: 'In Progress',        value: kpis.open,        sub: kpis.total > 0 ? `${Math.round((kpis.open / kpis.total) * 100)}% of total` : undefined,      color: 'hsl(var(--warning))',            Icon: Timer },
+          { label: 'Corrective Actions', value: kpis.critical,    sub: undefined,                                                                                       color: 'hsl(var(--role-mrb))',           Icon: ClipboardList },
+          { label: 'Avg Days Open',      value: kpis.avgDaysOpen, sub: 'days',                                                                                          color: 'hsl(var(--muted-foreground))',   Icon: Clock },
+        ] as { label: string; value: number; sub: string | undefined; color: string; Icon: React.ElementType }[]).map(({ label, value, sub, color, Icon }) => (
+          <div key={label} className="flex flex-col gap-1 p-3 rounded-md"
+            style={{ background: 'hsl(var(--card))', border: `1px solid ${color}22` }}>
+            <div className="flex items-center gap-1.5">
+              <Icon size={10} style={{ color }} />
+              <span className="text-[8px] font-mono uppercase tracking-[0.15em] font-semibold"
+                style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
+            </div>
+            <span className="text-[22px] font-bold leading-none" style={{ color }}>{value}</span>
+            {sub && <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{sub}</span>}
           </div>
         ))}
       </div>
@@ -1460,45 +1538,59 @@ export function NcrProcessDashboard() {
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
 
-              {/* Workflow funnel */}
+              {/* Pipeline Bottleneck Chart — NCRs currently staged at each step */}
               <div className="md:col-span-2 p-3 rounded-md" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Workflow Stage Completion Funnel</p>
-                  <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Click any step bar to filter</span>
+                  <p className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Pipeline Bottleneck — NCRs Staged at Each Step</p>
+                  <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Click any bar to filter</span>
                 </div>
-                <p className="text-[8px] font-mono mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>Visual distribution of Non-Conformance Reports completing each of the 6 formal stages.</p>
+                <p className="text-[8px] font-mono mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>Open NCRs currently waiting at each stage. The longest bar is your bottleneck.</p>
                 {totalRows === 0
                   ? <p className="text-[10px] font-mono py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No NCR data</p>
-                  : (
-                    <div className="flex flex-col gap-2.5">
-                      {([1,2,3,4,5,6] as const).map((stepNum) => {
-                        const stepLabel = `Step ${stepNum}: ${['Initiate','Investigation','Disposition','Corrective Plan','Correction','QA Sign-Off'][stepNum - 1]}`;
-                        // eslint-disable-next-line security/detect-object-injection
-                        const sub = STEP_SUBLABELS[stepNum] ?? '';
-                        const count = allRows.filter((r) => r.stepsSigned >= stepNum).length;
-                        const pct   = totalRows > 0 ? Math.round((count / totalRows) * 100) : 0;
-                        const isActive = stepFilter === stepLabel;
-                        return (
-                          <button key={stepNum} type="button"
-                            onClick={() => setStepFilter(isActive ? '' : stepLabel)}
-                            className="flex items-center gap-2 w-full text-left"
-                            style={{ opacity: stepFilter && !isActive ? 0.35 : 1 }}>
-                            <div className="shrink-0 w-44">
-                              <span className="text-[8px] font-mono font-semibold block" style={{ color: 'hsl(var(--foreground))' }}>{stepLabel}</span>
-                              <span className="text-[7px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{sub}</span>
-                            </div>
-                            <div className="flex-1 h-5 rounded-sm overflow-hidden" style={{ background: 'hsl(var(--background))' }}>
-                              <div className="h-full rounded-sm transition-all duration-500"
-                                style={{ width: `${pct}%`, background: STEP_COLORS[(stepNum - 1) % STEP_COLORS.length] }} />
-                            </div>
-                            <span className="text-[8px] font-mono shrink-0 w-24 text-right" style={{ color: STEP_COLORS[(stepNum - 1) % STEP_COLORS.length] }}>
-                              {count} of {totalRows} ({pct}%)
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )
+                  : (() => {
+                      // Count open NCRs currently sitting at each step (not closed)
+                      const openNcrs = allRows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED');
+                      const stepCounts = ([1,2,3,4,5,6] as const).map((stepNum) => ({
+                        stepNum,
+                        count: openNcrs.filter((r) => (r.currentStep ?? 1) === stepNum).length,
+                      }));
+                      const maxCount = Math.max(...stepCounts.map((s) => s.count), 1);
+                      return (
+                        <div className="flex flex-col gap-2.5">
+                          {stepCounts.map(({ stepNum, count }) => {
+                            const stepLabel = `Step ${stepNum}: ${['Initiate','Investigation','Disposition','Corrective Plan','Correction','QA Sign-Off'][stepNum - 1]}`;
+                            const sub = STEP_SUBLABELS[stepNum] ?? '';
+                            const pct = Math.round((count / maxCount) * 100);
+                            const isActive = stepFilter === stepLabel;
+                            const isBottleneck = count === maxCount && count > 0;
+                            const barColor = isBottleneck
+                              ? 'hsl(var(--warning))'
+                              : STEP_COLORS[(stepNum - 1) % STEP_COLORS.length];
+                            return (
+                              <button key={stepNum} type="button"
+                                onClick={() => setStepFilter(isActive ? '' : stepLabel)}
+                                className="flex items-center gap-2 w-full text-left"
+                                style={{ opacity: stepFilter && !isActive ? 0.35 : 1 }}>
+                                <div className="shrink-0 w-44">
+                                  <span className="text-[8px] font-mono font-semibold block" style={{ color: 'hsl(var(--foreground))' }}>{stepLabel}</span>
+                                  <span className="text-[7px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{sub}</span>
+                                </div>
+                                <div className="flex-1 h-5 rounded-sm overflow-hidden" style={{ background: 'hsl(var(--background))' }}>
+                                  <div className="h-full rounded-sm transition-all duration-500"
+                                    style={{ width: count === 0 ? '2px' : `${pct}%`, background: barColor }} />
+                                </div>
+                                <div className="flex items-center gap-1 shrink-0 w-24 justify-end">
+                                  {isBottleneck && <span className="text-[7px] font-mono font-bold" style={{ color: 'hsl(var(--warning))' }}>▲ PEAK</span>}
+                                  <span className="text-[8px] font-mono" style={{ color: barColor }}>
+                                    {count} NCR{count !== 1 ? 's' : ''}
+                                  </span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()
                 }
               </div>
 
@@ -1623,7 +1715,6 @@ export function NcrProcessDashboard() {
                           <div className="flex gap-0.5">
                             {[0,1,2,3,4,5].map((i) => (
                               <div key={i} className="flex-1 h-1 rounded-full"
-                                // eslint-disable-next-line security/detect-object-injection
                                 style={{ background: i < row.stepsSigned ? STEP_COLORS[i] : 'hsl(var(--background))' }} />
                             ))}
                           </div>
@@ -2178,7 +2269,6 @@ function ElectronicNcrForm({ onBack }: { onBack: () => void }) {
     setForm((f) => ({ ...f, [key]: value }));
   }
   function toggleSection(key: keyof typeof sections) {
-    // eslint-disable-next-line security/detect-object-injection
     setSections((s) => ({ ...s, [key]: !s[key] }));
   }
 
@@ -2292,6 +2382,147 @@ function ElectronicNcrForm({ onBack }: { onBack: () => void }) {
 
 // ─── Tile 2: Hard Copy / Print Sample ─────────────────────────────────────────
 
+function openBlankNcrForm(): void {
+  const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
+  const LST_LOGO = `${ORIGIN}/airo-assets/images/logo/horizontal`;
+  const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>NCR Form — Blank Sample</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; font-size: 10.5px; color: #111; background: #fff; padding: 28px 32px; }
+.page { max-width: 800px; margin: 0 auto; }
+.action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.btn { padding: 7px 20px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.btn-close { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+.btn-print { background: #0ea5e9; color: #fff; border: none; }
+.itar-bar { background: #111; color: #fff; text-align: center; padding: 4px 8px; font-size: 8px; font-family: monospace; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 14px; border-radius: 2px; }
+.doc-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #0ea5e9; }
+.ncr-number { font-size: 20px; font-family: monospace; font-weight: 700; letter-spacing: 0.05em; color: #0ea5e9; }
+.meta-line { font-size: 9px; font-family: monospace; color: #888; margin-top: 4px; }
+.status-badge { display: inline-block; background: #f59e0b; color: #fff; padding: 3px 10px; border-radius: 2px; font-size: 10px; font-family: monospace; font-weight: 700; letter-spacing: 0.1em; }
+.step { border: 1px solid #ddd; border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+.step-hdr { padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; }
+.step-hdr .step-title { font-size: 10px; font-family: monospace; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+.step-hdr .step-role { font-size: 9px; font-family: monospace; opacity: 0.85; }
+.step-body { padding: 10px 14px; background: #fafafa; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+.field { margin-bottom: 8px; }
+.field.wide { grid-column: 1 / -1; }
+.field-label { font-size: 8px; font-family: monospace; text-transform: uppercase; letter-spacing: 0.15em; color: #888; margin-bottom: 2px; }
+.field-line { border-bottom: 1px solid #ccc; min-height: 20px; width: 100%; }
+.sig-field { grid-column: 1 / -1; margin-top: 4px; }
+.doc-footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid #ddd; display: flex; justify-content: space-between; font-size: 8px; font-family: monospace; color: #bbb; }
+.s1 .step-hdr { background: #ef4444; color: #fff; }
+.s2 .step-hdr { background: #f59e0b; color: #fff; }
+.s3 .step-hdr { background: #8b5cf6; color: #fff; }
+.s4 .step-hdr { background: #0ea5e9; color: #fff; }
+.s5 .step-hdr { background: #10b981; color: #fff; }
+.s6 .step-hdr { background: #22c55e; color: #111; }
+@media print { .action-bar { display: none !important; } body { padding: 10px 14px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="action-bar">
+    <span style="font-size:11px;font-weight:700;color:#0ea5e9;letter-spacing:0.05em;">NCR FORM — BLANK SAMPLE</span>
+    <span style="display:flex;gap:8px;">
+      <button id="pv-close" class="btn btn-close">Close</button>
+      <button id="pv-print" class="btn btn-print">Print / Save PDF</button>
+    </span>
+  </div>
+  <div class="itar-bar">ITAR Controlled — Authorized Personnel Only — Export Controlled Document</div>
+  <div class="doc-header">
+    <div>
+      <div class="ncr-number">NCR-SAMPLE-001</div>
+      <div class="meta-line">Aircraft S/N: _____________ &nbsp;·&nbsp; Task: _____________ &nbsp;·&nbsp; WO: _____________</div>
+      <div class="meta-line">Initiated By: _________________________ &nbsp;·&nbsp; Type: _____________</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="status-badge">OPEN</div>
+      <div style="font-size:8px;font-family:monospace;color:#bbb;margin-top:4px;">Step 1 of 6</div>
+      <div style="font-size:8px;font-family:monospace;color:#bbb;margin-top:2px;">SHOP NCR</div>
+    </div>
+  </div>
+  <div class="step s1">
+    <div class="step-hdr"><span class="step-title">Step 1 — NC Identification</span><span class="step-role">Inspector / QA</span></div>
+    <div class="step-body">
+      <div class="field"><div class="field-label">NCR Number</div><div class="field-line"></div></div>
+      <div class="field"><div class="field-label">NC Type</div><div class="field-line"></div></div>
+      <div class="field"><div class="field-label">Severity</div><div class="field-line"></div></div>
+      <div class="field"><div class="field-label">Aircraft S/N</div><div class="field-line"></div></div>
+      <div class="field"><div class="field-label">Task Number</div><div class="field-line"></div></div>
+      <div class="field"><div class="field-label">Work Order</div><div class="field-line"></div></div>
+      <div class="field wide"><div class="field-label">Non-Conformance Description</div><div class="field-line"></div></div>
+      <div class="sig-field"><div class="field-label">Signature / Stamp</div><div class="field-line"></div></div>
+    </div>
+  </div>
+  <div class="step s2">
+    <div class="step-hdr"><span class="step-title">Step 2 — Detailed Investigation</span><span class="step-role">Inspector / QA</span></div>
+    <div class="step-body">
+      <div class="field wide"><div class="field-label">Detailed Description</div><div class="field-line"></div></div>
+      <div class="sig-field"><div class="field-label">Signature / Stamp</div><div class="field-line"></div></div>
+    </div>
+  </div>
+  <div class="step s3">
+    <div class="step-hdr"><span class="step-title">Step 3 — Root Cause &amp; Disposition</span><span class="step-role">Engineering / QA</span></div>
+    <div class="step-body">
+      <div class="field"><div class="field-label">Root Cause Category</div><div class="field-line"></div></div>
+      <div class="field"><div class="field-label">Disposition</div><div class="field-line"></div></div>
+      <div class="field wide"><div class="field-label">Root Cause Description</div><div class="field-line"></div></div>
+      <div class="field wide"><div class="field-label">Disposition Notes</div><div class="field-line"></div></div>
+      <div class="sig-field"><div class="field-label">Signature / Stamp</div><div class="field-line"></div></div>
+    </div>
+  </div>
+  <div class="step s4">
+    <div class="step-hdr"><span class="step-title">Step 4 — Corrective Action / Mfg Plan</span><span class="step-role">Manufacturing Engineer</span></div>
+    <div class="step-body">
+      <div class="field"><div class="field-label">Responsible Party</div><div class="field-line"></div></div>
+      <div class="field"><div class="field-label">Due Date</div><div class="field-line"></div></div>
+      <div class="field wide"><div class="field-label">Corrective Action</div><div class="field-line"></div></div>
+      <div class="sig-field"><div class="field-label">Signature / Stamp</div><div class="field-line"></div></div>
+    </div>
+  </div>
+  <div class="step s5">
+    <div class="step-hdr"><span class="step-title">Step 5 — Tech Execution</span><span class="step-role">Technician</span></div>
+    <div class="step-body">
+      <div class="field"><div class="field-label">Tech Stamp</div><div class="field-line"></div></div>
+      <div class="field"><div class="field-label">Completion Date</div><div class="field-line"></div></div>
+      <div class="field wide"><div class="field-label">Execution Notes</div><div class="field-line"></div></div>
+      <div class="sig-field"><div class="field-label">Signature / Stamp</div><div class="field-line"></div></div>
+    </div>
+  </div>
+  <div class="step s6">
+    <div class="step-hdr"><span class="step-title">Step 6 — QA Final Approval</span><span class="step-role">QA Manager</span></div>
+    <div class="step-body">
+      <div class="field"><div class="field-label">QA Approval Stamp</div><div class="field-line"></div></div>
+      <div class="field"><div class="field-label">Approval Date</div><div class="field-line"></div></div>
+      <div class="field wide"><div class="field-label">Final Disposition</div><div class="field-line"></div></div>
+      <div class="sig-field"><div class="field-label">Signature / Stamp</div><div class="field-line"></div></div>
+    </div>
+  </div>
+  <div class="doc-footer">
+    <span>ShopTrack 360 — NCR Form Rev. A</span>
+    <span>SAMPLE ONLY — NOT A CONTROLLED DOCUMENT</span>
+    <span>Printed: ${today}</span>
+  </div>
+</div>
+<script>
+  document.getElementById("pv-close").addEventListener("click", function() { window.close(); });
+  document.getElementById("pv-print").addEventListener("click", function() { window.print(); });
+</script>
+</body>
+</html>`;
+  // Use Blob URL — works in sandboxed iframes (builder preview) and normal tabs alike.
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if (!win) { alert('Pop-up blocked. Please allow pop-ups for this site.'); }
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
 const STEP_COLORS_PRINT: Record<number, { bg: string; text: string }> = {
   1: { bg: 'hsl(var(--portal-status-red))', text: 'hsl(var(--ncr-print-bg))' },
   2: { bg: 'hsl(var(--ncr-print-step2))', text: 'hsl(var(--ncr-print-bg))' },
@@ -2311,7 +2542,6 @@ function PrintField({ label, wide }: { label: string; wide?: boolean }) {
 }
 
 function PrintStep({ num, title, role, fields }: { num: number; title: string; role: string; fields: { label: string; wide?: boolean }[] }) {
-  // eslint-disable-next-line security/detect-object-injection
   const color = STEP_COLORS_PRINT[num] ?? { bg: 'hsl(var(--muted))', text: 'hsl(var(--foreground))' };
   return (
     <div style={{ border: '1px solid hsl(var(--ncr-print-border))', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
@@ -2344,7 +2574,7 @@ function HardCopyNcrForm({ onBack }: { onBack: () => void }) {
             Hard Copy NCR Form — Print Sample
           </p>
         </div>
-        <button type="button" onClick={() => window.print()}
+        <button type="button" onClick={openBlankNcrForm}
           className="flex items-center gap-1.5 text-[9px] font-mono tracking-[0.15em] uppercase px-3 py-1.5 rounded-sm"
           style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', border: 'none', cursor: 'pointer' }}>
           <Printer size={11} /> Print
@@ -2539,8 +2769,8 @@ td.val-wide { background: #fff; }
   <div class="action-bar">
     <span style="font-size:11px;font-weight:700;color:#0ea5e9;letter-spacing:0.05em;">WORK ORDER PLANNING — BLANK SAMPLE</span>
     <span style="display:flex;gap:8px;">
-      <button class="btn btn-close" onclick="window.close()">Close</button>
-      <button class="btn btn-print" onclick="window.print()">Print / Save PDF</button>
+      <button id="pv-close" class="btn btn-close">Close</button>
+      <button id="pv-print" class="btn btn-print">Print / Save PDF</button>
     </span>
   </div>
   <div class="doc-header">
@@ -2653,6 +2883,10 @@ td.val-wide { background: #fff; }
     <span>Printed: ${new Date().toLocaleDateString('en-US')}</span>
   </div>
 </div>
+<script>
+  document.getElementById("pv-close").addEventListener("click", function() { window.close(); });
+  document.getElementById("pv-print").addEventListener("click", function() { window.print(); });
+</script>
 </body>
 </html>`;
   const blob = new Blob([html], { type: 'text/html' });
@@ -2663,6 +2897,13 @@ td.val-wide { background: #fff; }
     win.addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
   } else {
     URL.revokeObjectURL(url);
+    window.alert(
+      'Popup blocked by your browser.\n\n' +
+      'To open the WO Form Sample:\n' +
+      '1. Look for a blocked popup icon in your browser address bar\n' +
+      '2. Click it and select "Always allow popups from shoptrack360.com"\n' +
+      '3. Then click the button again.'
+    );
   }
 }
 
@@ -2709,7 +2950,6 @@ function ElectronicWoForm({ onBack }: { onBack: () => void }) {
     setForm((f) => ({ ...f, [key]: value }));
   }
   function toggleSection(key: keyof typeof sections) {
-    // eslint-disable-next-line security/detect-object-injection
     setSections((s) => ({ ...s, [key]: !s[key] }));
   }
 
@@ -3188,6 +3428,7 @@ export const EVT_REPORTS_STATE = 'lst:reports-state';
 export type { FilterState, ReportId, PeriodId };
 
 export default function ReportsSection({ woTemplateEnabled = true }: {woTemplateEnabled?: boolean;}) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
   const [activePeriod, setActivePeriod] = useState<PeriodId>('last7');
@@ -3218,11 +3459,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
   }, []);
 
   function addChip(key: keyof Omit<FilterState, 'date'>, value: string) {
-    // eslint-disable-next-line security/detect-object-injection
     setFilters((f) => ({ ...f, [key]: [...(f[key] as string[]), value] }));
   }
   function removeChip(key: keyof Omit<FilterState, 'date'>, value: string) {
-    // eslint-disable-next-line security/detect-object-injection
     setFilters((f) => ({ ...f, [key]: (f[key] as string[]).filter((v) => v !== value) }));
   }
   function clearField(key: keyof Omit<FilterState, 'date'>) {
@@ -3331,7 +3570,6 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
       case 'qa-task':return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'qa-wo':return <QaWoReport filters={filters} period={activePeriod} />;
       case 'ncr-log':return <NcrLogReport filters={filters} period={activePeriod} />;
-      case 'ncr-dashboard':return <NcrProcessDashboard />;
       case 'inventory':return <InventoryReport filters={filters} period={activePeriod} />;
       case 'rec-ncr':return <RecNcrReport filters={filters} period={activePeriod} />;
       case 'actual-hours':return <ActualHoursReport filters={filters} period={activePeriod} />;
@@ -3424,17 +3662,26 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
               borderBottom: '1px solid hsl(var(--primary) / 0.12)'
             }}>
               {([
-                { label: 'Looker G-Dash', href: 'https://datastudio.google.com/embed/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9/page/dQAuF?rm=minimal', color: 'hsl(var(--primary))' },
-                { label: 'Pulse Dash', href: '/metrics', color: 'hsl(var(--portal-status-amber))' },
-                { label: 'G-Dash Monitor', href: '/gdash', color: 'hsl(var(--portal-status-green))' },
-                { label: 'KPIs-Dash', href: '/kpis-dash', color: 'hsl(var(--portal-status-blue))' },
-                { label: 'Looker Metrics', href: 'https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977', color: 'hsl(var(--portal-status-amber))' },
-              ] as { label: string; href: string; color: string }[]).map(({ label, href, color }) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[9px] font-mono font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-opacity hover:opacity-100 opacity-70"
-                style={{ color }}>
-                  <ExternalLink size={9} />{label}
-                </a>
+                { label: 'Looker G-Dash', href: 'https://datastudio.google.com/embed/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9/page/dQAuF?rm=minimal', color: 'hsl(var(--primary))', external: true },
+                { label: 'Pulse Dash', href: '/metrics', color: 'hsl(var(--portal-status-amber))', external: false },
+                { label: 'G-Dash Monitor', href: '/gdash', color: 'hsl(var(--portal-status-green))', external: false },
+                { label: 'KPIs-Dash', href: '/kpis-dash', color: 'hsl(var(--portal-status-blue))', external: false },
+                { label: 'TS Dashboard', href: '/timesheet-dashboard', color: 'hsl(var(--primary))', external: false },
+                { label: 'Looker Metrics', href: 'https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977', color: 'hsl(var(--portal-status-amber))', external: true },
+              ] as { label: string; href: string; color: string; external: boolean }[]).map(({ label, href, color, external }) => (
+                external ? (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-[9px] font-mono font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-opacity hover:opacity-100 opacity-70"
+                  style={{ color }}>
+                    <ExternalLink size={9} />{label}
+                  </a>
+                ) : (
+                  <button key={label} type="button" onClick={() => { setOpen(false); navigate(href); }}
+                  className="flex items-center gap-1 text-[9px] font-mono font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-opacity hover:opacity-100 opacity-70"
+                  style={{ color }}>
+                    <ExternalLink size={9} />{label}
+                  </button>
+                )
               ))}
             </div>
 

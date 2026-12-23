@@ -393,9 +393,7 @@ function InventoryContent() {
       );
     })
     .sort((a, b) => {
-      // eslint-disable-next-line security/detect-object-injection
       const av = a[sortCol] ?? '';
-      // eslint-disable-next-line security/detect-object-injection
       const bv = b[sortCol] ?? '';
       const cmp = String(av).localeCompare(String(bv), undefined, { numeric: true });
       return sortDir === 'asc' ? cmp : -cmp;
@@ -443,7 +441,7 @@ function InventoryContent() {
           </button>
           <button
             type="button"
-            onClick={() => { clearModuleSession('inventory'); navigate(-1); }}
+            onClick={() => { clearModuleSession('inventory'); sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[10px] font-mono transition-colors duration-150"
             style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', color: 'hsl(var(--muted-foreground))' }}
           >

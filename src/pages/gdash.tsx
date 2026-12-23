@@ -411,7 +411,7 @@ export default function GDashPage() {
           style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))' }}>
           <LayoutDashboard size={36} className="mx-auto mb-4" style={{ color: 'hsl(var(--primary))' }} />
           <p className="text-sm font-mono mb-4" style={{ color: 'hsl(var(--foreground))' }}>Portal session required to view G-Dash.</p>
-          <button onClick={() => { if (window.opener) { window.close(); } else { navigate('/?returnTo=/gdash'); } }}
+          <button onClick={() => { if (window.opener) { window.close(); } else { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); } }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
             ← Sign In
@@ -491,15 +491,27 @@ export default function GDashPage() {
   const toolingCertRows  = data?.toolingCerts    ?? [];
 
   // ── Chart data: WO Timesheet — hours per Work Order (top 10) ────────────
+  // Falls back to top tasks by hours when no WO-linked entries exist
   const woHoursData = (() => {
-    const map: Record<string, number> = {};
+    const woMap: Record<string, number> = {};
+    const taskMap: Record<string, number> = {};
     techLogRows.forEach((r) => {
-      if (!r.workOrder || r.workOrder.trim() === '') return;
       if (snFilter && !r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))) return;
       const hrs = parseFloat(r.totalHours ?? '0') || 0;
-      map[r.workOrder] = (map[r.workOrder] ?? 0) + hrs;
+      if (r.workOrder && r.workOrder.trim() !== '') {
+        woMap[r.workOrder] = (woMap[r.workOrder] ?? 0) + hrs;
+      } else if (r.taskNumber && r.taskNumber.trim() !== '') {
+        taskMap[r.taskNumber] = (taskMap[r.taskNumber] ?? 0) + hrs;
+      }
     });
-    return Object.entries(map)
+    const woEntries = Object.entries(woMap);
+    if (woEntries.length > 0) {
+      return woEntries
+        .map(([wo, hours]) => ({ wo, hours: parseFloat(hours.toFixed(2)) }))
+        .sort((a, b) => b.hours - a.hours)
+        .slice(0, 10);
+    }
+    return Object.entries(taskMap)
       .map(([wo, hours]) => ({ wo, hours: parseFloat(hours.toFixed(2)) }))
       .sort((a, b) => b.hours - a.hours)
       .slice(0, 10);
@@ -518,11 +530,8 @@ export default function GDashPage() {
       a.teamHours.forEach((th) => {
         const key = th.team && th.team.trim() ? th.team.trim() : null;
         if (!key) return;
-        // eslint-disable-next-line security/detect-object-injection
         actualMap[key]  = (actualMap[key]  ?? 0) + th.actual;
-        // eslint-disable-next-line security/detect-object-injection
         reworkMap[key]  = (reworkMap[key]  ?? 0) + th.rework;
-        // eslint-disable-next-line security/detect-object-injection
         plannedMap[key] = (plannedMap[key] ?? 0) + th.planned;
       });
     });
@@ -538,11 +547,8 @@ export default function GDashPage() {
       });
       return teamKeys.map((team) => ({
         label:   /^\d+$/.test(team.trim()) ? `Team ${team.trim()}` : team,
-        // eslint-disable-next-line security/detect-object-injection
         Actual:  parseFloat((actualMap[team]  ?? 0).toFixed(2)),
-        // eslint-disable-next-line security/detect-object-injection
         Rework:  parseFloat((reworkMap[team]  ?? 0).toFixed(2)),
-        // eslint-disable-next-line security/detect-object-injection
         Planned: parseFloat((plannedMap[team] ?? 0).toFixed(2)),
       }));
     }
@@ -560,10 +566,8 @@ export default function GDashPage() {
     const map: Record<string, { open: number; closed: number }> = {};
     recNcrRows.forEach((r) => {
       const po = r.poNumber?.trim() || 'Unknown';
-      // eslint-disable-next-line security/detect-object-injection
       if (!map[po]) map[po] = { open: 0, closed: 0 };
-      // eslint-disable-next-line security/detect-object-injection
-      if (r.dateClosed) map[po].closed++; else map[po].open++;
+      if ((r.ncrStatus ?? '').toUpperCase() === 'CLOSED') map[po].closed++; else map[po].open++;
     });
     return Object.entries(map)
       .map(([po, v]) => ({ po, Open: v.open, Closed: v.closed, total: v.open + v.closed }))
@@ -575,15 +579,13 @@ export default function GDashPage() {
   const qaStampData = (() => {
     const map: Record<string, number> = {};
     qaActivityRows.filter((r) =>
-      r.source === 'qa-task' &&
+      (r.source === 'qa-task' || r.source === 'qa-inspect') &&
       (!snFilter || !r.aircraftNumber || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, '')))
     ).forEach((r) => {
       const s = r.status ?? 'Unknown';
-      // eslint-disable-next-line security/detect-object-injection
       map[s] = (map[s] ?? 0) + 1;
     });
     const colorMap: Record<string, string> = { APPROVED: chartGreen, REJECTED: chartRed, PENDING: chartAmber };
-    // eslint-disable-next-line security/detect-object-injection
     return Object.entries(map).map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartSlate }));
   })();
 
@@ -592,11 +594,9 @@ export default function GDashPage() {
     const map: Record<string, number> = {};
     qaActivityRows.filter((r) => r.source === 'rec-inspection').forEach((r) => {
       const s = r.status ?? 'Unknown';
-      // eslint-disable-next-line security/detect-object-injection
       map[s] = (map[s] ?? 0) + 1;
     });
     const colorMap: Record<string, string> = { APPROVED: chartGreen, REJECTED: chartRed, PENDING: chartAmber };
-    // eslint-disable-next-line security/detect-object-injection
     return Object.entries(map).map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartSlate }));
   })();
 
@@ -605,7 +605,6 @@ export default function GDashPage() {
     const map: Record<string, number> = { Valid: 0, 'Expiring Soon': 0, Expired: 0, 'Red-Tagged': 0, Uncertified: 0 };
     toolingCertRows.forEach((r) => {
       const { label } = certStatus(r);
-      // eslint-disable-next-line security/detect-object-injection
       if (label in map) map[label]++;
       else map['Uncertified']++;
     });
@@ -615,7 +614,6 @@ export default function GDashPage() {
     };
     return Object.entries(map)
       .filter(([, v]) => v > 0)
-      // eslint-disable-next-line security/detect-object-injection
       .map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartSlate }));
   })();
 
@@ -650,7 +648,7 @@ export default function GDashPage() {
         {/* Row 1 on mobile: back + title + clock */}
         <div className="flex items-center justify-between gap-3 min-w-0">
           <button
-            onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
+            onClick={() => { if (window.opener) { window.close(); } else { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); } }}
             className="flex items-center gap-1.5 text-[12px] font-mono transition-colors shrink-0"
             style={{ color: 'hsl(var(--muted-foreground))' }}
             onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
@@ -1093,7 +1091,7 @@ export default function GDashPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.woLog}</span>}>
                 {woHoursData.length === 0 ? (
-                  <EmptyState message="No work order entries today" icon={Clock} />
+                  <EmptyState message="No timesheet entries" icon={Clock} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -1109,25 +1107,31 @@ export default function GDashPage() {
                 )}
               </Panel>
 
-              <Panel titleNode={<span>{(gdash.panels as Record<string, string>).teamHours}</span>}>
-                {teamHoursData.length === 0 ? (
-                  <EmptyState message="No team hours data" icon={Activity} />
+              {/* Rework Rate per S/N — rework hours as % of actual hours */}
+              <Panel titleNode={<span>Rework Rate per S/N</span>}>
+                {hoursData.filter((d) => d.Actual > 0).length === 0 ? (
+                  <EmptyState message="No hours data" icon={Activity} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={teamHoursData} margin={{ left: 8, right: 8, top: 4, bottom: 4 }}>
+                      <BarChart
+                        data={hoursData.filter((d) => d.Actual > 0).map((d) => ({
+                          sn: d.sn,
+                          'Rework %': parseFloat(((d.Rework / d.Actual) * 100).toFixed(1)),
+                        }))}
+                        margin={{ left: 8, right: 8, top: 4, bottom: xAxisProps.height }}
+                      >
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="label" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} padding={{ left: 20, right: 20 }} />
-                        <YAxis tick={tickDim} unit=" hrs" />
+                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} padding={{ left: 20, right: 20 }} />
+                        <YAxis tick={tickStyleDim} unit="%" domain={[0, 'auto']} />
                         <Tooltip
                           contentStyle={makeTooltipStyle()}
                           cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
-                          formatter={(v, name) => [`${(v as number).toFixed(1)} hrs`, name as string]}
+                          formatter={(v: unknown) => [`${v as number}%`, 'Rework Rate']}
                         />
-                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={12} radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={12} radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Planned" fill={chartTeal}  maxBarSize={12} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Rework %" fill={chartRed} maxBarSize={28} radius={[3, 3, 0, 0]}>
+                          <LabelList dataKey="Rework %" position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartRed }} formatter={(v: unknown) => `${v as number}%`} />
+                        </Bar>
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -1165,11 +1169,29 @@ export default function GDashPage() {
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie data={qaStampData} cx="50%" cy="45%" outerRadius={90} paddingAngle={3} dataKey="value">
+                        <Pie
+                          data={qaStampData}
+                          cx="50%" cy="45%"
+                          outerRadius={90}
+                          paddingAngle={3}
+                          dataKey="value"
+                          label={({ name, value, percent }: { name: string; value: number; percent: number }) =>
+                            `${value} (${(percent * 100).toFixed(0)}%)`
+                          }
+                          labelLine={true}
+                        >
                           {qaStampData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
                         </Pie>
-                        <Tooltip contentStyle={makeTooltipStyle()} />
-                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                        <Tooltip contentStyle={makeTooltipStyle()} formatter={(v: unknown, name: unknown) => [`${v} approvals`, name]} />
+                        <Legend
+                          iconType="circle"
+                          iconSize={10}
+                          formatter={(value: string) => {
+                            const entry = qaStampData.find((d) => d.name === value);
+                            return `${value}  (${entry?.value ?? 0})`;
+                          }}
+                          wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }}
+                        />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
@@ -1208,33 +1230,65 @@ export default function GDashPage() {
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie data={recInspData} cx="50%" cy="45%" outerRadius={90} paddingAngle={3} dataKey="value">
+                        <Pie
+                          data={recInspData}
+                          cx="50%" cy="45%"
+                          outerRadius={90}
+                          paddingAngle={3}
+                          dataKey="value"
+                          label={({ name, value, percent }: { name: string; value: number; percent: number }) =>
+                            `${value} (${(percent * 100).toFixed(0)}%)`
+                          }
+                          labelLine={true}
+                        >
                           {recInspData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
                         </Pie>
-                        <Tooltip contentStyle={makeTooltipStyle()} />
-                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                        <Tooltip contentStyle={makeTooltipStyle()} formatter={(v: unknown, name: unknown) => [`${v} inspections`, name]} />
+                        <Legend
+                          iconType="circle"
+                          iconSize={10}
+                          formatter={(value: string) => {
+                            const entry = recInspData.find((d) => d.name === value);
+                            return `${value}  (${entry?.value ?? 0})`;
+                          }}
+                          wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }}
+                        />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
                 )}
               </Panel>
 
-              <Panel titleNode={<span>{gdash.panels.recInsp}</span>}>
-                {recInspData.length === 0 ? (
-                  <EmptyState message="No receiving inspection activity today" icon={Activity} />
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={recInspData} cx="50%" cy="45%" outerRadius={90} paddingAngle={3} dataKey="value">
-                          {recInspData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                        </Pie>
-                        <Tooltip contentStyle={makeTooltipStyle()} />
-                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
+              {/* Rec NCR by Description — top 10 open receiving NCRs */}
+              <Panel titleNode={<span>Open Rec NCRs by NC Type</span>}>
+                {recNcrRows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED').length === 0 ? (
+                  <EmptyState message="No open receiving NCRs" icon={AlertTriangle} />
+                ) : (() => {
+                  const descMap: Record<string, number> = {};
+                  recNcrRows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED').forEach((r) => {
+                    const desc = (r.ncDescription?.trim() || r.description?.trim() || r.poNumber?.trim() || 'Unknown').slice(0, 32);
+                    descMap[desc] = (descMap[desc] ?? 0) + 1;
+                  });
+                  const descData = Object.entries(descMap)
+                    .map(([desc, count]) => ({ desc, count }))
+                    .sort((a, b) => b.count - a.count)
+                    .slice(0, 10);
+                  return (
+                    <div style={{ width: '100%', height: Math.max(CHART_H, descData.length * 28 + 40) }}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={descData} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                          <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                          <YAxis type="category" dataKey="desc" tick={tickStyle} width={130} />
+                          <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v: unknown) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, 'Open']} />
+                          <Bar dataKey="count" name="Open" fill={chartAmber} maxBarSize={22} radius={[0, 3, 3, 0]}>
+                            <LabelList dataKey="count" position="right" style={{ fontSize: '10px', fontFamily: 'monospace', fill: chartAmber }} />
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  );
+                })()}
               </Panel>
             </div>
 

@@ -141,7 +141,8 @@ export default async function handler(req: Request, res: Response) {
     const round = (n: number) => Math.round(n * 10000) / 10000;
 
     // Sort WOs and steps naturally
-    const sortedWos = Array.from(woMap.keys()).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    // Sort WOs descending so the most recently added WO appears first
+    const sortedWos = Array.from(woMap.keys()).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
 
     const wos: WoTrackerPivotWo[] = sortedWos.map(wo => {
       const stepMap = woMap.get(wo)!;

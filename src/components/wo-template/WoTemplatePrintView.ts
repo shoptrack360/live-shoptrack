@@ -357,11 +357,17 @@ function buildHtml(w: WoTemplate, mode: 'step3' | 'step5' | 'step6' | 'step7'): 
 <body>
   <div class="page">
     <div class="action-bar">
-      <button class="btn btn-close" onclick="if(window.opener){window.close();}else{window.location.href='/wo-template';}">← Back to WO Log</button>
-      <button class="btn btn-print" onclick="window.print()">🖨&nbsp; Print / Save as PDF</button>
+      <button id="pv-close" class="btn btn-close">← Back to WO Log</button>
+      <button id="pv-print" class="btn btn-print">🖨&nbsp; Print / Save as PDF</button>
     </div>
     ${body}
   </div>
+<script>
+  document.getElementById("pv-close").addEventListener("click", function() {
+    if (window.opener) { window.close(); } else { window.location.href = '/wo-template'; }
+  });
+  document.getElementById("pv-print").addEventListener("click", function() { window.print(); });
+</script>
 </body>
 </html>`;
 }
@@ -371,13 +377,11 @@ function buildHtml(w: WoTemplate, mode: 'step3' | 'step5' | 'step6' | 'step7'): 
 // ─────────────────────────────────────────────────────────────────────────────
 export function openWoPrintView(wo: WoTemplate, mode: 'step3' | 'step5' | 'step6' | 'step7'): void {
   const html = buildHtml(wo, mode);
-  // Use a Blob URL instead of document.write to avoid unsafe DOM injection
+  // Use Blob URL — works in sandboxed iframes (builder preview) and normal tabs alike.
+  // document.write on a blank window is blocked inside sandboxed iframes.
   const blob = new Blob([html], { type: 'text/html' });
   const url = URL.createObjectURL(blob);
   const win = window.open(url, '_blank');
-  if (win) {
-    win.addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
-  } else {
-    URL.revokeObjectURL(url);
-  }
+  if (!win) { alert('Pop-up blocked. Please allow pop-ups for this site.'); }
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

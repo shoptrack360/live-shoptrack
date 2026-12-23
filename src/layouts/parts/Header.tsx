@@ -50,7 +50,12 @@ export default function Header() {
 
   // Sub-pages manage their own top bar (including ← Portal) — global header only
   // renders on pages that don't have a built-in top bar.
-  const SELF_MANAGED = ['/', '/timesheet', '/ncr', '/admin', '/planning'];
+  const SELF_MANAGED = [
+    '/', '/timesheet', '/ncr', '/admin', '/planning',
+    '/wo-template', '/wo-tracker', '/qa-tracker',
+    '/tooling-cert', '/stockroom', '/inventory',
+    '/ncr-dashboard', '/employee-training', '/receiving',
+  ];
   const isSelfManaged = SELF_MANAGED.includes(location.pathname);
 
   function fireGuideToggle() {
@@ -78,7 +83,7 @@ export default function Header() {
         {/* ── Brand ── */}
         <Link to="/" className="shrink-0 flex items-center">
           <img
-            src="/api/tenant-logo/default"
+            src="/logo.png/dark"
             alt="ShopTrack 360"
             className="h-8 w-auto object-contain"
           />

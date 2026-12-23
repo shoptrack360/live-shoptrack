@@ -8,8 +8,8 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/index.js';
-import { woTemplates } from '../../../../db/schema.js';
-import { eq, sql } from 'drizzle-orm';
+import { woTemplates, workOrders } from '../../../../db/schema.js';
+import { eq, sql, and } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
@@ -23,15 +23,46 @@ export default async function handler(req: Request, res: Response) {
     if (!rows.length) return res.status(404).json({ error: 'WO not found' });
     const wo = rows[0];
 
-    const releasableStatuses = ['OPEN', 'STEP4_SIGNED', 'QA1_PASSED', 'FINAL_APPROVED'];
+    // RELEASED is included so a re-release is idempotent — it skips the status update
+    // but still runs the work_orders backfill for WOs released before that insert was added.
+    const releasableStatuses = ['OPEN', 'STEP4_SIGNED', 'QA1_PASSED', 'FINAL_APPROVED', 'RELEASED'];
     if (!releasableStatuses.includes(wo.woStatus ?? '')) {
       return res.status(400).json({ error: `Cannot release a WO with status: ${wo.woStatus}` });
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (db.update(woTemplates) as any)
-      .set({ woStatus: 'RELEASED' })
-      .where(eq(woTemplates.id, id));
+    // Only update status when not already RELEASED
+    if (wo.woStatus !== 'RELEASED') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (db.update(woTemplates) as any)
+        .set({ woStatus: 'RELEASED' })
+        .where(eq(woTemplates.id, id));
+    }
+
+    // ── Auto-insert into work_orders so the WO tracker dropdown can find it ──
+    // MFG WOs are not inserted at creation — only on release (Phase 2 gate).
+    // Guard: skip if already present (idempotent re-release).
+    if (wo.woType === 'mfg') {
+      try {
+        const existing = await db
+          .select({ id: workOrders.id })
+          .from(workOrders)
+          .where(and(eq(workOrders.tenantId, tenant.id), eq(workOrders.orderNumber, wo.woNumber)))
+          .limit(1);
+        if (!existing.length) {
+          await db.insert(workOrders).values({
+            tenantId:    tenant.id,
+            orderNumber: wo.woNumber,
+            description: wo.woDescription ?? null,
+            productLine: null,
+            revLevel:    wo.revLevel ?? null,
+            active:      true,
+          });
+          console.log(`[wo-template/release] Inserted ${wo.woNumber} into work_orders`);
+        }
+      } catch (woInsertErr) {
+        console.error('[wo-template/release] work_orders insert failed (non-fatal):', String(woInsertErr));
+      }
+    }
 
     // ── Auto-insert WO_BUYOUT task into wo_tracker (non-fatal) ────────────────
     try {

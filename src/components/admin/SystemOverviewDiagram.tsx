@@ -289,12 +289,9 @@ export default function SystemOverviewDiagram({ defaultOpen = false }: { default
             {tiers.map(t => (
               <div key={t} className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-sm flex-shrink-0"
-                  // eslint-disable-next-line security/detect-object-injection
                   style={{ background: `hsl(var(${TIER_COLORS[t]}))` }} />
                 <span className="text-[9.5px] font-mono font-semibold tracking-wider uppercase"
-                  // eslint-disable-next-line security/detect-object-injection
                   style={{ color: `hsl(var(${TIER_COLORS[t]}))` }}>
-                  {/* eslint-disable-next-line security/detect-object-injection */}
                   {TIER_LABELS[t]}
                 </span>
               </div>
@@ -322,17 +319,13 @@ export default function SystemOverviewDiagram({ defaultOpen = false }: { default
                   <div className="flex-shrink-0 w-[72px] flex items-center justify-end pr-2">
                     <span
                       className="text-[8.5px] font-mono font-bold tracking-[0.15em] uppercase text-right leading-tight"
-                      // eslint-disable-next-line security/detect-object-injection
                       style={{ color: `hsl(var(${TIER_COLORS[t]}) / 0.7)` }}>
-                      {/* eslint-disable-next-line security/detect-object-injection */}
                       {TIER_LABELS[t]}
                     </span>
                   </div>
 
                   {/* Tier divider line */}
-                  // eslint-disable-next-line security/detect-object-injection
                   <div className="flex-shrink-0 w-px self-stretch"
-                    // eslint-disable-next-line security/detect-object-injection
                     style={{ background: `hsl(var(${TIER_COLORS[t]}) / 0.25)` }} />
 
                   {/* Nodes */}

@@ -28,7 +28,6 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   };
   return (
     <span
-      // eslint-disable-next-line security/detect-object-injection
       className={`absolute w-4 h-4 ${pos[corner]}`}
       style={{ borderColor: 'hsl(var(--primary))' }}
     />
@@ -115,7 +114,7 @@ export default function NcrLogin({ onLogin }: Props) {
           {/* Back to workspace */}
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
             onMouseEnter={(e) => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}

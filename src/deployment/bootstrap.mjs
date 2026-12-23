@@ -39,9 +39,7 @@ const configPayload = {
 };
 
 try {
-  // eslint-disable-next-line security/detect-non-literal-fs-filename
   mkdirSync(configDir, { recursive: true });
-  // eslint-disable-next-line security/detect-non-literal-fs-filename
   writeFileSync(configPath, JSON.stringify(configPayload, null, 2), 'utf-8');
   console.log(`[bootstrap] Wrote ${configPath} (host=${host}, db=${database})`);
 } catch (err) {

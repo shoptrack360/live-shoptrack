@@ -32,7 +32,6 @@ function toCSV(rows: Record<string, unknown>[]): string {
   };
   return [
     headers.join(','),
-    // eslint-disable-next-line security/detect-object-injection
     ...rows.map(r => headers.map(h => escape(r[h])).join(',')),
   ].join('\n');
 }

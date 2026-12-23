@@ -36,7 +36,6 @@ const STATUS_COLORS: Record<string, { color: string }> = {
 };
 
 function statusColor(status: string) {
-  // eslint-disable-next-line security/detect-object-injection
   return STATUS_COLORS[status]?.color ?? 'hsl(var(--muted-foreground))';
 }
 
@@ -179,7 +178,7 @@ export default function RecInspectionReportPage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
           >

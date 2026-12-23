@@ -8,7 +8,7 @@
   "impersonateBanner": "Impersonating tenant:",
   "impersonateBannerSuffix": "— all actions are scoped to this tenant.",
   "clearImpersonateLabel": "Exit Impersonation",
-  "footerText": "All actions are audit-logged · ShopTrack 360 v3.3.0 · Engineered by ShopTrack Soft · Confidential",
+  "footerText": "All actions are audit-logged · ShopTrack 360 v3.4.0 · Engineered by ShopTrack Soft · Confidential",
   "tabs": {
     "tenants": {
       "icon": "🏢",

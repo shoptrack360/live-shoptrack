@@ -36,7 +36,6 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
     bl: 'bottom-0 left-0 border-b border-l',
     br: 'bottom-0 right-0 border-b border-r',
   };
-  // eslint-disable-next-line security/detect-object-injection
   return <span className={`absolute w-4 h-4 ${pos[corner]}`} style={{ borderColor: 'hsl(var(--primary))' }} />;
 }
 
@@ -1000,7 +999,7 @@ export default function ReceivingPage() {
                 <span style={{ color: 'hsl(var(--primary))' }}>{inspectorName}</span>
               </p>
             </div>
-            <button onClick={() => { clearModuleSession('receiving'); navigate(-1); }} className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+            <button onClick={() => { clearModuleSession('receiving'); sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }} className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
               ← Workspace
             </button>
           </motion.div>

@@ -124,9 +124,7 @@ export default function StockroomMovementReportPage() {
 
   // Sorted display
   const displayed = [...rows].sort((a, b) => {
-    // eslint-disable-next-line security/detect-object-injection
     const av = String(a[sortCol] ?? '');
-    // eslint-disable-next-line security/detect-object-injection
     const bv = String(b[sortCol] ?? '');
     const cmp = av.localeCompare(bv, undefined, { numeric: true });
     return sortDir === 'asc' ? cmp : -cmp;
@@ -236,7 +234,7 @@ export default function StockroomMovementReportPage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
             className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
           >

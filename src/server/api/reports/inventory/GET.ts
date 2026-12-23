@@ -6,7 +6,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { stockroomInventory } from '../../../db/schema.js';
-import { eq, asc } from 'drizzle-orm';
+import { eq, desc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
@@ -17,7 +17,7 @@ export default async function handler(req: Request, res: Response) {
       .select()
       .from(stockroomInventory)
       .where(eq(stockroomInventory.tenantId, tenant.id))
-      .orderBy(asc(stockroomInventory.id))
+      .orderBy(desc(stockroomInventory.id))
       .limit(1000);
 
     const inventory = rows.map((r) => ({

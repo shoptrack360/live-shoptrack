@@ -10,7 +10,7 @@ import {
   type FormatOverrideSidecar,
   type FormatOverrideTarget,
 } from '../format-overrides'
-import { SIZE_SCALE, lineHeightForFontSize, remForSizeClass } from '../../../dev-tools/src/utils/text-size'
+import { SIZE_SCALE, lineHeightForFontSize, remForSizeClass } from '../../../export-plugins/utils/text-size'
 
 const expressionHash = `sha256:${'a'.repeat(64)}`
 const differentExpressionHash = `sha256:${'b'.repeat(64)}`

@@ -107,10 +107,14 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── Sync WO number into work_orders so tracker dropdowns stay current ─────
-    await db.execute(
-      sql`INSERT IGNORE INTO work_orders (tenant_id, order_number, description, active)
-          VALUES (${tenant.id}, ${finalWoNumber}, ${woDescription?.trim() || null}, true)`
-    );
+    // Phase 2: MFG WOs are NOT published to trackers at creation — only on RELEASE.
+    // MRO WOs are published immediately (no release gate).
+    if (woType !== 'mfg') {
+      await db.execute(
+        sql`INSERT IGNORE INTO work_orders (tenant_id, order_number, description, active)
+            VALUES (${tenant.id}, ${finalWoNumber}, ${woDescription?.trim() || null}, true)`
+      );
+    }
 
     res.status(201).json({ ok: true, id: insertId, woNumber: finalWoNumber });
   } catch (err) {

@@ -15,7 +15,6 @@ function toCSV(rows: Record<string, unknown>[]): string {
   };
   return [
     headers.join(','),
-    // eslint-disable-next-line security/detect-object-injection
     ...rows.map(r => headers.map(h => escape(r[h])).join(',')),
   ].join('\n');
 }
@@ -91,7 +90,6 @@ export default async function handler(req: Request, res: Response) {
     }
 
     const csv = toCSV(rows);
-    // eslint-disable-next-line security/detect-object-injection
     const tabLabel = TAB_LABELS[tab] ?? tab;
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const filename = `ShopTrack-${tabLabel.replace(/\s+/g, '-')}-${timestamp}.csv`;

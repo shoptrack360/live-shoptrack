@@ -130,7 +130,6 @@ export function woStatusLabel(status: string): string {
     FINAL_REJECTED:   'Final Rejected',
     CLOSED:           'Closed',
   };
-  // eslint-disable-next-line security/detect-object-injection
   return map[status] ?? status;
 }
 
@@ -175,13 +174,13 @@ export function formatDateMMDDYYYY(v: string | null | undefined): string {
 
 // ── Role gates per step ───────────────────────────────────────────────────────
 export const WO_STEP_ROLE_GATES: Record<number, string[]> = {
-  1: ['inspector', 'manufacturing_engineer', 'admin'],
-  2: ['manufacturing_engineer', 'admin'],
-  3: ['manufacturing_engineer', 'admin'],
-  4: ['tech', 'manufacturing_engineer', 'admin'],
-  5: ['qa', 'admin'],
-  6: ['qa', 'admin'],
-  7: ['admin'],
+  1: ['inspector', 'manufacturing_engineer', 'admin', 'system', 'owner'],
+  2: ['manufacturing_engineer', 'admin', 'system', 'owner'],
+  3: ['manufacturing_engineer', 'admin', 'system', 'owner'],
+  4: ['tech', 'manufacturing_engineer', 'admin', 'system', 'owner'],
+  5: ['qa', 'admin', 'system', 'owner'],
+  6: ['qa', 'admin', 'system', 'owner'],
+  7: ['admin', 'system', 'owner'],
 };
 
 export const WO_STEP_LABELS: Record<number, string> = {

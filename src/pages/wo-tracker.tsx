@@ -51,7 +51,6 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   };
   return (
     <span
-      // eslint-disable-next-line security/detect-object-injection
       className={`absolute w-4 h-4 ${pos[corner]}`}
       style={{ borderColor: 'hsl(var(--primary))' }}
     />
@@ -111,8 +110,11 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
   const [woOptions, setWoOptions] = useState<string[]>([]);
 
   const [stepOptions, setStepOptions] = useState<{ value: string; label: string }[]>([]);
+  const [allStepOptions, setAllStepOptions] = useState<{ value: string; label: string; approved: boolean; available: boolean }[]>([]);
   const [dropdownsLoading, setDropdownsLoading] = useState(true);
   const [stepsLoading, setStepsLoading] = useState(false);
+  // MFG WOs (MFG-XXXX) show all steps as a stamp grid instead of a dropdown
+  const isMfgWo = workOrderNumber.toUpperCase().startsWith('MFG-');
 
   // Read the user's assigned product lines from session — same logic as Task Timesheet.
   // Single assigned line → pass ?line= to filter aircraft. Admins always see all.
@@ -151,17 +153,34 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
   useEffect(() => {
     if (!workOrderNumber) {
       setStepOptions([]);
+      setAllStepOptions([]);
       setStepNumber('');
       return;
     }
     setStepsLoading(true);
     setStepNumber('');
-    fetch(`/api/wo-tracker/wo-steps?workOrder=${encodeURIComponent(workOrderNumber)}`)
+    const isMfg = workOrderNumber.toUpperCase().startsWith('MFG-');
+    // For MFG WOs: fetch only the single next available step (sequential gate enforced server-side)
+    const url = isMfg
+      ? `/api/wo-tracker/wo-steps?workOrder=${encodeURIComponent(workOrderNumber)}&mode=next`
+      : `/api/wo-tracker/wo-steps?workOrder=${encodeURIComponent(workOrderNumber)}`;
+    fetch(url)
       .then(r => r.ok ? r.json() : Promise.reject())
-      .then((data: { steps: { value: string; label: string }[] }) => {
-        setStepOptions(data.steps);
+      .then((data: { steps: ({ value: string; label: string } | { value: string; label: string; approved: boolean; available: boolean })[] }) => {
+        if (isMfg) {
+          // mode=next returns at most one step — the next available one
+          setAllStepOptions((data.steps as { value: string; label: string; approved?: boolean; available?: boolean }[]).map(s => ({
+            ...s,
+            approved: s.approved ?? false,
+            available: s.available ?? true,
+          })));
+          setStepOptions([]);
+        } else {
+          setStepOptions(data.steps as { value: string; label: string }[]);
+          setAllStepOptions([]);
+        }
       })
-      .catch(() => setStepOptions([]))
+      .catch(() => { setStepOptions([]); setAllStepOptions([]); })
       .finally(() => setStepsLoading(false));
   }, [workOrderNumber]);
 
@@ -215,7 +234,7 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
               color: woMode === mode ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
             }}
           >
-            {mode === 'task' ? 'Task WO' : 'MRO WO'}
+            {mode === 'task' ? 'MFG WO' : 'MRO WO'}
           </button>
         ))}
       </div>
@@ -240,7 +259,7 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
           />
         </div>
 
-        {/* Stamp # — read-only for admin/system/owner; they have no stamp */}
+        {/* Stamp # — required for all roles including admin/system/owner */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{wo_tracker.form.fields.stampLabel}</span>
@@ -305,40 +324,79 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
           />
         </div>
 
-        {/* Step — full width; loads after WO is selected; admin can proceed without a step */}
+        {/* Step — full width; MFG WOs show a stamp grid; others show a dropdown */}
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{wo_tracker.form.fields.stepLabel}</span>
-            {stepOptions.length === 0 && workOrderNumber && !stepsLoading && (
+            {!isMfgWo && stepOptions.length === 0 && workOrderNumber && !stepsLoading && (
               <span className="ml-2 text-[9px] italic" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 (optional — no steps defined for this WO)
               </span>
             )}
           </label>
-          <select
-            value={stepNumber}
-            onChange={e => setStepNumber(e.target.value)}
-            className={fieldClass}
-            style={selectStyle()}
-            onFocus={onSelectFocus}
-            onBlur={onSelectBlur}
-            disabled={!workOrderNumber || stepsLoading}
-          >
-            <option value="" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {stepsLoading
-                ? 'Loading steps…'
-                : !workOrderNumber
-                  ? 'Select a Work Order first'
-                  : stepOptions.length === 0
-                    ? 'N/A — no steps defined'
-                    : wo_tracker.form.fields.stepPlaceholder}
-            </option>
-            {stepOptions.map(opt => (
-              <option key={opt.value} value={opt.value} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
-                {opt.label}
+          {isMfgWo ? (
+            stepsLoading ? (
+              <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading steps…</p>
+            ) : allStepOptions.length === 0 ? (
+              /* No next step — either all steps are QA-approved (WO complete) or no steps defined */
+              <div className="flex flex-col gap-1 p-3 rounded" style={{ background: 'hsl(var(--success) / 0.08)', border: '1px solid hsl(var(--success) / 0.25)' }}>
+                <p className="text-xs font-mono font-semibold" style={{ color: 'hsl(var(--success))' }}>
+                  ✓ All steps QA-approved — WO ready for final approval
+                </p>
+                <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  No further stamps required on this work order.
+                </p>
+              </div>
+            ) : (
+              /* Show only the single next available step */
+              <div className="flex flex-col gap-1.5">
+                <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Next step in sequence:
+                </p>
+                {allStepOptions.slice(0, 1).map(opt => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setStepNumber(opt.value === stepNumber ? '' : opt.value)}
+                    className="w-full text-left px-4 py-3 rounded font-mono font-semibold text-sm transition-all duration-150"
+                    style={{
+                      background: stepNumber === opt.value ? 'hsl(var(--primary))' : 'hsl(var(--muted) / 0.5)',
+                      color: stepNumber === opt.value ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground))',
+                      border: stepNumber === opt.value ? '1px solid hsl(var(--primary))' : '1px solid hsl(var(--border) / 0.3)',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Step {opt.value}{opt.label.includes('—') ? opt.label.substring(opt.label.indexOf('—')) : ''}
+                  </button>
+                ))}
+              </div>
+            )
+          ) : (
+            <select
+              value={stepNumber}
+              onChange={e => setStepNumber(e.target.value)}
+              className={fieldClass}
+              style={selectStyle()}
+              onFocus={onSelectFocus}
+              onBlur={onSelectBlur}
+              disabled={!workOrderNumber || stepsLoading}
+            >
+              <option value="" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {stepsLoading
+                  ? 'Loading steps…'
+                  : !workOrderNumber
+                    ? 'Select a Work Order first'
+                    : stepOptions.length === 0
+                      ? 'N/A — no steps defined'
+                      : wo_tracker.form.fields.stepPlaceholder}
               </option>
-            ))}
-          </select>
+              {stepOptions.map(opt => (
+                <option key={opt.value} value={opt.value} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       </div>
 
@@ -670,7 +728,7 @@ export default function WoTrackerPage() {
             </span>
             <button
               type="button"
-              onClick={() => navigate(-1)}
+              onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
               className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
               style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
               onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
@@ -702,9 +760,9 @@ export default function WoTrackerPage() {
           {/* Two-column layout */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-            {/* Left — Start Form */}
+            {/* Left — Start Form (pushed below active sessions on mobile) */}
             <motion.div
-              className="relative rounded-sm p-6 flex flex-col gap-5"
+              className="relative rounded-sm p-6 flex flex-col gap-5 order-2 lg:order-1"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
               initial={{ opacity: 0, x: -12 }}
               animate={{ opacity: 1, x: 0 }}
@@ -722,9 +780,9 @@ export default function WoTrackerPage() {
               <StartForm onSuccess={handleStartSuccess} isReadOnly={isReadOnly} sessionRole={sessionRole} />
             </motion.div>
 
-            {/* Right — Active Sessions */}
+            {/* Right — Active Sessions (shown first on mobile) */}
             <motion.div
-              className="flex flex-col gap-4"
+              className="flex flex-col gap-4 order-1 lg:order-2"
               initial={{ opacity: 0, x: 12 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: 0.1, ease: 'easeOut' as const }}

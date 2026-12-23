@@ -20,6 +20,7 @@ import { receivingLog, recNcrForms, auditLog } from '../../../db/schema.js';
 import { getTenant } from '../../../middleware/tenant.js';
 import { nextRiNumber, nextNcrNumber } from '../../../lib/ncr-sequence.js';
 import { eq } from 'drizzle-orm';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
 function generateLogId(): string {
   const now = new Date();
@@ -31,6 +32,18 @@ function generateLogId(): string {
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    // Require a valid portal session for all write operations
+    const rawToken = req.headers['x-portal-token'];
+    const portalToken = Array.isArray(rawToken) ? rawToken[0] : (rawToken ?? '');
+    const session = await validatePortalTokenAsync(portalToken);
+    if (!session) {
+      return res.status(401).json({ error: 'PORTAL_AUTH_REQUIRED', message: 'Valid portal session required' });
+    }
+    if (['visitor'].includes(session.role.toLowerCase())) {
+      return res.status(403).json({ error: 'READ_ONLY', message: 'Read-only access. Receiving log is not permitted for visitor accounts.' });
+    }
+
     const {
       inspectorName,
       inspectorStamp,

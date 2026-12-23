@@ -165,9 +165,7 @@ export default function WoStepBuilder({ wo, session }: Props) {
   async function reorder(idx: number, dir: 'up' | 'down') {
     const swapIdx = dir === 'up' ? idx - 1 : idx + 1;
     if (swapIdx < 0 || swapIdx >= steps.length) return;
-    // eslint-disable-next-line security/detect-object-injection
     const a = steps[idx];
-    // eslint-disable-next-line security/detect-object-injection
     const b = steps[swapIdx];
     // Swap stepNumbers
     await Promise.all([

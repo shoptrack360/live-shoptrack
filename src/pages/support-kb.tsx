@@ -5,6 +5,7 @@
  * Provides how-to guides for every module in ShopTrack 360.
  */
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { support_kb } from 'virtual:content';
 
@@ -15,6 +16,7 @@ const SESSION_USER_KEY  = 'lst_portal_user';
 const ALLOWED_ROLES     = ['admin', 'helpdesk'];
 
 function useKbAuth() {
+  const navigate = useNavigate();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [username, setUsername] = useState('');
 
@@ -366,13 +368,14 @@ export default function SupportKbPage() {
             <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {support_kb.accessDenied.body}
             </p>
-            <a
-              href="/"
+            <button
+              type="button"
+              onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
               className="inline-block px-4 py-2 rounded text-xs font-bold tracking-wider"
               style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
             >
               {support_kb.accessDenied.backLabel}
-            </a>
+            </button>
           </div>
         </div>
       </>
@@ -395,15 +398,16 @@ export default function SupportKbPage() {
           style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.06)' }}
         >
           <div className="flex items-center gap-3">
-            <a
-              href="/"
+            <button
+              type="button"
+              onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
               className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150"
               style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted))'; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted) / 0.5)'; }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'hsl(var(--muted))'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'hsl(var(--muted) / 0.5)'; }}
             >
               ← Workspace
-            </a>
+            </button>
             <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
             <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
               🎧 {support_kb.meta.heading}

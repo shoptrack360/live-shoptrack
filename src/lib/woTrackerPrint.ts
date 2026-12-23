@@ -5,7 +5,7 @@
  */
 
 const ORIGIN   = typeof window !== 'undefined' ? window.location.origin : '';
-const LST_LOGO = `${ORIGIN}/api/tenant-logo/default`;
+const LST_LOGO = `${ORIGIN}/logo.png`;
 
 const CSS = `
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -249,13 +249,17 @@ export function openWoTrackerPrint(data: WoTrackerPivotData, period: string): vo
 <body>
   <div class="page">
     <div class="action-bar">
-      <button class="btn btn-close" onclick="window.close();">← Close</button>
-      <button class="btn btn-print" onclick="window.print()">🖨&nbsp; Print / Save as PDF</button>
+      <button id="pv-close" class="btn btn-close">← Close</button>
+      <button id="pv-print" class="btn btn-print">🖨&nbsp; Print / Save as PDF</button>
     </div>
     ${header}
     ${table}
     ${footer}
   </div>
+<script>
+  document.getElementById("pv-close").addEventListener("click", function() { window.close(); });
+  document.getElementById("pv-print").addEventListener("click", function() { window.print(); });
+</script>
 </body>
 </html>`;
 

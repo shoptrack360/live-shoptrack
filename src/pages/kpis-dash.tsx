@@ -792,7 +792,7 @@ export default function KpisDashPage() {
           style={{ background: COLORS.surf, border: `1px solid ${COLORS.border}` }}>
           <BarChart2 size={36} className="mx-auto mb-4" style={{ color: 'hsl(var(--primary))' }} />
           <p className="text-sm font-mono mb-4" style={{ color: COLORS.fg }}><span>{kpis_dash.authGateMessage}</span></p>
-          <button onClick={() => { if (window.opener) { window.close(); } else { navigate('/?returnTo=/kpis-dash'); } }}
+          <button onClick={() => { if (window.opener) { window.close(); } else { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/?returnTo=/kpis-dash'); } }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
             ← Sign In
@@ -861,7 +861,7 @@ export default function KpisDashPage() {
             </button>
             <LiveClock />
             <button
-              onClick={() => { if (window.opener) { window.close(); } else { navigate(-1); } }}
+              onClick={() => { if (window.opener) { window.close(); } else { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); } }}
               className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full transition-colors"
               style={{ background: COLORS.surf, border: `1px solid ${COLORS.border}`, color: COLORS.muted }}
               onMouseEnter={(e) => (e.currentTarget.style.color = COLORS.fg)}

@@ -1,6 +1,6 @@
 // Routes — last updated 2026-09-22
 import { RouteObject } from 'react-router';
-import { lazy } from 'react';
+import 'react';
 import HomePage from './pages/index';
 import TimesheetPage from './pages/timesheet';
 import AdminPage from './pages/admin';
@@ -38,15 +38,17 @@ import SupportKbPage from './pages/support-kb';
 import PlatformGuidePage from './pages/platform-guide';
 import ReportsPage from './pages/reports';
 import SystemOverviewPage from './pages/system-overview';
+import MroDashboardPage from './pages/mro-dashboard';
+import WoLibraryPage from './pages/wo-library';
 import InstructionsPage from './pages/instructions';
 import TeamHoursReportPage from './pages/team-hours-report';
+import TimesheetDashboardPage from './pages/timesheet-dashboard';
+import NcrDashboardPage from './pages/ncr-dashboard';
 import DeliveryReadinessPage from './pages/delivery-readiness';
 import HubPrototype from './pages/hub-prototype';
 import PirBookPage from './pages/pir-book';
 
-const NotFoundPage = import.meta.env.DEV
-  ? lazy(() => import('../dev-tools/src/PageNotFound'))
-  : ProdNotFoundPage;
+const NotFoundPage = /* Airo standalone 404 */ ProdNotFoundPage;
 
 export const routes: RouteObject[] = [
   {
@@ -166,6 +168,14 @@ export const routes: RouteObject[] = [
     element: <TeamHoursReportPage />,
   },
   {
+    path: '/timesheet-dashboard',
+    element: <TimesheetDashboardPage />,
+  },
+  {
+    path: '/ncr-dashboard',
+    element: <NcrDashboardPage />,
+  },
+  {
     path: '/support-kb',
     element: <SupportKbPage />,
   },
@@ -196,6 +206,14 @@ export const routes: RouteObject[] = [
   {
     path: '/hub-prototype',
     element: <HubPrototype />,
+  },
+  {
+    path: '/mro-dashboard',
+    element: <MroDashboardPage />,
+  },
+  {
+    path: '/wo-library',
+    element: <WoLibraryPage />,
   },
   {
     id: 'airo-not-found',

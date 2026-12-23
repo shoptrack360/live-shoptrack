@@ -7,11 +7,12 @@
 #   sh src/deployment/prepare-deploy.sh
 #
 # What it does:
-#   1. Copies the canonical Dockerfile to the project root
-#   2. Copies bootstrap.mjs to the project root
-#   3. Copies the gcp-secrets adapter to the project root
-#   4. Verifies Node version requirement in package.json
-#   5. Prints the next command to run
+#   1. Restores Dockerfile, bootstrap.mjs, gcp-secrets to the project root
+#   2. Restores drizzle/ migrations to the project root
+#   3. Restores scripts/ to the project root (.ts.txt → .ts)
+#   4. Restores .dockerignore, .gcloudignore, DEPLOY.md, SECURITY.md
+#   5. Verifies Node version requirement in package.json
+#   6. Prints the next command to run
 
 set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -21,18 +22,64 @@ echo "[prepare-deploy] Project root: $ROOT"
 
 # 1. Dockerfile
 cp "$SCRIPT_DIR/Dockerfile" "$ROOT/Dockerfile"
-echo "[prepare-deploy] ✅ Dockerfile copied (Node 22, no airo-secrets)"
+echo "[prepare-deploy] ✅ Dockerfile restored"
 
 # 2. bootstrap.mjs
 cp "$SCRIPT_DIR/bootstrap.mjs" "$ROOT/bootstrap.mjs"
-echo "[prepare-deploy] ✅ bootstrap.mjs copied"
+echo "[prepare-deploy] ✅ bootstrap.mjs restored"
 
 # 3. gcp-secrets adapter
 mkdir -p "$ROOT/gcp-secrets/src"
 cp "$SCRIPT_DIR/gcp-secrets/src/index.ts" "$ROOT/gcp-secrets/src/index.ts"
-echo "[prepare-deploy] ✅ gcp-secrets/src/index.ts copied"
+echo "[prepare-deploy] ✅ gcp-secrets/src/index.ts restored"
 
-# 4. Verify Node version
+# 4. drizzle/ migrations
+mkdir -p "$ROOT/drizzle/meta"
+cp "$SCRIPT_DIR/drizzle/"*.sql "$ROOT/drizzle/" 2>/dev/null || true
+cp "$SCRIPT_DIR/drizzle/meta/"*.json "$ROOT/drizzle/meta/" 2>/dev/null || true
+echo "[prepare-deploy] ✅ drizzle/ migrations restored"
+
+# 5. scripts/
+mkdir -p "$ROOT/scripts"
+# .mjs files — copy as-is
+for f in "$SCRIPT_DIR/scripts/"*.mjs; do
+  [ -f "$f" ] && cp "$f" "$ROOT/scripts/" && echo "[prepare-deploy]   restored $(basename "$f")"
+done
+# .ts.txt files — strip .txt suffix
+for f in "$SCRIPT_DIR/scripts/"*.ts.txt; do
+  [ -f "$f" ] && base=$(basename "$f" .txt) && cp "$f" "$ROOT/scripts/$base" && echo "[prepare-deploy]   restored $base"
+done
+echo "[prepare-deploy] ✅ scripts/ restored"
+
+# 6. ignore files
+if [ -f "$SCRIPT_DIR/dockerignore" ]; then
+  cp "$SCRIPT_DIR/dockerignore" "$ROOT/.dockerignore"
+  echo "[prepare-deploy] ✅ .dockerignore restored"
+fi
+if [ -f "$SCRIPT_DIR/gcloudignore" ]; then
+  cp "$SCRIPT_DIR/gcloudignore" "$ROOT/.gcloudignore"
+  echo "[prepare-deploy] ✅ .gcloudignore restored"
+fi
+if [ -f "$SCRIPT_DIR/gitignore" ]; then
+  cp "$SCRIPT_DIR/gitignore" "$ROOT/.gitignore"
+  echo "[prepare-deploy] ✅ .gitignore restored"
+fi
+if [ -f "$SCRIPT_DIR/npmrc" ]; then
+  cp "$SCRIPT_DIR/npmrc" "$ROOT/.npmrc"
+  echo "[prepare-deploy] ✅ .npmrc restored"
+fi
+
+# 7. docs
+if [ -f "$SCRIPT_DIR/DEPLOY.md" ]; then
+  cp "$SCRIPT_DIR/DEPLOY.md" "$ROOT/DEPLOY.md"
+  echo "[prepare-deploy] ✅ DEPLOY.md restored"
+fi
+if [ -f "$SCRIPT_DIR/SECURITY.md" ]; then
+  cp "$SCRIPT_DIR/SECURITY.md" "$ROOT/SECURITY.md"
+  echo "[prepare-deploy] ✅ SECURITY.md restored"
+fi
+
+# 8. Verify Node version
 NODE_REQ=$(node -e "const p=require('./package.json'); console.log(p.engines && p.engines.node || 'not set')" 2>/dev/null || echo "unknown")
 echo "[prepare-deploy] package.json engines.node: $NODE_REQ"
 

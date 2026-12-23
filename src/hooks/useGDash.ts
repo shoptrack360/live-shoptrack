@@ -58,7 +58,7 @@ export interface QaNcrRow {
 
 export interface QaActivityRow {
   id: number;
-  source: 'qa-task' | 'rec-inspection';
+  source: 'qa-task' | 'rec-inspection' | 'qa-inspect';
   logId: string;
   name: string;
   stampNumber: string;
@@ -73,10 +73,13 @@ export interface QaActivityRow {
 
 export interface RecNcrRow {
   id: number;
-  logId: string;
+  logId?: string;
+  recNcrNumber?: string;
   poNumber: string;
+  ncDescription: string | null;
   description: string | null;
   status: string | null;
+  ncrStatus: string | null;
   dateClosed: string | null;
   createdAt: string;
 }
@@ -166,11 +169,11 @@ export function useGDash(enabled: boolean, line?: string) {
         toolingCertsResult,
       ] = await Promise.allSettled([
         fetchJson<MetricsSummary>('/api/metrics/summary' + (lq ? '?' + lq.slice(1) : '')),
-        fetchJson<TechLogRow[]>('/api/timesheet/tech-log?period=daily' + lq),
+        fetchJson<TechLogRow[]>('/api/timesheet/tech-log' + (lq ? '?' + lq.slice(1) : '')),
         fetchJson<NcrLogRow[]>('/api/reports/ncr-log' + (lq ? '?' + lq.slice(1) : '')),
         fetchJson<QaNcrRow[]>('/api/reports/qa-ncr' + (lq ? '?' + lq.slice(1) : '')),
-        fetchJson<QaActivityRow[]>('/api/reports/qa-activities?period=daily' + lq),
-        fetchJson<RecNcrRow[]>('/api/reports/rec-ncr?period=daily' + lq),
+        fetchJson<QaActivityRow[]>('/api/reports/qa-activities' + (lq ? '?' + lq.slice(1) : '')),
+        fetchJson<RecNcrRow[]>('/api/reports/rec-ncr' + (lq ? '?' + lq.slice(1) : '')),
         fetchJson<ToolingCertRow[]>('/api/admin/tooling-certs'),
       ]);
 

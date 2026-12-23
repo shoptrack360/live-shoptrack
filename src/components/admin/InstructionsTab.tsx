@@ -711,7 +711,6 @@ export default function InstructionsTab({ adminRole }: InstructionsTabProps) {
       {/* Category blocks */}
       {CATEGORIES.map((cat) => {
         const sections = cat.sectionIds
-          // eslint-disable-next-line security/detect-object-injection
           .map((id) => sectionMap[id])
           .filter(Boolean) as Section[];
         if (sections.length === 0) return null;

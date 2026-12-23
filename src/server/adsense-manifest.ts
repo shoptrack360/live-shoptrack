@@ -73,7 +73,6 @@ export function resolveAdSenseTextFile(
 	config: AdSenseRuntimeConfig,
 	key: "adsTxt" | "appAdsTxt",
 ): string | null {
-	// eslint-disable-next-line security/detect-object-injection
 	return config[key];
 }
 

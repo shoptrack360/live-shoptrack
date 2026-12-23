@@ -118,7 +118,10 @@ function LoginGate({ onAuth }: { onAuth: (user: string) => void }) {
         <div className="flex items-center gap-2 mb-6">
           <div className="w-8 h-8 rounded flex items-center justify-center text-sm font-bold" style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>PS</div>
           <div>
-            <p className="text-[10px] font-mono tracking-widest" style={{ color: 'hsl(var(--primary))' }}>SHOPTRACK 360</p>
+            <p className="text-[10px] font-mono tracking-widest">
+              <span style={{ color: 'hsl(var(--primary))' }}>SHOPTRACK</span>{' '}
+              <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+            </p>
             <p className="text-base font-semibold" style={{ color: 'hsl(var(--foreground))' }}>Product Structure</p>
           </div>
         </div>
@@ -128,7 +131,7 @@ function LoginGate({ onAuth }: { onAuth: (user: string) => void }) {
           placeholder="Enter passcode" className={fieldClass + ' mb-3'} style={{ ...inputStyle(), padding: '10px 12px' }} />
         {err && <p className="text-xs mb-3 px-3 py-1.5 rounded" style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))' }}>{err}</p>}
         <PrimaryBtn onClick={handleSubmit} disabled={loading}>{loading ? 'Verifying…' : 'Enter Module'}</PrimaryBtn>
-        <button onClick={() => navigate(-1)} className="mt-4 text-xs block" style={{ color: 'hsl(var(--muted-foreground))' }}>← Workspace</button>
+        <button onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }} className="mt-4 text-xs block" style={{ color: 'hsl(var(--muted-foreground))' }}>← Workspace</button>
       </motion.div>
     </div>
   );

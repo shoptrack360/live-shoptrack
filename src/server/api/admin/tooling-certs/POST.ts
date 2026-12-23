@@ -2,9 +2,21 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { toolingCertifications } from '../../../db/schema.js';
 import { recordHistory } from '../planning-history.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    // Require a valid portal session with admin/owner/system role
+    const rawToken = req.headers['x-portal-token'];
+    const portalToken = Array.isArray(rawToken) ? rawToken[0] : (rawToken ?? '');
+    const session = await validatePortalTokenAsync(portalToken);
+    if (!session) {
+      return res.status(401).json({ error: 'PORTAL_AUTH_REQUIRED', message: 'Valid portal session required' });
+    }
+    if (!['admin', 'system', 'owner'].includes(session.role.toLowerCase())) {
+      return res.status(403).json({ error: 'FORBIDDEN', message: 'Admin access required to create tooling certifications.' });
+    }
+
     const { toolId, toolName, description, certificationDate, expiryDate, certifiedBy, changedBy } = req.body as {
       toolId: string;
       toolName: string;

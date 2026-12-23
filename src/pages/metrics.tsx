@@ -424,7 +424,7 @@ export default function MetricsPage() {
             Portal session required to view metrics.
           </p>
           <button
-            onClick={() => { if (window.opener) { window.close(); } else { navigate('/?returnTo=/metrics'); } }}
+            onClick={() => { if (window.opener) { window.close(); } else { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); } }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
             ← Sign In
@@ -497,7 +497,6 @@ export default function MetricsPage() {
     const iqr = q3 - q1;
     const fence = iqr > 0 ? q3 + 1.5 * iqr : q3 * 2;
 
-    // eslint-disable-next-line security/detect-object-injection
     const included = hoursData.filter((_, i) => maxPerSn[i] <= fence);
 
     // Step 2: derive the Y-axis cap from the INCLUDED data only
@@ -590,7 +589,7 @@ export default function MetricsPage() {
         {/* Left group: back + eyebrow/title + clock */}
         <div className="flex items-center justify-between gap-3 min-w-0">
           <button
-            onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
+            onClick={() => { if (window.opener) { window.close(); } else { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); } }}
             className="flex items-center gap-1.5 text-[12px] font-mono transition-colors shrink-0"
             style={{ color: 'hsl(var(--muted-foreground))' }}
             onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}

@@ -1,0 +1,69 @@
+# GCP Cloud Build CI/CD Pipeline — ShopTrack Live
+# Triggered automatically on every push to the 'main' branch.
+#
+# Prerequisites (one-time setup):
+#   1. Enable Cloud Build API, Artifact Registry API, Cloud Run API in GCP Console
+#   2. Create Artifact Registry repo:
+#        gcloud artifacts repositories create shoptrack-repo \
+#          --repository-format=docker \
+#          --location=us-central1
+#   3. Connect this GitHub repo in Cloud Build → Triggers → Connect Repository
+#   4. Create a trigger: Branch = ^main$, Config = cloudbuild.yaml (repo root)
+#   5. Grant Cloud Build SA roles: Cloud Run Admin, Artifact Registry Writer, Service Account User
+#
+substitutions:
+  _REGION: us-central1
+  _REPO: shoptrack-repo
+  _SERVICE: shoptrack-live
+  _IMAGE: shoptrack-app
+
+steps:
+  # Step 1 — Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-image'
+    args:
+      - 'build'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_IMAGE}:$COMMIT_SHA'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_IMAGE}:latest'
+      - '-f'
+      - 'src/deployment/Dockerfile'
+      - '.'
+
+  # Step 2 — Push image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-image'
+    args:
+      - 'push'
+      - '--all-tags'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_IMAGE}'
+
+  # Step 3 — Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'deploy-cloud-run'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_SERVICE}'
+      - '--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_IMAGE}:$COMMIT_SHA'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--port=8080'
+      - '--memory=1Gi'
+      - '--cpu=1'
+      - '--min-instances=0'
+      - '--max-instances=3'
+      - '--set-secrets=DB_HOST=DB_HOST:latest,DB_NAME=DB_NAME:latest,DB_USER=DB_USER:latest,DB_PASSWORD=DB_PASSWORD:latest,DB_POOL_SIZE=DB_POOL_SIZE:latest,OWNER_USERNAME=OWNER_USERNAME:latest,OWNER_PASSCODE=OWNER_PASSCODE:latest,OWNER_STAMP=OWNER_STAMP:latest,GCP_SERVICE_ACCOUNT_JSON=GCP_SERVICE_ACCOUNT_JSON:latest,PLANNING_REPORT_EMAIL=PLANNING_REPORT_EMAIL:latest,QA_MANAGER_EMAIL=QA_MANAGER_EMAIL:latest,COMPLIANCE_RECIPIENTS_1=COMPLIANCE_RECIPIENTS_1:latest,DATASTREAM_BEARER_TOKEN=DATASTREAM_BEARER_TOKEN:latest,DATASTREAM_WEBHOOK_SECRET=DATASTREAM_WEBHOOK_SECRET:latest'
+
+images:
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_IMAGE}:$COMMIT_SHA'
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_IMAGE}:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+
+timeout: '1200s'

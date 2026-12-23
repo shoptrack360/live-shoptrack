@@ -4,10 +4,23 @@ import { toolingCertifications } from '../../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { recordDiff } from '../../planning-history.js';
 import { getTenant } from '../../../../middleware/tenant.js';
+import { validatePortalTokenAsync } from '../../../../lib/portal-sessions.js';
 
-export default async function handler(req: Request, res: Response) {
+export default async function handler(req: Request<{ id: string }>, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    // Require a valid portal session with admin/owner/system role
+    const rawToken = req.headers['x-portal-token'];
+    const portalToken = Array.isArray(rawToken) ? rawToken[0] : (rawToken ?? '');
+    const session = await validatePortalTokenAsync(portalToken);
+    if (!session) {
+      return res.status(401).json({ error: 'PORTAL_AUTH_REQUIRED', message: 'Valid portal session required' });
+    }
+    if (!['admin', 'system', 'owner'].includes(session.role.toLowerCase())) {
+      return res.status(403).json({ error: 'FORBIDDEN', message: 'Admin access required to update tooling certifications.' });
+    }
+
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 

@@ -30,11 +30,13 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // Legacy single-date filter (still supported); period takes precedence if provided
+    // Use -07:00 (America/Phoenix — MST, no DST) so midnight boundaries match Arizona
+    // calendar days, not UTC midnight (which would be 5 PM Arizona the day before).
     let dateStart: Date | null = null;
     let dateEnd:   Date | null = null;
     if (date && !period) {
-      dateStart = new Date(`${date}T00:00:00`);
-      dateEnd   = new Date(`${date}T23:59:59.999`);
+      dateStart = new Date(`${date}T00:00:00-07:00`);
+      dateEnd   = new Date(`${date}T23:59:59.999-07:00`);
     }
 
     const range = getPeriodRange(period);

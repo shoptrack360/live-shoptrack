@@ -165,7 +165,7 @@ function LeftRail({
     <>
       {/* Logo + clock */}
       <div className="flex flex-col items-center gap-3 px-4 py-5" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
-        <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-12 w-auto object-contain" />
+        <img src="/airo-assets/images/logo/horizontal/dark" alt="ShopTrack 360" className="h-12 w-auto object-contain" />
         <RailClock />
       </div>
 
@@ -379,7 +379,17 @@ export default function HomePage() {
   // Exception: when the user navigates back from a module via navigate(-1), a flag
   // 'lst_returning_from_module' is set in sessionStorage before the navigation fires.
   // In that case, restore the existing session instead of clearing it.
+  //
+  // StrictMode guard: React 18 StrictMode double-invokes effects in development.
+  // Without this ref, the first invocation reads and removes the flag correctly,
+  // but the second invocation sees no flag and clears the session — logging the
+  // user out immediately after a back-button restore. The ref ensures the body
+  // runs exactly once per mount even under StrictMode.
+  const sessionInitDone = useRef(false);
   useEffect(() => {
+    if (sessionInitDone.current) return;
+    sessionInitDone.current = true;
+
     const returning = sessionStorage.getItem('lst_returning_from_module') === '1';
     sessionStorage.removeItem('lst_returning_from_module');
 
@@ -532,6 +542,22 @@ export default function HomePage() {
   }
 
   function handleLock() {
+    // Revoke the server-side portal session so the token can no longer be used
+    // by any module even if it was cached in localStorage.
+    const tokenToRevoke = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
+    if (tokenToRevoke) {
+      fetch('/api/portal/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-portal-token': tokenToRevoke },
+      }).catch(() => { /* non-fatal — token expires in 8 h regardless */ });
+    }
+    // Clear all session storage keys so no module can read a stale token
+    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_ROLE_KEY);
+    sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    sessionStorage.removeItem('lst_portal_stamp');
+    sessionStorage.removeItem('lst_portal_product_lines');
+    localStorage.removeItem(SESSION_TOKEN_KEY);
     setAuthorized(false);
     setUsername('');
     setPasscode('');
@@ -694,7 +720,7 @@ export default function HomePage() {
                 {/* Top: logo */}
                 <div className="relative z-10">
                   <img
-                    src="/airo-assets/images/logo/horizontal"
+                    src="/airo-assets/images/logo/horizontal/dark"
                     alt="ShopTrack 360"
                     className="block h-auto w-auto object-contain self-start"
                     style={{ maxHeight: '40px', maxWidth: '200px' }} />
@@ -1019,7 +1045,7 @@ export default function HomePage() {
                 {/* Mobile logo inside card */}
                 <div className="flex justify-center">
                   <img
-                    src="/airo-assets/images/logo/horizontal"
+                    src="/airo-assets/images/logo/horizontal/dark"
                     alt="ShopTrack 360"
                     className="block h-auto max-h-10 w-auto max-w-[160px] object-contain" />
                 </div>
@@ -1454,11 +1480,18 @@ export default function HomePage() {
 
                     {/* Dashboards + Planning side by side */}
                     <div className="grid grid-cols-2 gap-2">
-                      <SectionBand label="Dashboards" moduleCount={3} accent={accentDash}>
-                        <div className="grid grid-cols-3 gap-1">
-                          <SectionTile Icon={MonitorDot} label="G-Dash"     accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/gdash'); }} />
-                          <SectionTile Icon={Activity}   label="Pulse Dash" accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/metrics'); }} />
-                          <SectionTile Icon={TrendingUp} label="KPIs Dash"  accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/kpis-dash'); }} />
+                      <SectionBand label="Dashboards" moduleCount={6} accent={accentDash}>
+                        <div className="flex flex-col gap-1">
+                          <div className="grid grid-cols-3 gap-1">
+                            <SectionTile Icon={MonitorDot}   label="G-Dash"        accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/gdash'); }} />
+                            <SectionTile Icon={Activity}     label="Pulse Dash"    accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/metrics'); }} />
+                            <SectionTile Icon={TrendingUp}   label="KPIs Dash"     accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/kpis-dash'); }} />
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            <SectionTile Icon={FileWarning}  label="NCR Dashboard" accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/ncr-dashboard'); }} />
+                            <SectionTile Icon={ClipboardList} label="TS Dashboard" accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/timesheet-dashboard'); }} />
+                            <SectionTile Icon={FilePen}       label="WO Dashboard"  accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/mro-dashboard'); }} />
+                          </div>
                         </div>
                       </SectionBand>
 
@@ -1540,7 +1573,7 @@ export default function HomePage() {
                           <SectionTile Icon={Zap}          label="Task Timesheet" desc="Hours logged by task & S/N"     accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=task-timesheet'); }} />
                           <SectionTile Icon={Clock}        label="Actual Hours"   desc="Labor hours by period & team"   accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=actual-hours'); }} />
                           <SectionTile Icon={CheckSquare}  label="QA Live Data"   desc="Today's inspection activity"    accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=qa-activities'); }} />
-                          <SectionTile Icon={FileWarning}  label="NCR Dashboard"  desc="NCR process KPIs & status"      accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=ncr-dashboard'); }} />
+                          <SectionTile Icon={BookOpen}     label="PIR E-Book"     desc="Pre-inspection record report"   accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/pir-book'); }} />
                         </div>
                       </SectionBand>
 
