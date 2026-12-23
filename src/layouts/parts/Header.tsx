@@ -85,7 +85,7 @@ export default function Header() {
           <img
             src="/logo.png"
             alt="ShopTrack 360"
-            className="h-8 w-auto object-contain"
+            className="h-8 w-auto object-contain bg-white/95 px-2 py-0.5 rounded"
           />
         </Link>
 
