@@ -10,13 +10,13 @@
  *
  * Logo layout mirrors NCR print view:
  *   Left  = ShopTrack 360 logo
- *   Right = Client logo slot  (/airo-assets/images/ncr-template/client-logo)
+ *   Right = Client logo slot  (/logo.png)
  */
 import type { WoTemplate } from './types';
 
 const ORIGIN      = typeof window !== 'undefined' ? window.location.origin : '';
 const LST_LOGO    = `${ORIGIN}/logo.png`;
-const CLIENT_LOGO = `${ORIGIN}/airo-assets/images/ncr-template/client-logo`;
+const CLIENT_LOGO = `${ORIGIN}/logo.png`;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared CSS  (same design language as NcrPrintView)

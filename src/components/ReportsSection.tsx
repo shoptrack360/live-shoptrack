@@ -2707,7 +2707,7 @@ export function NcrFormReport() {
 function openBlankWoForm(): void {
   const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
   const LST_LOGO = `${ORIGIN}/logo.png`;
-  const CLIENT_LOGO = `${ORIGIN}/airo-assets/images/ncr-template/client-logo`;
+  const CLIENT_LOGO = `${ORIGIN}/logo.png`;
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
