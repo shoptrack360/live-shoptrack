@@ -429,8 +429,8 @@ export default async function handler(req: Request, res: Response) {
 
       return {
         sn,
-        productivity:        0,
-        productivityLabel:   '—',
+        productivity:        avgTaskProductivity ?? 0,
+        productivityLabel:   avgTaskProductivity !== null ? `${avgTaskProductivity}%` : "—",
         // NCR counts — live from ncr_workflow (not stale aircraft_summary columns)
         ncrCount:            ncrMap[sn]?.ncrCount    ?? 0,
         qaInspector:         ncrMap[sn]?.qaInspector ?? 0,
