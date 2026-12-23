@@ -61,7 +61,7 @@ export default async function handler(req: Request, res: Response) {
       .from(aircraft)
       .where(and(
         eq(aircraft.tenantId, tenant.id),
-        eq(aircraft.active, 1 as unknown as boolean),
+        eq(aircraft.active, true),
         ...(lineFilter ? [eq(aircraft.productLine, lineFilter)] : []),
       ));
 
