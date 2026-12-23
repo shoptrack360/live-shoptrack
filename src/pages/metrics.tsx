@@ -33,11 +33,18 @@ const SESSION_TOKEN_KEY = 'lst_portal_token';
 
 /** Returns current inner width, updated on resize. */
 function useViewportWidth() {
-  const [width, setWidth] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1024));
+  const [width, setWidth] = useState(1024);
   const onResize = useCallback(() => setWidth(window.innerWidth), []);
   useEffect(() => {
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
+    if (typeof window !== "undefined") {
+      setWidth(window.innerWidth);
+      window.addEventListener("resize", onResize, { passive: true });
+    }
+    return () => {
+      if (typeof window !== "undefined") {
+        window.removeEventListener("resize", onResize);
+      }
+    };
   }, [onResize]);
   return width;
 }
