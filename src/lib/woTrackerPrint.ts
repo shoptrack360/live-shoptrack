@@ -5,7 +5,7 @@
  */
 
 const ORIGIN   = typeof window !== 'undefined' ? window.location.origin : '';
-const LST_LOGO = `${ORIGIN}/airo-assets/images/logo/horizontal`;
+const LST_LOGO = `${ORIGIN}/api/tenant-logo/default`;
 
 const CSS = `
 * { box-sizing: border-box; margin: 0; padding: 0; }
