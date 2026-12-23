@@ -83,7 +83,7 @@ export default function Header() {
         {/* ── Brand ── */}
         <Link to="/" className="shrink-0 flex items-center">
           <img
-            src="/logo.png/dark"
+            src="/logo.png"
             alt="ShopTrack 360"
             className="h-8 w-auto object-contain"
           />
