@@ -682,7 +682,7 @@ export default function PirBookPage() {
 
           <div className="flex items-center gap-2">
             <img
-              src="/airo-assets/images/logo/horizontal"
+              src="/logo.png"
               alt="ShopTrack 360"
               className="h-6 w-auto object-contain"
             />
@@ -783,7 +783,7 @@ export default function PirBookPage() {
                 <span className="text-[120px] font-black font-mono" style={{ color: 'hsl(var(--primary))' }}>PIR</span>
               </div>
               <div className="relative">
-                <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-10 w-auto object-contain mx-auto mb-6" />
+                <img src="/logo.png" alt="ShopTrack 360" className="h-10 w-auto object-contain mx-auto mb-6" />
                 <div className="pir-cover-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4"
                   style={{ background: 'hsl(var(--primary) / 0.15)', border: '1px solid hsl(var(--primary) / 0.3)' }}>
                   <BookOpen size={14} style={{ color: 'hsl(var(--primary))' }} />

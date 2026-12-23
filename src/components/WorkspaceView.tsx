@@ -228,7 +228,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
             <div className="flex md:hidden flex-col gap-2">
               <div className="flex items-center justify-between">
                 <img
-                  src="/airo-assets/images/logo/horizontal"
+                  src="/logo.png"
                   alt="ShopTrack 360"
                   className="h-10 w-auto object-contain" />
                 <div className="flex items-center gap-2">
@@ -271,7 +271,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
             {/* Only shown when there is no leftRail (leftRail replaces this on desktop) */}
             <div className={`${leftRail ? 'hidden' : 'hidden md:flex'} items-center gap-3 h-full`} style={{ minHeight: '32px' }}>
               <img
-                src="/airo-assets/images/logo/horizontal"
+                src="/logo.png"
                 alt="ShopTrack 360"
                 className="h-10 w-auto object-contain shrink-0" />
               <div className="self-stretch w-px mx-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />

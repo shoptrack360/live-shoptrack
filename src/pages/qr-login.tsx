@@ -90,7 +90,7 @@ export default function QrLoginPage() {
           transition={{ duration: 0.3, ease: 'easeOut' as const }}>
 
           <img
-            src="/airo-assets/images/logo/horizontal"
+            src="/logo.png"
             alt="ShopTrack 360"
             className="block h-auto max-h-10 w-auto max-w-[200px] object-contain" />
 

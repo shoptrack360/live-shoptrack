@@ -15,7 +15,7 @@
 import type { WoTemplate } from './types';
 
 const ORIGIN      = typeof window !== 'undefined' ? window.location.origin : '';
-const LST_LOGO    = `${ORIGIN}/airo-assets/images/logo/horizontal`;
+const LST_LOGO    = `${ORIGIN}/logo.png`;
 const CLIENT_LOGO = `${ORIGIN}/airo-assets/images/ncr-template/client-logo`;
 
 // ─────────────────────────────────────────────────────────────────────────────

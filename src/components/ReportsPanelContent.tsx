@@ -440,7 +440,7 @@ export default function ReportsPanelContent({
       >
         {/* Left: logo + label */}
         <span className="flex items-center gap-3 shrink-0">
-          <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-5 w-auto object-contain" />
+          <img src="/logo.png" alt="ShopTrack 360" className="h-5 w-auto object-contain" />
           <span className="text-[9px] tracking-[0.3em] uppercase font-mono" style={{ color: 'hsl(var(--primary) / 0.5)' }}>|</span>
           <span className="flex items-center gap-1.5">
             <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />

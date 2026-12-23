@@ -78,7 +78,7 @@ function fmtDate(d: string | null): string {
 function printWo(wo: FullWo) {
   const isMfg = wo.woNumber.toUpperCase().startsWith('MFG-');
   const origin = window.location.origin;
-  const logo = `${origin}/airo-assets/images/logo/horizontal`;
+  const logo = `${origin}/logo.png`;
 
   const plannedSteps = parseList(wo.plannedSteps);
   const chapters     = parseList(wo.chapters);

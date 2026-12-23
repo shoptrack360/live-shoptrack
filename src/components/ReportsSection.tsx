@@ -2384,7 +2384,7 @@ function ElectronicNcrForm({ onBack }: { onBack: () => void }) {
 
 function openBlankNcrForm(): void {
   const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
-  const LST_LOGO = `${ORIGIN}/airo-assets/images/logo/horizontal`;
+  const LST_LOGO = `${ORIGIN}/logo.png`;
   const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -2706,7 +2706,7 @@ export function NcrFormReport() {
 
 function openBlankWoForm(): void {
   const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
-  const LST_LOGO = `${ORIGIN}/airo-assets/images/logo/horizontal`;
+  const LST_LOGO = `${ORIGIN}/logo.png`;
   const CLIENT_LOGO = `${ORIGIN}/airo-assets/images/ncr-template/client-logo`;
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -3633,7 +3633,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
             }}>
               {/* Left: logo + label */}
               <span className="flex items-center gap-3 shrink-0">
-                <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-5 w-auto object-contain" />
+                <img src="/logo.png" alt="ShopTrack 360" className="h-5 w-auto object-contain" />
                 <span className="text-[9px] tracking-[0.3em] uppercase font-mono" style={{ color: 'hsl(var(--primary) / 0.5)' }}>|</span>
                 <span className="flex items-center gap-1.5">
                   <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />

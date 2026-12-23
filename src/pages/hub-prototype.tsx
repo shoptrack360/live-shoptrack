@@ -175,7 +175,7 @@ function RailPreview() {
         {/* Logo */}
         <div className="relative z-10 flex items-center gap-1.5 mb-2">
           <img
-            src="/airo-assets/images/logo/horizontal"
+            src="/logo.png"
             alt="ShopTrack 360"
             className="h-auto object-contain"
             style={{ maxHeight: 36, width: 'auto' }}
