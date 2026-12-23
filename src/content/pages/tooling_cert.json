@@ -2,6 +2,6 @@
   "pageTitle": "Tooling Certification Tracker",
   "brandLabel": "ShopTrack 360",
   "addButtonLabel": "+ Add Tool",
-  "lockButtonLabel": "Lock / Exit",
+  "lockButtonLabel": " ← Workspace ",
   "emptyStateMessage": "Select a tool from the list or add a new one."
 }
