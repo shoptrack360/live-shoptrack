@@ -12,11 +12,19 @@ export default function ReportsPage() {
   const initialReport = searchParams.get('report') ?? undefined;
   const [hydrated, setHydrated] = useState(false);
   const [authed, setAuthed] = useState(false);
+  const [roleAuthed, setRoleAuthed] = useState(false);
 
   useEffect(() => {
     setHydrated(true);
     const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
-    if (token) setAuthed(true);
+    const role = sessionStorage.getItem("lst_portal_role") ?? localStorage.getItem("lst_portal_role");
+    const allowedRoles = ["leadership", "p_planning", "admin", "system", "owner"];
+    if (token) {
+      setAuthed(true);
+      if (role && allowedRoles.includes(role)) {
+        setRoleAuthed(true);
+      }
+    }
   }, []);
 
   if (!hydrated) return <div style={{ minHeight: '100vh', background: 'hsl(var(--background))' }} />;
@@ -34,6 +42,26 @@ export default function ReportsPage() {
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
             <span>{reports.authGate.signInButton}</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (authed && !roleAuthed) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "white" }}>
+        <div className="rounded-xl p-8 text-center max-w-md w-full mx-4"
+          style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}>
+          <h2 className="text-lg font-bold text-red-600 mb-2">Access Denied</h2>
+          <p className="text-xs font-mono mb-6" style={{ color: "hsl(var(--muted-foreground))" }}>
+            This resource is restricted to authorized compliance, planning, and management roles only under AS9100 & FAA security controls.
+          </p>
+          <button
+            onClick={() => navigate("/")}
+            className="w-full py-2 rounded-md text-sm font-mono transition-colors"
+            style={{ background: "hsl(var(--primary))", color: "white" }}>
+            Return to Workspace
           </button>
         </div>
       </div>
