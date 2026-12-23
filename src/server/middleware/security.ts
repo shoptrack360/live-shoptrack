@@ -29,7 +29,7 @@ export const helmetMiddleware = helmet({
       frameSrc:       ["'self'", 'https://lookerstudio.google.com',
                        'https://datastudio.google.com'],
       // Allow the GoDaddy builder shell to embed the published app in its preview iframe
-      frameAncestors: ["'self'", 'https://*.c24.airoapp.ai'],
+      frameAncestors: ["'self'"],
       objectSrc:      ["'none'"],
       baseUri:        ["'self'"],
       formAction:     ["'self'"],
@@ -53,7 +53,6 @@ export const helmetMiddleware = helmet({
 });
 
 // ── 2. CORS — locked to *.shoptrack360.com + *.live-shoptrack.com + localhost dev ──
-// Also allows *.c24.airoapp.ai (builder shell) and *.preview.c24.airoapp.ai (preview iframe)
 // Origin allowlist — pure string operations, no regex, to avoid ReDoS risk
 function isAllowedOrigin(origin: string): boolean {
   // localhost / 127.0.0.1 (with optional port) — dev only
@@ -65,8 +64,6 @@ function isAllowedOrigin(origin: string): boolean {
   if (origin === 'https://live-shoptrack.com' || origin === 'https://shoptrack360.com') return true;
   if (origin.endsWith('.live-shoptrack.com') && origin.startsWith('https://')) return true;
   if (origin.endsWith('.shoptrack360.com') && origin.startsWith('https://')) return true;
-  if (origin.endsWith('.preview.c24.airoapp.ai') && origin.startsWith('https://')) return true;
-  if (origin.endsWith('.c24.airoapp.ai') && origin.startsWith('https://')) return true;
   return false;
 }
 
