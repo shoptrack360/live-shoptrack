@@ -513,14 +513,7 @@ function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: Trac
             onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
             {tooling_cert.lockButtonLabel}
           </button>
-          <button
-            onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/'); }}
-            className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
-            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
-            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
-            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
-            ← Workspace
-          </button>
+          
         </div>
       </div>
       {/* KPI strip */}
