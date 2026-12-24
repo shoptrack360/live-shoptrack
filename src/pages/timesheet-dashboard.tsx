@@ -353,7 +353,7 @@ export default function TimesheetDashboardPage() {
                           <Tooltip content={<ChartTooltip />} />
                           <Legend wrapperStyle={{ fontSize: 9, fontFamily: 'monospace' }} />
                           <Area yAxisId="left" type="monotone" dataKey="logs" name="Logs" fill="hsl(var(--primary) / 0.15)" stroke="hsl(var(--primary))" strokeWidth={2} />
-                          <Bar  yAxisId="left" dataKey="rework" name="Rework" fill="hsl(var(--role-mrb) / 0.7)" radius={[2,2,0,0]} barSize={8} />
+                          <Bar  yAxisId="left" dataKey="rework" name="Rework" fill="hsl(var(--destructive))" radius={[2,2,0,0]} barSize={8} />
                           <Line yAxisId="right" type="monotone" dataKey="hours" name="Hours" stroke="hsl(var(--success))" strokeWidth={1.5} dot={false} />
                         </ComposedChart>
                       </ResponsiveContainer>
@@ -467,7 +467,7 @@ export default function TimesheetDashboardPage() {
                           <Tooltip content={<ChartTooltip />} />
                           <Legend wrapperStyle={{ fontSize: 9, fontFamily: 'monospace' }} />
                           <Bar dataKey="hours"  name="Hours"  fill="hsl(var(--primary))"        radius={[0,3,3,0]} barSize={12} />
-                          <Bar dataKey="rework" name="Rework" fill="hsl(var(--role-mrb) / 0.8)" radius={[0,3,3,0]} barSize={12} />
+                          <Bar dataKey="rework" name="Rework" fill="hsl(var(--destructive))" radius={[0,3,3,0]} barSize={12} />
                         </BarChart>
                       </ResponsiveContainer>
                     )
