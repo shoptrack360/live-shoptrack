@@ -13,6 +13,7 @@ steps:
       - 'shoptrack360'
       - '--source=.'
       - '--region=us-west1'
+      - '--clear-base-image'
       - '--quiet'
 
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
@@ -23,6 +24,7 @@ steps:
       - 'live-shoptrack'
       - '--source=.'
       - '--region=us-central1'
+      - '--clear-base-image'
       - '--quiet'
 
 options:
