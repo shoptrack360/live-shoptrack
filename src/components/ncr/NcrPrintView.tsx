@@ -11,7 +11,7 @@
  *
  * Logo swap:
  *   • Left  = ShopTrack 360 logo  (always)
- *   • Right = Client logo slot     (/logo.png)
+ *   • Right = Client logo slot     (/airo-assets/images/ncr-template/client-logo)
  *             Falls back to a dashed placeholder box when the slot is empty.
  *
  * Usage: openPrintView(ncr, 'step4' | 'step6', ncrType)
@@ -20,8 +20,8 @@ import type { ShopNcr, RecNcr, AnyNcr, NcrType } from './types';
 import { formatDT } from './types';
 
 const ORIGIN      = typeof window !== 'undefined' ? window.location.origin : '';
-const LST_LOGO    = `${ORIGIN}/logo.png`;
-const CLIENT_LOGO = `${ORIGIN}/logo.png`;
+const LST_LOGO    = `${ORIGIN}/airo-assets/images/logo/horizontal`;
+const CLIENT_LOGO = `${ORIGIN}/airo-assets/images/ncr-template/client-logo`;
 
 /** Escape user-supplied strings before inserting into innerHTML */
 function esc(value: string | null | undefined): string {

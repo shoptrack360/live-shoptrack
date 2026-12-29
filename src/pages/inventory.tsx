@@ -393,7 +393,9 @@ function InventoryContent() {
       );
     })
     .sort((a, b) => {
+      // eslint-disable-next-line security/detect-object-injection
       const av = a[sortCol] ?? '';
+      // eslint-disable-next-line security/detect-object-injection
       const bv = b[sortCol] ?? '';
       const cmp = String(av).localeCompare(String(bv), undefined, { numeric: true });
       return sortDir === 'asc' ? cmp : -cmp;

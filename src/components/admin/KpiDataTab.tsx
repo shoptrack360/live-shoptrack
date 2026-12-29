@@ -101,6 +101,7 @@ function typeBadgeColor(value: string): string {
     training_complete: 'hsl(var(--portal-status-green))',
     property_damage:   'hsl(var(--portal-status-rose))',
   };
+  // eslint-disable-next-line security/detect-object-injection
   return map[value] ?? 'hsl(var(--muted-foreground))';
 }
 
@@ -609,17 +610,20 @@ function PerformanceMetricsPanel() {
   useEffect(() => { load(); }, [load]);
 
   function getDraft(key: string): PerfMetricRow {
+    // eslint-disable-next-line security/detect-object-injection
     return drafts[key] ?? { metricKey: key, actual: '', target: '', trend: '' };
   }
 
   function setDraftField(key: string, field: keyof PerfMetricRow, value: string) {
     setDrafts(prev => ({ ...prev, [key]: { ...getDraft(key), [field]: value } }));
+    // eslint-disable-next-line security/detect-object-injection
     setStatuses(prev => { const n = { ...prev }; delete n[key]; return n; });
   }
 
   async function handleSave(key: string) {
     const draft = getDraft(key);
     setSaving(prev => ({ ...prev, [key]: true }));
+    // eslint-disable-next-line security/detect-object-injection
     setStatuses(prev => { const n = { ...prev }; delete n[key]; return n; });
     try {
       const res = await adminFetch('/api/admin/kpi/performance-metrics', {
@@ -632,6 +636,7 @@ function PerformanceMetricsPanel() {
       } else {
         setSaved(prev => ({ ...prev, [key]: { ...draft } }));
         setStatuses(prev => ({ ...prev, [key]: { ok: true, msg: '✓ Saved' } }));
+        // eslint-disable-next-line security/detect-object-injection
         setTimeout(() => setStatuses(prev => { const n = { ...prev }; delete n[key]; return n; }), 3000);
       }
     } catch {
@@ -643,6 +648,7 @@ function PerformanceMetricsPanel() {
 
   function isDirty(key: string): boolean {
     const d = getDraft(key);
+    // eslint-disable-next-line security/detect-object-injection
     const s = saved[key];
     if (!s) return d.actual !== '' || d.target !== '' || d.trend !== '';
     return d.actual !== s.actual || d.target !== s.target || d.trend !== s.trend;

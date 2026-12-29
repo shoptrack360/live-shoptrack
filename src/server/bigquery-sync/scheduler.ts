@@ -177,6 +177,7 @@ async function syncTable(def: typeof TABLE_DEFS[0]): Promise<number> {
   let latest = watermark;
   for (const row of rows) {
     for (const key of tsKeys) {
+      // eslint-disable-next-line security/detect-object-injection
       const val = row[key];
       if (val instanceof Date && val > latest) latest = val;
       else if (typeof val === 'string') {

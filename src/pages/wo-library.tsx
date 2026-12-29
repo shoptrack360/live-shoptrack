@@ -6,36 +6,40 @@ import WoLibraryReadModal from '../components/wo-library/WoLibraryReadModal';
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface WoLibraryRow {
+  source: 'template' | 'import';
   id: number;
   woNumber: string;
-  woType: string;
-  woStatus: string;
+  woType: string | null;
+  woStatus: string | null;
   aircraftSN: string | null;
-  assemblyNumber: string | null;
+  productLine: string | null;
+  revLevel: string | null;
+  assemblyNumber?: string | null;
   woDescription: string | null;
-  initiatedBy: string;
-  plannedDate: string | null;
-  targetCompletionDate: string | null;
-  estimatedHours: string | null;
-  step1SignedBy: string | null;
-  step2SignedBy: string | null;
-  step3SignedBy: string | null;
-  step6SignedBy: string | null;
-  step7SignedBy: string | null;
+  initiatedBy: string | null;
+  plannedDate?: string | null;
+  targetCompletionDate?: string | null;
+  estimatedHours?: string | null;
+  step1SignedBy?: string | null;
+  step2SignedBy?: string | null;
+  step3SignedBy?: string | null;
+  step6SignedBy?: string | null;
+  step7SignedBy?: string | null;
   createdAt: string | null;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function statusColor(s: string): string {
+function statusColor(s: string | null): string {
   if (s === 'CLOSED')   return 'hsl(var(--portal-status-green))';
   if (s === 'RELEASED') return 'hsl(var(--secondary))';
   return 'hsl(var(--muted-foreground))';
 }
 
-function statusLabel(s: string): string {
+function statusLabel(s: string | null): string {
   if (s === 'CLOSED')   return 'CLOSED';
   if (s === 'RELEASED') return 'RELEASED';
+  if (!s) return 'IMPORTED';
   return s;
 }
 
@@ -54,8 +58,8 @@ export default function WoLibraryPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState<'all' | 'mfg' | 'mro'>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'RELEASED' | 'CLOSED'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'mfg' | 'mro' | 'import'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'RELEASED' | 'CLOSED' | 'IMPORTED'>('all');
   const [expanded, setExpanded] = useState<number | null>(null);
   const [readModal, setReadModal] = useState<{ id: number; woNumber: string } | null>(null);
 
@@ -77,15 +81,20 @@ export default function WoLibraryPage() {
   useEffect(() => { void load(); }, [load]);
 
   const filtered = wos.filter(w => {
-    if (typeFilter === 'mfg' && !w.woNumber.toUpperCase().startsWith('MFG-')) return false;
-    if (typeFilter === 'mro' && !w.woNumber.toUpperCase().startsWith('MRO-')) return false;
-    if (statusFilter !== 'all' && w.woStatus !== statusFilter) return false;
+    if (typeFilter === 'import' && w.source !== 'import') return false;
+    if (typeFilter === 'mfg' && (w.source !== 'template' || !w.woNumber.toUpperCase().startsWith('MFG-'))) return false;
+    if (typeFilter === 'mro' && (w.source !== 'template' || !w.woNumber.toUpperCase().startsWith('MRO-'))) return false;
+    if (statusFilter === 'IMPORTED' && w.source !== 'import') return false;
+    if (statusFilter === 'RELEASED' && w.woStatus !== 'RELEASED') return false;
+    if (statusFilter === 'CLOSED' && w.woStatus !== 'CLOSED') return false;
     if (search) {
       const q = search.toLowerCase();
       return (
         w.woNumber.toLowerCase().includes(q) ||
         (w.aircraftSN ?? '').toLowerCase().includes(q) ||
         (w.assemblyNumber ?? '').toLowerCase().includes(q) ||
+        (w.productLine ?? '').toLowerCase().includes(q) ||
+        (w.revLevel ?? '').toLowerCase().includes(q) ||
         (w.woDescription ?? '').toLowerCase().includes(q) ||
         (w.initiatedBy ?? '').toLowerCase().includes(q)
       );
@@ -143,7 +152,7 @@ export default function WoLibraryPage() {
             style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--border) / 0.3)', color: 'hsl(var(--foreground))' }}
           />
           <div className="flex items-center gap-1 p-0.5 rounded" style={{ background: 'hsl(var(--muted) / 0.4)' }}>
-            {(['all', 'mfg', 'mro'] as const).map(t => (
+            {(['all', 'mfg', 'mro', 'import'] as const).map(t => (
               <button key={t} onClick={() => setTypeFilter(t)}
                 className="px-3 py-1 rounded text-[10px] font-mono font-semibold uppercase tracking-wide transition-all"
                 style={{
@@ -154,7 +163,7 @@ export default function WoLibraryPage() {
             ))}
           </div>
           <div className="flex items-center gap-1 p-0.5 rounded" style={{ background: 'hsl(var(--muted) / 0.4)' }}>
-            {(['all', 'RELEASED', 'CLOSED'] as const).map(s => (
+            {(['all', 'RELEASED', 'CLOSED', 'IMPORTED'] as const).map(s => (
               <button key={s} onClick={() => setStatusFilter(s)}
                 className="px-3 py-1 rounded text-[10px] font-mono font-semibold uppercase tracking-wide transition-all"
                 style={{
@@ -195,9 +204,15 @@ export default function WoLibraryPage() {
                     >
                       {/* WO # + type badge */}
                       <span className="font-mono font-bold text-sm min-w-[90px]" style={{ color: 'hsl(var(--primary))' }}>{wo.woNumber}</span>
-                      <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded uppercase" style={{ background: isMfg ? 'hsl(var(--secondary) / 0.15)' : 'hsl(var(--accent) / 0.15)', color: isMfg ? 'hsl(var(--secondary))' : 'hsl(var(--accent))' }}>
-                        {isMfg ? 'MFG' : 'MRO'}
-                      </span>
+                      {wo.source === 'import' ? (
+                        <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded uppercase" style={{ background: 'hsl(var(--muted) / 0.4)', color: 'hsl(var(--muted-foreground))' }}>
+                          IMPORT
+                        </span>
+                      ) : (
+                        <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded uppercase" style={{ background: isMfg ? 'hsl(var(--secondary) / 0.15)' : 'hsl(var(--accent) / 0.15)', color: isMfg ? 'hsl(var(--secondary))' : 'hsl(var(--accent))' }}>
+                          {isMfg ? 'MFG' : 'MRO'}
+                        </span>
+                      )}
                       {/* Status */}
                       <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded uppercase" style={{ background: `${statusColor(wo.woStatus)}22`, color: statusColor(wo.woStatus), border: `1px solid ${statusColor(wo.woStatus)}44` }}>
                         {statusLabel(wo.woStatus)}
@@ -225,14 +240,20 @@ export default function WoLibraryPage() {
                       <div className="px-4 pb-4 pt-1 border-t" style={{ borderColor: 'hsl(var(--border) / 0.15)' }}>
                         {/* Action buttons */}
                         <div className="flex gap-2 mb-3">
-                          <button
-                            type="button"
-                            onClick={() => setReadModal({ id: wo.id, woNumber: wo.woNumber })}
-                            className="text-xs font-mono font-semibold px-3 py-1.5 rounded"
-                            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
-                          >
-                            📄 Read WO
-                          </button>
+                          {wo.source === 'template' ? (
+                            <button
+                              type="button"
+                              onClick={() => setReadModal({ id: wo.id, woNumber: wo.woNumber })}
+                              className="text-xs font-mono font-semibold px-3 py-1.5 rounded"
+                              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+                            >
+                              📄 Read WO
+                            </button>
+                          ) : (
+                            <span className="text-[10px] font-mono px-3 py-1.5 rounded" style={{ background: 'hsl(var(--muted) / 0.4)', color: 'hsl(var(--muted-foreground))' }}>
+                              Bulk-imported WO — no step document on file
+                            </span>
+                          )}
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-3">
                           <div>
@@ -241,7 +262,7 @@ export default function WoLibraryPage() {
                           </div>
                           <div>
                             <p className={labelClass} style={{ color: 'hsl(var(--muted-foreground))' }}>Type</p>
-                            <p className="text-xs font-mono mt-0.5">{isMfg ? 'Manufacturing' : 'MRO'}</p>
+                            <p className="text-xs font-mono mt-0.5">{wo.source === 'import' ? 'Bulk Import' : isMfg ? 'Manufacturing' : 'MRO'}</p>
                           </div>
                           <div>
                             <p className={labelClass} style={{ color: 'hsl(var(--muted-foreground))' }}>Status</p>
@@ -251,7 +272,18 @@ export default function WoLibraryPage() {
                             <p className={labelClass} style={{ color: 'hsl(var(--muted-foreground))' }}>Initiated By</p>
                             <p className="text-xs font-mono mt-0.5">{wo.initiatedBy}</p>
                           </div>
-                          {isMfg ? (
+                          {wo.source === 'import' ? (
+                            <>
+                              <div>
+                                <p className={labelClass} style={{ color: 'hsl(var(--muted-foreground))' }}>Product Line</p>
+                                <p className="text-xs font-mono mt-0.5">{wo.productLine ?? '—'}</p>
+                              </div>
+                              <div>
+                                <p className={labelClass} style={{ color: 'hsl(var(--muted-foreground))' }}>Rev Level</p>
+                                <p className="text-xs font-mono mt-0.5">{wo.revLevel ?? '—'}</p>
+                              </div>
+                            </>
+                          ) : isMfg ? (
                             <>
                               <div>
                                 <p className={labelClass} style={{ color: 'hsl(var(--muted-foreground))' }}>Assembly #</p>

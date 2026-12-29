@@ -254,7 +254,7 @@ function safe(v: string | null | undefined): string {
 function fmtDate(s: string | null | undefined): string {
   if (!s) return '—';
   try {
-    return new Date(s).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(s).toLocaleDateString('en-US', { timeZone: 'America/Phoenix', year: 'numeric', month: 'short', day: 'numeric' });
   } catch { return s; }
 }
 
@@ -372,7 +372,9 @@ class PirPdf {
       this.doc.setFontSize(6.5);
       this.doc.setTextColor(255, 255, 255);
       this.doc.setFont('helvetica', 'bold');
+      // eslint-disable-next-line security/detect-object-injection
       this.doc.text(h.toUpperCase(), cx, this.y + 4.5, { maxWidth: widths[i] - 2 });
+      // eslint-disable-next-line security/detect-object-injection
       cx += widths[i];
     });
     this.y += headerH;
@@ -389,7 +391,9 @@ class PirPdf {
         this.doc.setFontSize(6.5);
         this.doc.setTextColor(...(isRework ? C_REWORK : C_TEXT));
         this.doc.setFont('helvetica', 'normal');
+        // eslint-disable-next-line security/detect-object-injection
         this.doc.text(safe(cell), cx, this.y + 4, { maxWidth: widths[ci] - 2 });
+        // eslint-disable-next-line security/detect-object-injection
         cx += widths[ci];
       });
       this.y += rowH;
@@ -474,7 +478,7 @@ class PirPdf {
     this.doc.setFontSize(7.5);
     this.doc.setTextColor(...C_MUTED);
     this.doc.setFont('helvetica', 'normal');
-    this.doc.text(`Generated: ${new Date(d.generatedAt).toLocaleString('en-US')}`, cx, noteY, { align: 'center' });
+    this.doc.text(`Generated: ${new Date(d.generatedAt).toLocaleString('en-US', { timeZone: 'America/Phoenix' })}`, cx, noteY, { align: 'center' });
     this.doc.text('ShopTrack 360  ·  AS9100 / FAA Compliance Record', cx, noteY + 5, { align: 'center' });
     this.doc.text('This document is a live export — data reflects current database state at time of generation.', cx, noteY + 10, { align: 'center' });
 

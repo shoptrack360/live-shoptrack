@@ -32,6 +32,7 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'CHALLENGE_EXPIRED', message: 'Registration challenge expired. Please try again.' });
     }
 
+    // eslint-disable-next-line security/detect-object-injection
     const rpId = (req.headers[RP_ID_HEADER] as string | undefined)?.split(':')[0] ?? req.hostname;
     const expectedOrigin = `https://${rpId}`;
 

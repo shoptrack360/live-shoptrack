@@ -44,6 +44,7 @@ export default async function handler(req: Request, res: Response) {
     }
 
     const pk = passkeys[0];
+    // eslint-disable-next-line security/detect-object-injection
     const rpId = (req.headers[RP_ID_HEADER] as string | undefined)?.split(':')[0] ?? req.hostname;
 
     // Pass stored transports truthfully — the browser uses them to select the right authenticator

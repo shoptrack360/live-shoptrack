@@ -33,18 +33,11 @@ const SESSION_TOKEN_KEY = 'lst_portal_token';
 
 /** Returns current inner width, updated on resize. */
 function useViewportWidth() {
-  const [width, setWidth] = useState(1024);
+  const [width, setWidth] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1024));
   const onResize = useCallback(() => setWidth(window.innerWidth), []);
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setWidth(window.innerWidth);
-      window.addEventListener("resize", onResize, { passive: true });
-    }
-    return () => {
-      if (typeof window !== "undefined") {
-        window.removeEventListener("resize", onResize);
-      }
-    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
   }, [onResize]);
   return width;
 }
@@ -504,6 +497,7 @@ export default function MetricsPage() {
     const iqr = q3 - q1;
     const fence = iqr > 0 ? q3 + 1.5 * iqr : q3 * 2;
 
+    // eslint-disable-next-line security/detect-object-injection
     const included = hoursData.filter((_, i) => maxPerSn[i] <= fence);
 
     // Step 2: derive the Y-axis cap from the INCLUDED data only

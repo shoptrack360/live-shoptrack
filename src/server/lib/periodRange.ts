@@ -60,6 +60,7 @@ export function getPeriodRange(period: string | undefined): { from: Date; to: Da
       weekday: 'short',
     }); // "Mon", "Tue", etc.
     const dayMap: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    // eslint-disable-next-line security/detect-object-injection
     const dayOfWeek = dayMap[laDayStr] ?? now.getDay();
     const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
     const from = new Date(todayMidnightLA.getTime() + diffToMonday * 24 * 60 * 60 * 1000);

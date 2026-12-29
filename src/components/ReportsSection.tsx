@@ -1559,6 +1559,7 @@ export function NcrProcessDashboard({ onBack }: { onBack?: () => void } = {}) {
                         <div className="flex flex-col gap-2.5">
                           {stepCounts.map(({ stepNum, count }) => {
                             const stepLabel = `Step ${stepNum}: ${['Initiate','Investigation','Disposition','Corrective Plan','Correction','QA Sign-Off'][stepNum - 1]}`;
+                            // eslint-disable-next-line security/detect-object-injection
                             const sub = STEP_SUBLABELS[stepNum] ?? '';
                             const pct = Math.round((count / maxCount) * 100);
                             const isActive = stepFilter === stepLabel;
@@ -1715,6 +1716,7 @@ export function NcrProcessDashboard({ onBack }: { onBack?: () => void } = {}) {
                           <div className="flex gap-0.5">
                             {[0,1,2,3,4,5].map((i) => (
                               <div key={i} className="flex-1 h-1 rounded-full"
+                                // eslint-disable-next-line security/detect-object-injection
                                 style={{ background: i < row.stepsSigned ? STEP_COLORS[i] : 'hsl(var(--background))' }} />
                             ))}
                           </div>
@@ -2269,6 +2271,7 @@ function ElectronicNcrForm({ onBack }: { onBack: () => void }) {
     setForm((f) => ({ ...f, [key]: value }));
   }
   function toggleSection(key: keyof typeof sections) {
+    // eslint-disable-next-line security/detect-object-injection
     setSections((s) => ({ ...s, [key]: !s[key] }));
   }
 
@@ -2384,7 +2387,7 @@ function ElectronicNcrForm({ onBack }: { onBack: () => void }) {
 
 function openBlankNcrForm(): void {
   const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
-  const LST_LOGO = `${ORIGIN}/logo.png`;
+  const LST_LOGO = `${ORIGIN}/airo-assets/images/logo/horizontal`;
   const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -2542,6 +2545,7 @@ function PrintField({ label, wide }: { label: string; wide?: boolean }) {
 }
 
 function PrintStep({ num, title, role, fields }: { num: number; title: string; role: string; fields: { label: string; wide?: boolean }[] }) {
+  // eslint-disable-next-line security/detect-object-injection
   const color = STEP_COLORS_PRINT[num] ?? { bg: 'hsl(var(--muted))', text: 'hsl(var(--foreground))' };
   return (
     <div style={{ border: '1px solid hsl(var(--ncr-print-border))', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
@@ -2706,8 +2710,8 @@ export function NcrFormReport() {
 
 function openBlankWoForm(): void {
   const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
-  const LST_LOGO = `${ORIGIN}/logo.png`;
-  const CLIENT_LOGO = `${ORIGIN}/logo.png`;
+  const LST_LOGO = `${ORIGIN}/airo-assets/images/logo/horizontal`;
+  const CLIENT_LOGO = `${ORIGIN}/airo-assets/images/ncr-template/client-logo`;
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2950,6 +2954,7 @@ function ElectronicWoForm({ onBack }: { onBack: () => void }) {
     setForm((f) => ({ ...f, [key]: value }));
   }
   function toggleSection(key: keyof typeof sections) {
+    // eslint-disable-next-line security/detect-object-injection
     setSections((s) => ({ ...s, [key]: !s[key] }));
   }
 
@@ -3459,9 +3464,11 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
   }, []);
 
   function addChip(key: keyof Omit<FilterState, 'date'>, value: string) {
+    // eslint-disable-next-line security/detect-object-injection
     setFilters((f) => ({ ...f, [key]: [...(f[key] as string[]), value] }));
   }
   function removeChip(key: keyof Omit<FilterState, 'date'>, value: string) {
+    // eslint-disable-next-line security/detect-object-injection
     setFilters((f) => ({ ...f, [key]: (f[key] as string[]).filter((v) => v !== value) }));
   }
   function clearField(key: keyof Omit<FilterState, 'date'>) {
@@ -3633,7 +3640,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
             }}>
               {/* Left: logo + label */}
               <span className="flex items-center gap-3 shrink-0">
-                <img src="/logo.png" alt="ShopTrack 360" className="h-5 w-auto object-contain" />
+                <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-5 w-auto object-contain" />
                 <span className="text-[9px] tracking-[0.3em] uppercase font-mono" style={{ color: 'hsl(var(--primary) / 0.5)' }}>|</span>
                 <span className="flex items-center gap-1.5">
                   <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />

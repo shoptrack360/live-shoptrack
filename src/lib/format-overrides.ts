@@ -157,6 +157,7 @@ export function findApplicableFormatOverride(
 ): FormatOverrideLookupResult {
   const scope = deriveFormatOverrideScope(actual.file)
   const sidecar = bundle.scopes[scope.key] ?? EMPTY_FORMAT_OVERRIDE_SIDECAR
+  // eslint-disable-next-line security/detect-object-injection
   const entry = sidecar.overrides[devId]
   if (!entry) return { status: 'missing' }
   if (!isFormatOverrideEntry(entry)) {

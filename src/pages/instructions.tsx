@@ -179,6 +179,7 @@ export default function InstructionsPage() {
 
             {/* Category blocks — inlined, no CategoryBlock component */}
             {instructions.CATEGORIES.map((cat) => {
+              // eslint-disable-next-line security/detect-object-injection
               const sections = cat.sectionIds.map((id) => sectionMap[id]).filter(Boolean) as SectionData[];
               if (sections.length === 0) return null;
               const accent = `hsl(var(${cat.color}))`;

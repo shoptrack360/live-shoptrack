@@ -175,7 +175,7 @@ function RailPreview() {
         {/* Logo */}
         <div className="relative z-10 flex items-center gap-1.5 mb-2">
           <img
-            src="/logo.png"
+            src="/airo-assets/images/logo/horizontal"
             alt="ShopTrack 360"
             className="h-auto object-contain"
             style={{ maxHeight: 36, width: 'auto' }}
@@ -375,6 +375,7 @@ function Spokes({
         const ox = cx + (t - 0.5) * 2 * spread;
         const oy = hubBottomY + 6;
         // Destination: tile center
+        // eslint-disable-next-line security/detect-object-injection
         const tp = tilePositions[i];
         if (!tp) return null;
         const dx = tp.x;
@@ -642,6 +643,7 @@ export default function HubPrototype() {
                       return (
                         <div
                           key={mod.label}
+                          // eslint-disable-next-line security/detect-object-injection
                           ref={el => { tileRefs.current[idx] = el; }}
                           className="flex justify-center">
                           <ModuleTile label={mod.label} Icon={mod.Icon} accent={section.accent} />

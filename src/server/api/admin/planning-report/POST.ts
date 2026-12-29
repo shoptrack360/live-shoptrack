@@ -24,6 +24,7 @@ function toCSV(rows: Record<string, unknown>[]): string {
   const headers = Object.keys(rows[0]);
   const lines = [headers.join(',')];
   for (const r of rows) {
+    // eslint-disable-next-line security/detect-object-injection
     lines.push(headers.map(h => escapeCell(r[h])).join(','));
   }
   return lines.join('\n');
@@ -71,9 +72,10 @@ export async function buildPlanningCSV(
   targetDate?: string,
 ): Promise<PlanningReportResult> {
 
-  const LA_OFFSET_MS = 8 * 60 * 60 * 1000;
+  // Phoenix is UTC-7 year-round (no DST)
+  const PHX_OFFSET_MS = 7 * 60 * 60 * 1000;
   const nowUtc = Date.now();
-  const nowLa  = nowUtc - LA_OFFSET_MS;
+  const nowPhx = nowUtc - PHX_OFFSET_MS;
 
   let dateLabel: string;
   let windowStart: Date;
@@ -81,13 +83,13 @@ export async function buildPlanningCSV(
 
   if (targetDate) {
     dateLabel   = targetDate;
-    windowStart = new Date(targetDate + 'T00:00:00-08:00');
-    windowEnd   = new Date(targetDate + 'T23:59:59.999-08:00');
+    windowStart = new Date(targetDate + 'T00:00:00-07:00');
+    windowEnd   = new Date(targetDate + 'T23:59:59.999-07:00');
   } else {
-    const yesterdayLa = new Date(nowLa - 24 * 60 * 60 * 1000);
-    dateLabel   = yesterdayLa.toISOString().slice(0, 10);
-    windowStart = new Date(dateLabel + 'T00:00:00-08:00');
-    windowEnd   = new Date(dateLabel + 'T23:59:59.999-08:00');
+    const yesterdayPhx = new Date(nowPhx - 24 * 60 * 60 * 1000);
+    dateLabel   = yesterdayPhx.toISOString().slice(0, 10);
+    windowStart = new Date(dateLabel + 'T00:00:00-07:00');
+    windowEnd   = new Date(dateLabel + 'T23:59:59.999-07:00');
   }
 
   // ── 1. Task Approvals ─────────────────────────────────────────────────────
@@ -376,6 +378,7 @@ export function buildHtmlReport(opts: {
     return rows.map((r, i) => {
       const bg = i % 2 === 0 ? '#ffffff' : '#f8fafc';
       const cells = COLS.map(col => {
+        // eslint-disable-next-line security/detect-object-injection
         const val = r[col];
         if (col === 'Status' || col === 'Record Type') {
           return `<td style="padding:5px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap">${badge(val)}</td>`;

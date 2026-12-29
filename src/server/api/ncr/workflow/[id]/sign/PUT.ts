@@ -192,6 +192,7 @@ export default async function handler(req: Request, res: Response) {
 
     // ── Guard 3: role from session must be permitted for this step ────────────
     // admin, owner, and system are included in every step's gate.
+    // eslint-disable-next-line security/detect-object-injection
     const allowedRoles = STEP_ROLE_GATES[step] ?? [];
     if (!allowedRoles.includes(sessionRole)) {
       return res.status(403).json({

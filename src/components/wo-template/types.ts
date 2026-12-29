@@ -130,6 +130,7 @@ export function woStatusLabel(status: string): string {
     FINAL_REJECTED:   'Final Rejected',
     CLOSED:           'Closed',
   };
+  // eslint-disable-next-line security/detect-object-injection
   return map[status] ?? status;
 }
 

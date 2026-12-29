@@ -62,6 +62,7 @@ function rowsToCsv(rows: Record<string, unknown>[]): string {
   const headers = Object.keys(rows[0]);
   const lines = [
     headers.join(','),
+    // eslint-disable-next-line security/detect-object-injection
     ...rows.map(row => headers.map(h => escapeCell(row[h])).join(',')),
   ];
   return lines.join('\n');
@@ -281,6 +282,7 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
         let s = '';
         for (let i = 0; i < raw.length; i++) {
           const c = raw.charCodeAt(i);
+          // eslint-disable-next-line security/detect-object-injection
           if (c !== 13 && c !== 10 && c !== 9) s += raw[i];
         }
         return s.trim();

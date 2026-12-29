@@ -83,9 +83,9 @@ export default function Header() {
         {/* ── Brand ── */}
         <Link to="/" className="shrink-0 flex items-center">
           <img
-            src="/logo.png"
+            src="/airo-assets/images/logo/horizontal"
             alt="ShopTrack 360"
-            className="h-8 w-auto object-contain bg-white/95 px-2 py-0.5 rounded"
+            className="h-8 w-auto object-contain"
           />
         </Link>
 

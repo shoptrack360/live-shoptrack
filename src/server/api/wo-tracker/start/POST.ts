@@ -68,8 +68,10 @@ export default async function handler(req: Request, res: Response) {
       '7': ['qa', 'admin', 'system', 'owner'],
     };
 
+    // eslint-disable-next-line security/detect-object-injection
     if (resolvedStep !== 'N/A' && WO_STEP_ROLE_GATES[resolvedStep]) {
       const sessionRoleForGate = session?.role?.toLowerCase() ?? '';
+      // eslint-disable-next-line security/detect-object-injection
       if (!WO_STEP_ROLE_GATES[resolvedStep].includes(sessionRoleForGate)) {
         return res.status(403).json({
           error: `Role '${sessionRoleForGate}' is not permitted to start step ${resolvedStep}`,

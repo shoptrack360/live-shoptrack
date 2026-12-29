@@ -348,7 +348,6 @@ export default function PirBookPage() {
   const navigate = useNavigate();
   const [hydrated, setHydrated] = useState(false);
   const [authed, setAuthed] = useState(false);
-  const [roleAuthed, setRoleAuthed] = useState(false);
   const [snList, setSnList] = useState<string[]>([]);
   const [selectedSn, setSelectedSn] = useState('');
   const [loading, setLoading] = useState(false);
@@ -359,53 +358,14 @@ export default function PirBookPage() {
   useEffect(() => {
     setHydrated(true);
     const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
-    const role = sessionStorage.getItem("lst_portal_role") ?? localStorage.getItem("lst_portal_role");
-    const allowedRoles = ["leadership", "p_planning", "admin", "system", "owner"];
     if (token) {
       setAuthed(true);
-      if (role && allowedRoles.includes(role)) {
-        setRoleAuthed(true);
-        fetch("/api/reports/sn-list")
-          .then(r => r.json())
-          .then((d: { sns: string[] }) => setSnList(d.sns ?? []))
-          .catch(() => {});
-      }
+      fetch('/api/reports/sn-list')
+        .then(r => r.json())
+        .then((d: { sns: string[] }) => setSnList(d.sns ?? []))
+        .catch(() => {});
     }
   }, []);
-
-  if (!authed) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "white" }}>
-        <div className="rounded-xl p-8 text-center max-w-sm w-full mx-4"
-          style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}>
-          <p className="text-sm font-mono mb-4">Please log in to access the PIR Book.</p>
-          <button onClick={() => navigate("/")} className="w-full py-2 rounded-md text-sm font-mono" style={{ background: "hsl(var(--primary))", color: "white" }}>
-            Sign In
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (authed && !roleAuthed) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "white" }}>
-        <div className="rounded-xl p-8 text-center max-w-md w-full mx-4"
-          style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}>
-          <h2 className="text-lg font-bold text-red-600 mb-2">Access Denied</h2>
-          <p className="text-xs font-mono mb-6" style={{ color: "hsl(var(--muted-foreground))" }}>
-            This resource is restricted to authorized compliance, planning, and management roles only under AS9100 & FAA security controls.
-          </p>
-          <button
-            onClick={() => navigate("/")}
-            className="w-full py-2 rounded-md text-sm font-mono transition-colors"
-            style={{ background: "hsl(var(--primary))", color: "white" }}>
-            Return to Workspace
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   const handleGenerate = async () => {
     if (!selectedSn) return;
@@ -722,7 +682,7 @@ export default function PirBookPage() {
 
           <div className="flex items-center gap-2">
             <img
-              src="/logo.png"
+              src="/airo-assets/images/logo/horizontal"
               alt="ShopTrack 360"
               className="h-6 w-auto object-contain"
             />
@@ -823,7 +783,7 @@ export default function PirBookPage() {
                 <span className="text-[120px] font-black font-mono" style={{ color: 'hsl(var(--primary))' }}>PIR</span>
               </div>
               <div className="relative">
-                <img src="/logo.png" alt="ShopTrack 360" className="h-10 w-auto object-contain mx-auto mb-6" />
+                <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-10 w-auto object-contain mx-auto mb-6" />
                 <div className="pir-cover-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4"
                   style={{ background: 'hsl(var(--primary) / 0.15)', border: '1px solid hsl(var(--primary) / 0.3)' }}>
                   <BookOpen size={14} style={{ color: 'hsl(var(--primary))' }} />

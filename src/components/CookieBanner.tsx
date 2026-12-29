@@ -90,6 +90,35 @@ function initTracking(): void {
   }, true);
 }
 
+const GODADDY_ORIGIN_PATTERN =
+  /^https:\/\/[a-zA-Z0-9][a-zA-Z0-9.-]*\.(dev-|test-)?godaddy\.com(:\d+)?$/;
+const AIRO_BUILDER_ORIGIN_PATTERN = /^https:\/\/airo-builder\.(dev-|test-)?godaddy\.com(:\d+)?$/;
+
+/**
+ * Same rules as isOriginAllowed in dev-tools/src/utils/postMessage.ts. Exports ship src/
+ * without dev-tools/, so the banner keeps its own copy; change both together.
+ */
+function isBuilderOriginAllowed(event: { origin: string; source: unknown }): boolean {
+  const allowedOrigin = import.meta.env.VITE_PARENT_ORIGIN;
+  if (!allowedOrigin || allowedOrigin === '*') {
+    const origin = event.origin;
+    return (
+      origin.startsWith('http://localhost:') ||
+      origin.startsWith('https://localhost:') ||
+      origin.startsWith('https://local.gasket.dev-godaddy.com:') ||
+      origin === 'http://127.0.0.1:3000' ||
+      origin === 'https://127.0.0.1:3000' ||
+      AIRO_BUILDER_ORIGIN_PATTERN.test(origin)
+    );
+  }
+  if (event.origin === allowedOrigin.replace(/\/$/, '')) return true;
+  return (
+    window.parent !== window &&
+    event.source === window.parent &&
+    GODADDY_ORIGIN_PATTERN.test(event.origin)
+  );
+}
+
 /**
  * Cookie banner component for C2 analytics consent
  *
@@ -170,6 +199,7 @@ export default function CookieBanner() {
 
     function handleMessage(event: MessageEvent): void {
       if (event.source !== window.parent) return;
+      if (!event.origin || !isBuilderOriginAllowed(event)) return;
       if (event.data?.type === 'INITIAL_BUILD_COMPLETE') {
         saveConsent(true);
         setHideForBuilderPreview(true);

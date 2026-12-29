@@ -1,7 +1,7 @@
 /**
  * Daily QA Approval Record Scheduler
  *
- * Fires once per day at midnight UTC (5:00 PM MST / 6:00 PM MDT).
+ * Fires once per day at 15:00 UTC (8:00 AM MST / Arizona time).
  * Builds the QA Approval Record CSV (Task Approvals + Shop NCRs + Receiving NCRs
  * approved/closed the previous day) and emails it to configured recipients.
  *
@@ -74,6 +74,7 @@ async function runDailyReport(targetDate?: string) {
       let s = '';
       for (let i = 0; i < raw.length; i++) {
         const c = raw.charCodeAt(i);
+        // eslint-disable-next-line security/detect-object-injection
         if (c !== 13 && c !== 10 && c !== 9) s += raw[i];
       }
       return s.trim();

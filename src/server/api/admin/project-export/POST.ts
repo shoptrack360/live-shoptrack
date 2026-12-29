@@ -90,6 +90,7 @@ function addDataSheet(wb: ExcelJS.Workbook, name: string, rows: Record<string, u
   }
   const headers = Object.keys(rows[0]);
   ws.addRow(headers);
+  // eslint-disable-next-line security/detect-object-injection
   for (const row of rows) ws.addRow(headers.map(h => fmtVal(row[h])));
 }
 

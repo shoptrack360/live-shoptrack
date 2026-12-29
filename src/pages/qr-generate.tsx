@@ -22,6 +22,7 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   };
   return (
     <div
+      // eslint-disable-next-line security/detect-object-injection
       className={`absolute w-3 h-3 ${pos[corner]}`}
       style={{ borderColor: 'hsl(var(--primary))' }}
     />

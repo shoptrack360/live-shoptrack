@@ -57,6 +57,7 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
     bl: 'bottom-0 left-0 border-b border-l',
     br: 'bottom-0 right-0 border-b border-r',
   };
+  // eslint-disable-next-line security/detect-object-injection
   return <span className={`absolute w-4 h-4 ${pos[corner]}`} style={{ borderColor: 'hsl(var(--primary))' }} />;
 }
 

@@ -165,7 +165,7 @@ function LeftRail({
     <>
       {/* Logo + clock */}
       <div className="flex flex-col items-center gap-3 px-4 py-5" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
-        <img src="/logo.png" alt="ShopTrack 360" className="h-12 w-auto object-contain" />
+        <img src="/airo-assets/images/logo/horizontal/dark" alt="ShopTrack 360" className="h-12 w-auto object-contain" />
         <RailClock />
       </div>
 
@@ -541,9 +541,14 @@ export default function HomePage() {
     }
   }
 
-  function handleLock() {
-    // Revoke the server-side portal session so the token can no longer be used
-    // by any module even if it was cached in localStorage.
+  /**
+   * clearGatewaySession — shared teardown used by both lock paths.
+   * @param clearLocalStorage  true = explicit logout (removes localStorage token so
+   *                           G-Dash / Pulse-Dash tabs also lose access).
+   *                           false = inactivity timeout (leaves localStorage intact
+   *                           so persistent overhead-monitor tabs keep polling).
+   */
+  function clearGatewaySession(clearLocalStorage: boolean) {
     const tokenToRevoke = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
     if (tokenToRevoke) {
       fetch('/api/portal/logout', {
@@ -551,19 +556,33 @@ export default function HomePage() {
         headers: { 'Content-Type': 'application/json', 'x-portal-token': tokenToRevoke },
       }).catch(() => { /* non-fatal — token expires in 8 h regardless */ });
     }
-    // Clear all session storage keys so no module can read a stale token
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_ROLE_KEY);
     sessionStorage.removeItem(SESSION_TOKEN_KEY);
     sessionStorage.removeItem('lst_portal_stamp');
     sessionStorage.removeItem('lst_portal_product_lines');
-    localStorage.removeItem(SESSION_TOKEN_KEY);
+    if (clearLocalStorage) {
+      // Explicit logout — revoke access for all tabs including G-Dash / Pulse-Dash
+      localStorage.removeItem(SESSION_TOKEN_KEY);
+    }
+    // If inactivity timeout (clearLocalStorage=false), localStorage token is preserved
+    // so G-Dash / Pulse-Dash overhead-monitor tabs continue polling uninterrupted.
     setAuthorized(false);
     setUsername('');
     setPasscode('');
     setAuthError('');
     setSessionRole('');
     window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
+  }
+
+  /** Called by the inactivity timeout — does NOT clear localStorage. */
+  function handleLock() {
+    clearGatewaySession(false);
+  }
+
+  /** Called by the explicit logout button — clears localStorage too. */
+  function handleLogout() {
+    clearGatewaySession(true);
   }
 
   // ── 10-minute inactivity timeout (shop floor sessions) ───────────────────────
@@ -720,7 +739,7 @@ export default function HomePage() {
                 {/* Top: logo */}
                 <div className="relative z-10">
                   <img
-                    src="/logo.png"
+                    src="/airo-assets/images/logo/horizontal/dark"
                     alt="ShopTrack 360"
                     className="block h-auto w-auto object-contain self-start"
                     style={{ maxHeight: '40px', maxWidth: '200px' }} />
@@ -1045,7 +1064,7 @@ export default function HomePage() {
                 {/* Mobile logo inside card */}
                 <div className="flex justify-center">
                   <img
-                    src="/logo.png"
+                    src="/airo-assets/images/logo/horizontal/dark"
                     alt="ShopTrack 360"
                     className="block h-auto max-h-10 w-auto max-w-[160px] object-contain" />
                 </div>
@@ -1350,8 +1369,8 @@ export default function HomePage() {
               </div>
             )}
             
-              <WorkspaceView onLock={handleLock} onContact={() => setContactOpen(true)} liveUpdatedAt={kpiUpdatedAt ?? undefined} sessionRole={sessionRole}
-              leftRail={<LeftRailWrapper liveKpis={liveKpis} onLock={handleLock} navigate={navigate} />}
+              <WorkspaceView onLock={handleLogout} onContact={() => setContactOpen(true)} liveUpdatedAt={kpiUpdatedAt ?? undefined} sessionRole={sessionRole}
+              leftRail={<LeftRailWrapper liveKpis={liveKpis} onLock={handleLogout} navigate={navigate} />}
               kpiSlot={
             /* KPI strip / Filter summary — crossfade when reports panel opens */
             <div className="relative flex flex-col gap-2" style={{ minHeight: '32px' }}>

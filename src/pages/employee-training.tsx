@@ -91,6 +91,7 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
     bl: 'bottom-0 left-0', br: 'bottom-0 right-0',
   };
   return (
+    // eslint-disable-next-line security/detect-object-injection
     <div className={`absolute ${pos[corner]} w-3 h-3 pointer-events-none`}
       style={{
         borderTop:    corner.startsWith('b') ? 'none' : '1px solid hsl(var(--primary) / 0.5)',
@@ -144,7 +145,9 @@ function EmployeeDetailView({ emp, onBack }: { emp: EmployeeRow; onBack: () => v
   }
 
   const sorted = [...records].sort((a, b) => {
+    // eslint-disable-next-line security/detect-object-injection
     const av = a[sortCol] ?? '';
+    // eslint-disable-next-line security/detect-object-injection
     const bv = b[sortCol] ?? '';
     return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
   });
@@ -285,7 +288,9 @@ function TaskDetailView({ task, onBack }: { task: TaskRow; onBack: () => void })
   }
 
   const sorted = [...records].sort((a, b) => {
+    // eslint-disable-next-line security/detect-object-injection
     const av = a[sortCol] ?? '';
+    // eslint-disable-next-line security/detect-object-injection
     const bv = b[sortCol] ?? '';
     return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
   });

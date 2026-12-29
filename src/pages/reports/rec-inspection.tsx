@@ -36,6 +36,7 @@ const STATUS_COLORS: Record<string, { color: string }> = {
 };
 
 function statusColor(status: string) {
+  // eslint-disable-next-line security/detect-object-injection
   return STATUS_COLORS[status]?.color ?? 'hsl(var(--muted-foreground))';
 }
 

@@ -237,10 +237,8 @@ export const schemas = {
     }),
     tooling_cert: z.object({
       "pageTitle": z.string(),
-      "brandLabel": z.string(),
       "addButtonLabel": z.string(),
-      "lockButtonLabel": z.string(),
-      "emptyStateMessage": z.string()
+      "lockButtonLabel": z.string()
     }),
     wo_template: z.object({
       "pageTitle": z.string(),

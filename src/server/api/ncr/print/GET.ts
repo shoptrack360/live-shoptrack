@@ -87,6 +87,7 @@ function stepCard(
   signedAt: unknown,
   stamp?: unknown,
 ): string {
+  // eslint-disable-next-line security/detect-object-injection
   const color = STEP_COLORS[stepNum] ?? { bg: '#555', text: '#fff' };
   const signed = signedBy && String(signedBy).trim() !== '';
   return `

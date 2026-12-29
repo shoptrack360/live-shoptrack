@@ -94,7 +94,7 @@ function HBar({ label, value, max, reworkPct, sub, badge }: {
           style={{ color: 'hsl(var(--foreground))' }}>{label}</span>
         {badge && (
           <span className="text-[7px] font-mono px-1 py-0.5 rounded-sm shrink-0"
-            style={{ background: 'hsl(var(--role-mrb) / 0.15)', color: 'hsl(var(--role-mrb))' }}>{badge}</span>
+            style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))' }}>{badge}</span>
         )}
         <span className="ml-auto text-[8px] font-mono shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>{sub}</span>
       </div>
@@ -103,7 +103,7 @@ function HBar({ label, value, max, reworkPct, sub, badge }: {
           style={{ width: `${pct}%`, background: 'hsl(var(--primary))' }} />
         {reworkPct != null && reworkPct > 0 && (
           <div className="absolute left-0 top-0 h-full rounded-full"
-            style={{ width: `${Math.min(reworkPct, pct)}%`, background: 'hsl(var(--role-mrb) / 0.7)' }} />
+            style={{ width: `${Math.min(reworkPct, pct)}%`, background: 'hsl(var(--destructive) / 0.75)' }} />
         )}
       </div>
     </div>
@@ -331,7 +331,7 @@ export default function TimesheetDashboardPage() {
                   <KpiCard label="Total Hours"   value={fmtHrs(kpis!.totalDurationHrs)}        Icon={Clock}         color="hsl(var(--info))"    sub={`${kpis!.totalDurationHrs.toFixed(2)}h`} />
                   <KpiCard label="Completed"     value={kpis!.completed}                       Icon={CheckCircle2}  color="hsl(var(--success))" sub={`${kpis!.finishRate}% rate`} />
                   <KpiCard label="In Progress"   value={kpis!.inProgress}                      Icon={Wrench}        color="hsl(var(--warning))" />
-                  <KpiCard label="Rework"        value={kpis!.reworkCount}                     Icon={AlertTriangle} color="hsl(var(--role-mrb))" sub={`${kpis!.reworkRate}% rate`} />
+                  <KpiCard label="Rework"        value={kpis!.reworkCount}                     Icon={AlertTriangle} color="hsl(var(--destructive))" sub={`${kpis!.reworkRate}% rate`} />
                   <KpiCard label="Avg Hrs/Log"   value={fmtHrs(kpis!.avgHrsPerLog)}            Icon={Clock}         color="hsl(var(--secondary))" />
                   <KpiCard label="QA Approved"   value={data.qaBreakdown.approved}             Icon={CheckCircle2}  color="hsl(var(--success))" sub={`${data.qaBreakdown.pending} pending`} />
                   <KpiCard label="QA Rejected"   value={data.qaBreakdown.rejected}             Icon={AlertTriangle} color="hsl(var(--destructive))" />
@@ -353,7 +353,7 @@ export default function TimesheetDashboardPage() {
                           <Tooltip content={<ChartTooltip />} />
                           <Legend wrapperStyle={{ fontSize: 9, fontFamily: 'monospace' }} />
                           <Area yAxisId="left" type="monotone" dataKey="logs" name="Logs" fill="hsl(var(--primary) / 0.15)" stroke="hsl(var(--primary))" strokeWidth={2} />
-                          <Bar  yAxisId="left" dataKey="rework" name="Rework" fill="hsl(var(--destructive))" radius={[2,2,0,0]} barSize={8} />
+                          <Bar  yAxisId="left" dataKey="rework" name="Rework" fill="hsl(var(--destructive) / 0.75)" radius={[2,2,0,0]} barSize={8} />
                           <Line yAxisId="right" type="monotone" dataKey="hours" name="Hours" stroke="hsl(var(--success))" strokeWidth={1.5} dot={false} />
                         </ComposedChart>
                       </ResponsiveContainer>
@@ -389,8 +389,8 @@ export default function TimesheetDashboardPage() {
                         <span className="text-[8px] font-mono flex items-center gap-1" style={{ color: 'hsl(var(--primary))' }}>
                           <span className="inline-block w-2 h-2 rounded-sm" style={{ background: 'hsl(var(--primary))' }} /> Logs
                         </span>
-                        <span className="text-[8px] font-mono flex items-center gap-1" style={{ color: 'hsl(var(--role-mrb))' }}>
-                          <span className="inline-block w-2 h-2 rounded-sm" style={{ background: 'hsl(var(--role-mrb) / 0.7)' }} /> Rework
+                        <span className="text-[8px] font-mono flex items-center gap-1" style={{ color: 'hsl(var(--destructive))' }}>
+                          <span className="inline-block w-2 h-2 rounded-sm" style={{ background: 'hsl(var(--destructive) / 0.75)' }} /> Rework
                         </span>
                       </div>
                     </div>
@@ -467,7 +467,7 @@ export default function TimesheetDashboardPage() {
                           <Tooltip content={<ChartTooltip />} />
                           <Legend wrapperStyle={{ fontSize: 9, fontFamily: 'monospace' }} />
                           <Bar dataKey="hours"  name="Hours"  fill="hsl(var(--primary))"        radius={[0,3,3,0]} barSize={12} />
-                          <Bar dataKey="rework" name="Rework" fill="hsl(var(--destructive))" radius={[0,3,3,0]} barSize={12} />
+                          <Bar dataKey="rework" name="Rework" fill="hsl(var(--destructive) / 0.75)" radius={[0,3,3,0]} barSize={12} />
                         </BarChart>
                       </ResponsiveContainer>
                     )
@@ -495,7 +495,7 @@ export default function TimesheetDashboardPage() {
                         <div className="grid grid-cols-3 gap-2">
                           {[
                             { label: 'Complete', value: t.completed, color: 'hsl(var(--success))' },
-                            { label: 'Rework',   value: t.rework,    color: 'hsl(var(--role-mrb))' },
+                            { label: 'Rework',   value: t.rework,    color: 'hsl(var(--destructive))' },
                             { label: 'Total',    value: t.logs,      color: 'hsl(var(--primary))' },
                           ].map((item) => (
                             <div key={item.label} className="text-center">
@@ -518,10 +518,10 @@ export default function TimesheetDashboardPage() {
                           <div>
                             <div className="flex justify-between mb-0.5">
                               <span className="text-[7px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Rework Rate</span>
-                              <span className="text-[7px] font-mono font-bold" style={{ color: 'hsl(var(--role-mrb))' }}>{reworkPct}%</span>
+                              <span className="text-[7px] font-mono font-bold" style={{ color: 'hsl(var(--destructive))' }}>{reworkPct}%</span>
                             </div>
                             <div className="h-1 rounded-full overflow-hidden" style={{ background: 'hsl(var(--muted))' }}>
-                              <div className="h-full rounded-full" style={{ width: `${reworkPct}%`, background: 'hsl(var(--role-mrb))' }} />
+                              <div className="h-full rounded-full" style={{ width: `${reworkPct}%`, background: 'hsl(var(--destructive))' }} />
                             </div>
                           </div>
                         )}
@@ -578,7 +578,7 @@ export default function TimesheetDashboardPage() {
                                 </td>
                                 <td className="px-2 py-1.5">
                                   {r.rework === 1
-                                    ? <span className="text-[7px] font-mono px-1 py-0.5 rounded-sm" style={{ background: 'hsl(var(--role-mrb) / 0.15)', color: 'hsl(var(--role-mrb))' }}>Rework</span>
+                                    ? <span className="text-[7px] font-mono px-1 py-0.5 rounded-sm" style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))' }}>Rework</span>
                                     : <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>}
                                 </td>
                               </tr>

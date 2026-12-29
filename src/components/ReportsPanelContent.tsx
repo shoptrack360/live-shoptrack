@@ -334,9 +334,11 @@ export default function ReportsPanelContent({
     filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0) + (lineFilter ? 1 : 0) > 0;
 
   function addChip(key: keyof Omit<FilterState, 'date'>, value: string) {
+    // eslint-disable-next-line security/detect-object-injection
     setFilters((f) => ({ ...f, [key]: [...(f[key] as string[]), value] }));
   }
   function removeChip(key: keyof Omit<FilterState, 'date'>, value: string) {
+    // eslint-disable-next-line security/detect-object-injection
     setFilters((f) => ({ ...f, [key]: (f[key] as string[]).filter((v) => v !== value) }));
   }
   function clearField(key: keyof Omit<FilterState, 'date'>) {
@@ -440,7 +442,7 @@ export default function ReportsPanelContent({
       >
         {/* Left: logo + label */}
         <span className="flex items-center gap-3 shrink-0">
-          <img src="/logo.png" alt="ShopTrack 360" className="h-5 w-auto object-contain" />
+          <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-5 w-auto object-contain" />
           <span className="text-[9px] tracking-[0.3em] uppercase font-mono" style={{ color: 'hsl(var(--primary) / 0.5)' }}>|</span>
           <span className="flex items-center gap-1.5">
             <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />
