@@ -67,8 +67,10 @@ function isAllowedOrigin(origin: string): boolean {
   if (origin.endsWith('.shoptrack360.com') && origin.startsWith('https://')) return true;
   if (origin.endsWith('.preview.c24.airoapp.ai') && origin.startsWith('https://')) return true;
   if (origin.endsWith('.run.app') && origin.startsWith('https://')) return true;
+  if ((process.env.ALLOWED_ORIGINS ?? '').split(',').map(o => o.trim()).filter(Boolean).includes(origin)) return true;
   if (origin.endsWith('.c24.airoapp.ai') && origin.startsWith('https://')) return true;
   if (origin.endsWith('.run.app') && origin.startsWith('https://')) return true;
+  if ((process.env.ALLOWED_ORIGINS ?? '').split(',').map(o => o.trim()).filter(Boolean).includes(origin)) return true;
   return false;
 }
 
