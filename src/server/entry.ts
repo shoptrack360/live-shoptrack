@@ -48,6 +48,7 @@ import { migrateNcrPhotos } from "./db/migrate-ncr-photos.js";
 import { migrateCoreTables } from "./db/migrate-core-tables.js";
 import { migrateRecNcrPath } from "./db/migrate-rec-ncr-path.js";
 import { migrateBqWatermarks } from "./db/migrate-bq-watermarks.js";
+import { migrateAiEnabled } from "./db/migrate-ai-enabled.js";
 import { startDeliveryReadinessCron } from "./api/portal/delivery-readiness/cron.js";
 
 import { migratePerformanceIndexes } from "./db/migrate-performance-indexes.js";
@@ -241,6 +242,9 @@ import tenant_admin__auth__post from "./api/tenant-admin/auth/POST";
 import tenant_admin__tenants__get from "./api/tenant-admin/tenants/GET";
 import tenant_admin__tenants__post from "./api/tenant-admin/tenants/POST";
 import tenant_admin__tenants__id__put from "./api/tenant-admin/tenants/[id]/PUT";
+import tenant__features__get from "./api/tenant/features/GET";
+import ai__chat__post from "./api/ai/chat/POST";
+import { requireAiEnabled } from "./middleware/ai-gate.js";
 import tenant_admin__tenants__id__audit_log__get from "./api/tenant-admin/tenants/[id]/audit-log/GET";
 import tenant_admin__tenants__id__domains__get from "./api/tenant-admin/tenants/[id]/domains/GET";
 import tenant_admin__tenants__id__domains__post from "./api/tenant-admin/tenants/[id]/domains/POST";
@@ -588,6 +592,8 @@ app.get("/api/tenant-admin/tenants/:id/domains", tenant_admin__tenants__id__doma
 app.post("/api/tenant-admin/tenants/:id/domains", tenant_admin__tenants__id__domains__post);
 app.delete("/api/tenant-admin/tenants/:id/domains/:domainId", tenant_admin__tenants__id__domains__domainId__delete);
 app.put("/api/tenant-admin/tenants/:id/domains/:domainId", tenant_admin__tenants__id__domains__domainId__put);
+app.get("/api/tenant/features", tenant__features__get);
+app.post("/api/ai/chat", requireAiEnabled, ai__chat__post);
 app.get("/api/timesheet", timesheet__get);
 app.get("/api/timesheet/active", timesheet__active__get);
 app.post("/api/timesheet/clock-in", timesheet__clock_in__post);
@@ -695,6 +701,7 @@ setTimeout(() => void migrateProductLines().catch((e: unknown) => console.warn('
 setTimeout(() => void migratePortalConfig().catch((e: unknown) => console.warn('[entry] migratePortalConfig skipped:', String(e))),             W4 + 6000);
 setTimeout(() => void migrateDeliveryWorkforce().catch((e: unknown) => console.warn('[entry] migrateDeliveryWorkforce skipped:', String(e))),   W4 + 7000);
 setTimeout(() => void migratePerformanceIndexes().catch((e: unknown) => console.warn('[entry] migratePerformanceIndexes skipped:', String(e))), W4 + 8000);
+setTimeout(() => void migrateAiEnabled().catch((e: unknown) => console.warn('[entry] migrateAiEnabled skipped:', String(e))),           W4 + 9000);
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

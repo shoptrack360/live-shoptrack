@@ -2,9 +2,11 @@ import { motion, AnimatePresence } from 'motion/react';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { BookOpen, Settings2, LogOut, ChevronRight, Fingerprint, Mail } from 'lucide-react';
+import { BookOpen, Settings2, LogOut, ChevronRight, Fingerprint, Mail, Bot } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 import { registerPasskey } from '@/hooks/usePasskey';
+import { useTenantFeatures } from '@/hooks/useTenantFeatures';
+import AiAssistantPanel from '@/components/AiAssistantPanel';
 
 // Days/months for the clock display
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -159,6 +161,8 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
   const navigate = useNavigate();
   const [passkeyStatus, setPasskeyStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [passkeyMsg, setPasskeyMsg] = useState('');
+  const [aiOpen, setAiOpen] = useState(false);
+  const { aiEnabled } = useTenantFeatures();
 
   async function handleRegisterPasskey() {
     setPasskeyStatus('loading');
@@ -247,6 +251,18 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
                     <Fingerprint size={13} strokeWidth={2} />
                     {passkeyStatus === 'loading' ? '…' : passkeyStatus === 'ok' ? '✓' : passkeyStatus === 'error' ? '!' : 'Passkey'}
                   </button>
+                  {aiEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => setAiOpen(true)}
+                      title="AI Assistant"
+                      className="flex items-center justify-center w-8 h-8 rounded-sm transition-all duration-150"
+                      style={{ border: '1px solid hsl(var(--primary) / 0.35)', color: 'hsl(var(--primary))', background: 'transparent' }}
+                      onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.12)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+                      <Bot size={14} strokeWidth={2} />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={onLock}
@@ -299,6 +315,19 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
                   <Fingerprint size={13} strokeWidth={2} />
                   {passkeyStatus === 'loading' ? 'Registering…' : passkeyStatus === 'ok' ? 'Passkey Saved' : passkeyStatus === 'error' ? 'Failed' : 'Register Passkey'}
                 </button>
+                {aiEnabled && (
+                  <button
+                    type="button"
+                    onClick={() => setAiOpen(true)}
+                    title="AI Assistant"
+                    className="flex items-center gap-1.5 text-[11px] tracking-[0.12em] uppercase font-mono font-semibold px-3 py-2 rounded-sm transition-all duration-150"
+                    style={{ border: '1px solid hsl(var(--primary) / 0.35)', color: 'hsl(var(--primary))', background: 'transparent' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.12)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+                    <Bot size={13} strokeWidth={2} />
+                    AI
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={onLock}
@@ -464,5 +493,6 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
           </main>
         </div>
       )}
+      {aiEnabled && <AiAssistantPanel open={aiOpen} onClose={() => setAiOpen(false)} />}
     </div>);
 }
