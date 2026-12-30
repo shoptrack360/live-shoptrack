@@ -336,7 +336,6 @@ export default function Dashboard({
         )}>
           <div className={cn(
             "mx-auto",
-            // eslint-disable-next-line security/detect-object-injection
             maxWidthClasses[maxWidth]
           )}>
             {children}

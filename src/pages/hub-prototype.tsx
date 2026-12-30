@@ -375,7 +375,6 @@ function Spokes({
         const ox = cx + (t - 0.5) * 2 * spread;
         const oy = hubBottomY + 6;
         // Destination: tile center
-        // eslint-disable-next-line security/detect-object-injection
         const tp = tilePositions[i];
         if (!tp) return null;
         const dx = tp.x;
@@ -643,7 +642,6 @@ export default function HubPrototype() {
                       return (
                         <div
                           key={mod.label}
-                          // eslint-disable-next-line security/detect-object-injection
                           ref={el => { tileRefs.current[idx] = el; }}
                           className="flex justify-center">
                           <ModuleTile label={mod.label} Icon={mod.Icon} accent={section.accent} />

@@ -100,7 +100,6 @@ const PLAN_COLOR_VARS: Record<string, string> = {
 };
 
 function planColorVar(plan: string) {
-  // eslint-disable-next-line security/detect-object-injection
   return PLAN_COLOR_VARS[plan] ?? '--muted-foreground';
 }
 

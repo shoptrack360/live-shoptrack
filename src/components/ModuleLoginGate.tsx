@@ -93,12 +93,10 @@ async function loadRoleModuleConfig(): Promise<void> {
  * owner/system/admin are always included regardless of config.
  */
 function getEffectiveAllowedRoles(mod: TrackerModule): string[] {
-  // eslint-disable-next-line security/detect-object-injection
   const base = [...ALLOWED_ROLES[mod]];
   const config = _roleModuleConfig ?? {};
   // Add any role that has this module set to true in the config
   for (const [roleKey, moduleMap] of Object.entries(config)) {
-    // eslint-disable-next-line security/detect-object-injection
     if (moduleMap[mod] === true && !base.includes(roleKey)) {
       base.push(roleKey);
     }
@@ -162,7 +160,6 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   };
   return (
     <span
-      // eslint-disable-next-line security/detect-object-injection
       className={`absolute w-4 h-4 ${pos[corner]}`}
       style={{ borderColor: 'hsl(var(--primary))' }}
     />
@@ -326,7 +323,6 @@ function ModuleLoginForm({ mod, onAuth }: ModuleLoginFormProps) {
         // Role not in the hardcoded list or DB config — check the userModuleAccess matrix
         const matrixApproved = await checkMatrixAccess(mod);
         if (!matrixApproved) {
-          // eslint-disable-next-line security/detect-object-injection
           throw new Error(`${MODULE_ROLE_LABELS[mod]} — your role (${role || 'unknown'}) does not have access.`);
         }
       }
@@ -334,7 +330,6 @@ function ModuleLoginForm({ mod, onAuth }: ModuleLoginFormProps) {
       const stamp = data.stampNumber ?? '';
 
       // Store module session
-      // eslint-disable-next-line security/detect-object-injection
       sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: (data.username ?? '').toLowerCase(), role: effectiveRole }));
       onAuth((data.username ?? loginUsername).toLowerCase(), effectiveRole, stamp);
     } catch (err) {
@@ -395,12 +390,10 @@ function ModuleLoginForm({ mod, onAuth }: ModuleLoginFormProps) {
             </p>
           </div>
 
-          // eslint-disable-next-line security/detect-object-injection
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
                 Username
-              // eslint-disable-next-line security/detect-object-injection
               </label>
               <input
                 ref={usernameRef}
@@ -493,7 +486,6 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
       // Superuser (owner/system/admin): bypass ALL module gates — no passcode, no cached
       // session check. Write a module session so navigating back also skips the gate.
       if (isSuperuser) {
-        // eslint-disable-next-line security/detect-object-injection
         sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: portal.toLowerCase(), role: portalRole }));
         setModuleAuthed(true);
         onAuth(portal.toLowerCase(), portalRole, '');
@@ -503,9 +495,7 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
 
       // Visitor/demo: bypass the module passcode gate entirely — no cached session needed.
       // Write a module session so subsequent navigations also skip the gate.
-      // eslint-disable-next-line security/detect-object-injection
       if (isReadOnlyPortal && ALLOWED_ROLES[mod].includes(portalRole)) {
-        // eslint-disable-next-line security/detect-object-injection
         sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: portal.toLowerCase(), role: portalRole }));
         setModuleAuthed(true);
         onAuth(portal.toLowerCase(), portalRole, '');
@@ -513,7 +503,6 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
         return;
       }
 
-      // eslint-disable-next-line security/detect-object-injection
       const raw = sessionStorage.getItem(MODULE_SESSION_KEYS[mod]);
       if (raw) {
         try {
@@ -529,7 +518,6 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
           if (isReadOnlyPortal) {
             // Visitor/demo: restore with the portal role (enforces read-only)
             const role = portalRole;
-            // eslint-disable-next-line security/detect-object-injection
             const allowed = ALLOWED_ROLES[mod];
             if (allowed.includes(role)) {
               setModuleAuthed(true);
@@ -544,13 +532,11 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
             const cachedUsername = (parsed.username ?? '').toLowerCase();
             if (currentPortalUser && cachedUsername && currentPortalUser !== cachedUsername) {
               // Stale session from a different user — clear it and fall through to login form
-              // eslint-disable-next-line security/detect-object-injection
               sessionStorage.removeItem(MODULE_SESSION_KEYS[mod]);
               setReady(true);
               return;
             }
             const role = cachedRole;
-            // eslint-disable-next-line security/detect-object-injection
             const allowed = ALLOWED_ROLES[mod];
             if (allowed.includes(role)) {
               setModuleAuthed(true);
@@ -569,7 +555,6 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
           } else {
             // Privileged portal user but cached role is visitor/demo — stale cache.
             // Discard it so the module login form shows and the real role is resolved.
-            // eslint-disable-next-line security/detect-object-injection
             sessionStorage.removeItem(MODULE_SESSION_KEYS[mod]);
           }
         } catch { /* invalid JSON — re-auth */ }
@@ -579,11 +564,9 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
         // module session so subsequent navigations also skip the gate.
         // This is the normal path for a tech who was pre-approved on the Admin Users page.
         const currentPortalUser = portal.toLowerCase();
-        // eslint-disable-next-line security/detect-object-injection
         const allowed = ALLOWED_ROLES[mod];
         if (allowed.includes(portalRole)) {
           // Role is in the hardcoded allow list — bypass immediately.
-          // eslint-disable-next-line security/detect-object-injection
           sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: currentPortalUser, role: portalRole }));
           setModuleAuthed(true);
           onAuth(currentPortalUser, portalRole, '');
@@ -593,7 +576,6 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
         // Role not in hardcoded list — check the admin matrix.
         checkMatrixAccess(mod).then((matrixApproved) => {
           if (matrixApproved) {
-            // eslint-disable-next-line security/detect-object-injection
             sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: currentPortalUser, role: portalRole }));
             setModuleAuthed(true);
             onAuth(currentPortalUser, portalRole, '');
@@ -634,6 +616,5 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
 
 /** Call from a tracker's lock/logout button to clear the module session. */
 export function clearModuleSession(mod: TrackerModule): void {
-  // eslint-disable-next-line security/detect-object-injection
   sessionStorage.removeItem(MODULE_SESSION_KEYS[mod]);
 }

@@ -100,7 +100,6 @@ const PLAN_COLOR_VARS: Record<string, string> = {
 };
 
 function planColorVar(plan: string) {
-  // eslint-disable-next-line security/detect-object-injection
   return PLAN_COLOR_VARS[plan] ?? '--muted-foreground';
 }
 
@@ -1206,7 +1205,6 @@ export function OwnerPortalEmbed() {
           <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
         </div>
         {tab === 'tenants' && <TenantsTab superAdmin={superAdmin} />}
-        // eslint-disable-next-line security/detect-object-injection
         {tab === 'create'  && <CreateTenantTab superAdmin={superAdmin} onCreated={() => handleTab('tenants')} />}
         {tab === 'domains' && <DomainsTab superAdmin={superAdmin} />}
       </div>

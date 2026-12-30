@@ -1559,7 +1559,6 @@ export function NcrProcessDashboard({ onBack }: { onBack?: () => void } = {}) {
                         <div className="flex flex-col gap-2.5">
                           {stepCounts.map(({ stepNum, count }) => {
                             const stepLabel = `Step ${stepNum}: ${['Initiate','Investigation','Disposition','Corrective Plan','Correction','QA Sign-Off'][stepNum - 1]}`;
-                            // eslint-disable-next-line security/detect-object-injection
                             const sub = STEP_SUBLABELS[stepNum] ?? '';
                             const pct = Math.round((count / maxCount) * 100);
                             const isActive = stepFilter === stepLabel;
@@ -1716,7 +1715,6 @@ export function NcrProcessDashboard({ onBack }: { onBack?: () => void } = {}) {
                           <div className="flex gap-0.5">
                             {[0,1,2,3,4,5].map((i) => (
                               <div key={i} className="flex-1 h-1 rounded-full"
-                                // eslint-disable-next-line security/detect-object-injection
                                 style={{ background: i < row.stepsSigned ? STEP_COLORS[i] : 'hsl(var(--background))' }} />
                             ))}
                           </div>
@@ -2271,7 +2269,6 @@ function ElectronicNcrForm({ onBack }: { onBack: () => void }) {
     setForm((f) => ({ ...f, [key]: value }));
   }
   function toggleSection(key: keyof typeof sections) {
-    // eslint-disable-next-line security/detect-object-injection
     setSections((s) => ({ ...s, [key]: !s[key] }));
   }
 
@@ -2545,7 +2542,6 @@ function PrintField({ label, wide }: { label: string; wide?: boolean }) {
 }
 
 function PrintStep({ num, title, role, fields }: { num: number; title: string; role: string; fields: { label: string; wide?: boolean }[] }) {
-  // eslint-disable-next-line security/detect-object-injection
   const color = STEP_COLORS_PRINT[num] ?? { bg: 'hsl(var(--muted))', text: 'hsl(var(--foreground))' };
   return (
     <div style={{ border: '1px solid hsl(var(--ncr-print-border))', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
@@ -2954,7 +2950,6 @@ function ElectronicWoForm({ onBack }: { onBack: () => void }) {
     setForm((f) => ({ ...f, [key]: value }));
   }
   function toggleSection(key: keyof typeof sections) {
-    // eslint-disable-next-line security/detect-object-injection
     setSections((s) => ({ ...s, [key]: !s[key] }));
   }
 
@@ -3464,11 +3459,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
   }, []);
 
   function addChip(key: keyof Omit<FilterState, 'date'>, value: string) {
-    // eslint-disable-next-line security/detect-object-injection
     setFilters((f) => ({ ...f, [key]: [...(f[key] as string[]), value] }));
   }
   function removeChip(key: keyof Omit<FilterState, 'date'>, value: string) {
-    // eslint-disable-next-line security/detect-object-injection
     setFilters((f) => ({ ...f, [key]: (f[key] as string[]).filter((v) => v !== value) }));
   }
   function clearField(key: keyof Omit<FilterState, 'date'>) {

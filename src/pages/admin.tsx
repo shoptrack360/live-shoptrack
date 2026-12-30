@@ -1109,7 +1109,6 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
   };
 
   function isHardcoded(roleKey: string, moduleKey: string): boolean {
-    // eslint-disable-next-line security/detect-object-injection
     return (HARDCODED_ALLOWED[moduleKey] ?? []).includes(roleKey);
   }
 
@@ -1128,9 +1127,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
     if (isHardcoded(roleKey, moduleKey)) return; // cannot override hardcoded defaults
     setRolePerms(prev => {
       const next = { ...prev };
-      // eslint-disable-next-line security/detect-object-injection
       if (!next[roleKey]) next[roleKey] = {};
-      // eslint-disable-next-line security/detect-object-injection
       next[roleKey] = { ...next[roleKey], [moduleKey]: !next[roleKey][moduleKey] };
       return next;
     });
@@ -1488,7 +1485,6 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
                         </td>
                         {MODULE_KEYS.map(m => {
                           const hardcoded = isHardcoded(roleKey, m.key);
-                          // eslint-disable-next-line security/detect-object-injection
                           const checked = hardcoded || (rolePerms[roleKey]?.[m.key] === true);
                           return (
                             <td key={m.key} className="px-2 py-2 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
@@ -2149,7 +2145,6 @@ function parseCsv(text: string): Record<string, string>[] {
   return lines.slice(1).map((line) => {
     const vals = line.split(',').map(stripQuotes);
     const obj: Record<string, string> = {};
-    // eslint-disable-next-line security/detect-object-injection
     headers.forEach((h, i) => {obj[h] = vals[i] ?? '';});
     return obj;
   });
@@ -3732,12 +3727,9 @@ function ImportTab() {
     const rows = parseCsv(text);
     if (rows.length === 0) {setParseErr('Could not parse CSV — check the format');setPreview([]);return;}
     const firstRow = rows[0];
-    // eslint-disable-next-line security/detect-object-injection
     const missing = MODE_REQUIRED[mode].filter((h) => !(h in firstRow));
     if (missing.length > 0) {setParseErr(`Missing required columns: ${missing.join(', ')}`);setPreview([]);return;}
-    // eslint-disable-next-line security/detect-object-injection
     if (rows.length > MODE_MAX_ROWS[mode]) {
-      // eslint-disable-next-line security/detect-object-injection
       setParseErr(`Too many rows (${rows.length}). Max ${MODE_MAX_ROWS[mode]} per import. Split into multiple files.`);
       setPreview([]);return;
     }
@@ -3757,7 +3749,6 @@ function ImportTab() {
     if (preview.length === 0) return;
     setSubmitting(true);setSubmitErr('');setSummary(null);
     try {
-      // eslint-disable-next-line security/detect-object-injection
       const res = await adminFetch(MODE_ENDPOINT[mode], {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rows: preview })
@@ -3776,7 +3767,6 @@ function ImportTab() {
     return 'hsl(var(--destructive))';
   };
 
-  // eslint-disable-next-line security/detect-object-injection
   const headers = MODE_HEADERS[mode];
 
   // Mode button groups — 4 rows for visual grouping
@@ -4070,7 +4060,6 @@ function ImportTab() {
             <button
               onClick={() => {
                 const a = document.createElement('a');
-                // eslint-disable-next-line security/detect-object-injection
                 a.href = `/api/admin/import/task-planning-template?v=${Date.now()}`;
                 a.download = 'task-planning-template.xlsx';
                 document.body.appendChild(a);
@@ -4098,7 +4087,6 @@ function ImportTab() {
               ⬇ Download Protected Excel Template
             </button>
           ) : (
-            // eslint-disable-next-line security/detect-object-injection
             <button onClick={() => downloadCsv(MODE_SAMPLE[mode], `${mode}-template.csv`)}
             className="px-3 py-1 rounded text-xs font-semibold transition-all"
             style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
@@ -4129,7 +4117,6 @@ function ImportTab() {
         </div>
         <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleFileUpload} />
         <textarea value={csvText} onChange={(e) => handleCsvChange(e.target.value)}
-        // eslint-disable-next-line security/detect-object-injection
         placeholder={`Paste CSV here…\n\nExample:\n${MODE_SAMPLE[mode]}`}
         rows={8} className="w-full rounded border text-xs font-mono p-2 resize-y"
         style={{ background: 'hsl(var(--background))', borderColor: parseErr ? 'hsl(var(--destructive) / 0.5)' : 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))', outline: 'none' }} />
@@ -4174,7 +4161,6 @@ function ImportTab() {
           {submitErr && <p className="text-xs mt-2" style={{ color: 'hsl(var(--destructive))' }}>⚠ {submitErr}</p>}
           <button onClick={handleSubmit} disabled={submitting}
         className="mt-3 px-5 py-2 rounded text-xs font-bold tracking-wider transition-all"
-        // eslint-disable-next-line security/detect-object-injection
         style={{ background: submitting ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', cursor: submitting ? 'not-allowed' : 'pointer' }}>
             {submitting ? `Importing ${preview.length} rows…` : `▶ Import ${preview.length} row${preview.length !== 1 ? 's' : ''}`}
           </button>
@@ -5060,11 +5046,9 @@ export default function AdminPage() {
             {effectiveTab === 'instructions' && <InstructionsTab adminRole={adminRole} />}
 
             {effectiveTab === 'kpi-data' && <KpiDataTab adminRole={adminRole} />}
-            // eslint-disable-next-line security/detect-object-injection
             {effectiveTab === 'product-lines' && <ProductLinesPanel />}
             {effectiveTab === 'system-overview' && <SystemOverviewDiagram defaultOpen={true} />}
             {effectiveTab === 'developer' && <DeveloperTab />}
-// eslint-disable-next-line security/detect-object-injection
 
 
           </div>

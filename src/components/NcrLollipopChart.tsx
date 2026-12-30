@@ -163,7 +163,6 @@ function SingleSnCard({
     const tooltipRows = ordered.map(({ key, color }) => ({
       key,
       color,
-      // eslint-disable-next-line security/detect-object-injection
       value: Number((row as Record<string, unknown>)[key] ?? 0),
     }));
     setTooltip({ visible: true, x: cx, y: rect.top + 20, sn: row.sn, rows: tooltipRows, flipLeft });
@@ -205,7 +204,6 @@ function SingleSnCard({
 
         {ordered.map(({ key, color }, i) => {
           const cx  = stepX(i);
-          // eslint-disable-next-line security/detect-object-injection
           const val = Number((row as Record<string, unknown>)[key] ?? 0);
 
           return (
@@ -341,7 +339,6 @@ function MultiSnDotPlot({
     const tooltipRows = steps.map(({ key, color }) => ({
       key,
       color,
-      // eslint-disable-next-line security/detect-object-injection
       value: Number((rows[colIdx] as Record<string, unknown>)[key] ?? 0),
     })).reverse();
 
@@ -408,7 +405,6 @@ function MultiSnDotPlot({
             <g key={row.sn}>
               {steps.map(({ key, color }, stepIdx) => {
                 const cy = yForRow(stepIdx);
-                // eslint-disable-next-line security/detect-object-injection
                 const val = Number((row as Record<string, unknown>)[key] ?? 0);
                 return (
                   <g key={key}>
