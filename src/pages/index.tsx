@@ -169,7 +169,7 @@ function LeftRail({
     <>
       {/* Logo + clock */}
       <div className="flex flex-col items-center gap-3 px-4 py-5" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
-        <img src="/airo-assets/images/logo/horizontal/dark" alt="ShopTrack 360" className="h-12 w-auto object-contain" />
+        <img src="/logo.png" alt="ShopTrack 360" className="h-12 w-auto object-contain" />
         <RailClock />
       </div>
 
@@ -760,7 +760,7 @@ export default function HomePage() {
                 {/* Top: logo */}
                 <div className="relative z-10">
                   <img
-                    src="/airo-assets/images/logo/horizontal/dark"
+                    src="/logo.png"
                     alt="ShopTrack 360"
                     className="block h-auto w-auto object-contain self-start"
                     style={{ maxHeight: '40px', maxWidth: '200px' }} />
@@ -1085,7 +1085,7 @@ export default function HomePage() {
                 {/* Mobile logo inside card */}
                 <div className="flex justify-center">
                   <img
-                    src="/airo-assets/images/logo/horizontal/dark"
+                    src="/logo.png"
                     alt="ShopTrack 360"
                     className="block h-auto max-h-10 w-auto max-w-[160px] object-contain" />
                 </div>
