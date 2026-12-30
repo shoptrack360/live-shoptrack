@@ -13,8 +13,8 @@ export default async function handler(req: Request, res: Response) {
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'INVALID_ID' });
 
-    const { name, plan, active, contact_email, qa_email, admin_email, shop_email, system_email } = req.body as {
-      name?: string; plan?: string; active?: boolean;
+    const { name, plan, active, ai_enabled, contact_email, qa_email, admin_email, shop_email, system_email } = req.body as {
+      name?: string; plan?: string; active?: boolean; ai_enabled?: boolean;
       contact_email?: string | null;
       qa_email?: string | null;
       admin_email?: string | null;
@@ -35,6 +35,7 @@ export default async function handler(req: Request, res: Response) {
     if (name          !== undefined) updates.name          = name.trim();
     if (plan          !== undefined) updates.plan          = plan.trim();
     if (active        !== undefined) updates.active        = active ? 1 : 0;
+    if (ai_enabled    !== undefined) updates.ai_enabled    = ai_enabled ? 1 : 0;
     if (contact_email !== undefined) updates.contact_email = contact_email?.trim() || null;
     if (qa_email      !== undefined) updates.qa_email      = qa_email?.trim()      || null;
     if (admin_email   !== undefined) updates.admin_email   = admin_email?.trim()   || null;
