@@ -7,6 +7,8 @@ import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap,
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ContactModal from '@/components/ContactModal';
+import AiAssistantPanel from '@/components/AiAssistantPanel';
+import { useTenantFeatures } from '@/hooks/useTenantFeatures';
 import { useLiveKpis } from '@/hooks/useLiveKpis';
 import { useInactivityTimeout } from '@/hooks/useInactivityTimeout';
 import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
@@ -139,7 +141,7 @@ function RailClock() {
 }
 
 function LeftRail({
-  liveKpis, onLock, onAdmin, onDelivery, onPasskey, passkeyStatus, passkeyMsg,
+  liveKpis, onLock, onAdmin, onDelivery, onPasskey, passkeyStatus, passkeyMsg, onAi, aiEnabled,
 }: {
   liveKpis: { reworkHours: string | number; openNcrs: number; productivityPct: number | null; firstPassPct: number | null } | null;
   onLock: () => void;
@@ -148,6 +150,8 @@ function LeftRail({
   onPasskey: () => void;
   passkeyStatus: 'idle' | 'loading' | 'ok' | 'error';
   passkeyMsg: string;
+  onAi: () => void;
+  aiEnabled: boolean;
 }) {
   const sessionUser   = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '—') : '—';
   const sessionRole   = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '—') : '—';
@@ -274,6 +278,16 @@ function LeftRail({
           {passkeyStatus === 'loading' ? 'Saving…' : passkeyStatus === 'ok' ? 'Saved ✓' : passkeyStatus === 'error' ? 'Failed' : 'Passkey'}
         </button>
         {passkeyMsg && <p className="text-[8px] font-mono text-center" style={{ color: passkeyStatus === 'ok' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{passkeyMsg}</p>}
+        {aiEnabled && (
+          <button type="button" onClick={onAi}
+            className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+            style={{ border: '1px solid hsl(var(--secondary) / 0.4)', color: 'hsl(var(--secondary))', background: 'transparent' }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--secondary) / 0.08)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+            <Cpu size={11} strokeWidth={1.8} />
+            AI Assistant
+          </button>
+        )}
         <button type="button" onClick={onLock}
           className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
           style={{ border: '1px solid hsl(var(--destructive) / 0.4)', color: 'hsl(var(--destructive))', background: 'transparent' }}
@@ -288,11 +302,13 @@ function LeftRail({
 }
 
 function LeftRailWrapper({
-  liveKpis, onLock, navigate,
+  liveKpis, onLock, navigate, onAi, aiEnabled,
 }: {
   liveKpis: { reworkHours: string | number; openNcrs: number; productivityPct: number | null; firstPassPct: number | null } | null;
   onLock: () => void;
   navigate: ReturnType<typeof useNavigate>;
+  onAi: () => void;
+  aiEnabled: boolean;
 }) {
   const [passkeyStatus, setPasskeyStatus] = React.useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [passkeyMsg, setPasskeyMsg] = React.useState('');
@@ -333,6 +349,8 @@ function LeftRailWrapper({
       onPasskey={handlePasskey}
       passkeyStatus={passkeyStatus}
       passkeyMsg={passkeyMsg}
+      onAi={onAi}
+      aiEnabled={aiEnabled}
     />
   );
 }
@@ -361,6 +379,8 @@ export default function HomePage() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [visitorEnabled, setVisitorEnabled] = useState(false);
   const [visitorLoading, setVisitorLoading] = useState(false);
+  const [aiPanelOpen, setAiPanelOpen] = useState(false);
+  const { aiEnabled } = useTenantFeatures();
 
   // QR code state (mobile scanner tab only)
   // Lazy initializer runs synchronously on first render (client-only, no SSR window access needed
@@ -664,6 +684,7 @@ export default function HomePage() {
       </Helmet>
 
       <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
+      {aiEnabled && <AiAssistantPanel open={aiPanelOpen} onClose={() => setAiPanelOpen(false)} />}
 
       <main
         className="relative min-h-screen w-full overflow-hidden"
@@ -1370,7 +1391,7 @@ export default function HomePage() {
             )}
             
               <WorkspaceView onLock={handleLogout} onContact={() => setContactOpen(true)} liveUpdatedAt={kpiUpdatedAt ?? undefined} sessionRole={sessionRole}
-              leftRail={<LeftRailWrapper liveKpis={liveKpis} onLock={handleLogout} navigate={navigate} />}
+              leftRail={<LeftRailWrapper liveKpis={liveKpis} onLock={handleLogout} navigate={navigate} onAi={() => setAiPanelOpen(true)} aiEnabled={aiEnabled} />}
               kpiSlot={
             /* KPI strip / Filter summary — crossfade when reports panel opens */
             <div className="relative flex flex-col gap-2" style={{ minHeight: '32px' }}>
