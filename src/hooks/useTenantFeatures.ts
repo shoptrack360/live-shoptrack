@@ -40,5 +40,6 @@ export function useTenantFeatures(): TenantFeatures & { loading: boolean } {
       .finally(() => setLoading(false));
   }, []);
 
-  return { ...features, loading };
+  const isAiDomain = typeof window !== 'undefined' && window.location.hostname.endsWith('.ai');
+  return { aiEnabled: features.aiEnabled && isAiDomain, loading };
 }
