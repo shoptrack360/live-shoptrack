@@ -94,7 +94,7 @@ export default function Header() {
           {/* ── Brand ── */}
           <Link to="/" className="shrink-0 flex items-center">
             <img
-              src="/airo-assets/images/logo/horizontal"
+              src={typeof window !== 'undefined' && window.location.hostname.endsWith('.ai') ? '/logo-ai.png' : '/logo.png'}
               alt="ShopTrack 360"
               className="h-8 w-auto object-contain"
             />
