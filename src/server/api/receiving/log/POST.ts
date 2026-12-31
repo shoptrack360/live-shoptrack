@@ -180,6 +180,7 @@ export default async function handler(req: Request, res: Response) {
 
     return res.status(201).json({ record: row, autoNcr });
   } catch (err) {
-    return res.status(500).json({ error: 'Failed to create receiving log', message: String(err) });
+    console.error("[receivingLog/POST] Database Error:", err);
+    return res.status(500).json({ error: `Failed to create receiving log: ${String(err)}`, message: String(err) });
   }
 }
