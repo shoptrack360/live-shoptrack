@@ -245,20 +245,141 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
       await fs.writeFile(path.join(exportDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf-8');
 
       // ── Build .xlsx workbook (one sheet per table) — reuse fetched rows ─────
+      // Header style: dark navy fill, white bold text, thin border
+      const HDR_FILL: ExcelJS.FillPattern = {
+        type: 'pattern', pattern: 'solid',
+        fgColor: { argb: 'FF0D1520' },
+      };
+      const HDR_FONT: Partial<ExcelJS.Font> = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10, name: 'Calibri' };
+      const HDR_ALIGN: Partial<ExcelJS.Alignment> = { vertical: 'middle', horizontal: 'center', wrapText: false };
+      const THIN_BORDER: Partial<ExcelJS.Borders> = {
+        top:    { style: 'thin', color: { argb: 'FF0EA5E9' } },
+        left:   { style: 'thin', color: { argb: 'FF0EA5E9' } },
+        bottom: { style: 'thin', color: { argb: 'FF0EA5E9' } },
+        right:  { style: 'thin', color: { argb: 'FF0EA5E9' } },
+      };
+      const ROW_BORDER: Partial<ExcelJS.Borders> = {
+        top:    { style: 'hair', color: { argb: 'FFD0D0D0' } },
+        bottom: { style: 'hair', color: { argb: 'FFD0D0D0' } },
+      };
+      const EVEN_FILL: ExcelJS.FillPattern = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0F8FF' } };
+      const ODD_FILL:  ExcelJS.FillPattern = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+      const DATA_FONT: Partial<ExcelJS.Font> = { size: 10, name: 'Calibri' };
+
+      // Helper: convert camelCase / snake_case key to Title Case label
+      function toLabel(key: string): string {
+        return key
+          .replace(/_/g, ' ')
+          .replace(/([a-z])([A-Z])/g, '$1 $2')
+          .replace(/\b\w/g, c => c.toUpperCase());
+      }
+
+      // Helper: estimate column width from header + sample values
+      function estimateWidth(header: string, rows: Record<string, unknown>[], key: string): number {
+        let max = header.length;
+        const sample = rows.slice(0, 50);
+        for (const r of sample) {
+          const v = r[key];
+          const len = v == null ? 0 : String(v).length;
+          if (len > max) max = len;
+        }
+        return Math.min(Math.max(max + 2, 10), 50);
+      }
+
       const workbook = new ExcelJS.Workbook();
+      workbook.creator = 'ShopTrack 360';
+      workbook.lastModifiedBy = 'ShopTrack 360 Compliance Engine';
+      workbook.created = now;
+      workbook.modified = now;
+
       for (const tracker of trackers) {
         const rows = fetchedRows.get(tracker.label);
-        const ws = workbook.addWorksheet(tracker.label.slice(0, 31));
-        if (rows && rows.length > 0) {
-          // Build columns from first row keys
-          const keys = Object.keys(rows[0]);
-          ws.columns = keys.map(k => ({ header: k, key: k }));
-          for (const row of rows) ws.addRow(row);
-        } else if (!rows) {
-          // Table failed to fetch — add a placeholder row
-          ws.addRow({ error: 'Export failed for this table' });
+        const ws = workbook.addWorksheet(tracker.label.slice(0, 31), {
+          pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+          headerFooter: {
+            oddHeader: '&C&B ShopTrack 360 — ' + tracker.label + ' &R&D',
+            oddFooter: '&LConfidential — AS9100 Rev D / FAA Part 145&RPage &P of &N',
+          },
+        });
+
+        if (!rows || rows.length === 0) {
+          // Sheet title row for empty / failed tables
+          ws.mergeCells('A1:D1');
+          const titleCell = ws.getCell('A1');
+          titleCell.value = rows ? tracker.label + ' — No records for this period' : tracker.label + ' — Export failed';
+          titleCell.font = { bold: true, size: 11, color: { argb: rows ? 'FF555555' : 'FFCC0000' }, name: 'Calibri' };
+          titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+          ws.getRow(1).height = 22;
+          continue;
         }
-        // else rows is empty — sheet stays blank with no columns (intentional)
+
+        const keys = Object.keys(rows[0]);
+        const labels = keys.map(toLabel);
+
+        // Row 1: report title banner
+        ws.mergeCells(1, 1, 1, keys.length);
+        const bannerCell = ws.getCell(1, 1);
+        bannerCell.value = 'ShopTrack 360 — ' + tracker.label + '   |   Tenant: ' + tenant.name + '   |   Export Date: ' + dateLabel;
+        bannerCell.font = { bold: true, size: 11, color: { argb: 'FFFFFFFF' }, name: 'Calibri' };
+        bannerCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0D1520' } };
+        bannerCell.alignment = { horizontal: 'left', vertical: 'middle' };
+        ws.getRow(1).height = 24;
+
+        // Row 2: record count summary
+        ws.mergeCells(2, 1, 2, keys.length);
+        const summaryCell = ws.getCell(2, 1);
+        summaryCell.value = 'Total Records: ' + rows.length + '   |   Generated: ' + now.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+        summaryCell.font = { size: 9, italic: true, color: { argb: 'FF666666' }, name: 'Calibri' };
+        summaryCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8F4FD' } };
+        summaryCell.alignment = { horizontal: 'left', vertical: 'middle' };
+        ws.getRow(2).height = 18;
+
+        // Row 3: column headers
+        const headerRow = ws.getRow(3);
+        headerRow.height = 22;
+        keys.forEach((key, i) => {
+          const cell = headerRow.getCell(i + 1);
+          cell.value = labels[i];
+          cell.font = HDR_FONT;
+          cell.fill = HDR_FILL;
+          cell.alignment = HDR_ALIGN;
+          cell.border = THIN_BORDER;
+        });
+
+        // Freeze rows 1-3 so headers stay visible while scrolling
+        ws.views = [{ state: 'frozen', xSplit: 0, ySplit: 3, topLeftCell: 'A4', activeCell: 'A4' }];
+
+        // Set column widths
+        ws.columns = keys.map((key, i) => ({
+          key,
+          width: estimateWidth(labels[i], rows, key),
+        }));
+
+        // Data rows starting at row 4
+        rows.forEach((row, rowIdx) => {
+          const excelRow = ws.getRow(rowIdx + 4);
+          excelRow.height = 16;
+          const isEven = rowIdx % 2 === 0;
+          keys.forEach((key, colIdx) => {
+            const cell = excelRow.getCell(colIdx + 1);
+            const raw = row[key];
+            // Format dates nicely
+            if (raw instanceof Date) {
+              cell.value = raw.toISOString().replace('T', ' ').slice(0, 19);
+            } else if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(raw)) {
+              cell.value = raw.replace('T', ' ').slice(0, 19);
+            } else {
+              cell.value = raw == null ? '' : raw as ExcelJS.CellValue;
+            }
+            cell.font = DATA_FONT;
+            cell.fill = isEven ? EVEN_FILL : ODD_FILL;
+            cell.border = ROW_BORDER;
+            cell.alignment = { vertical: 'middle', wrapText: false };
+          });
+        });
+
+        // Auto-filter on header row
+        ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: keys.length } };
       }
       const xlsxBuffer = Buffer.from(await workbook.xlsx.writeBuffer());
       const xlsxFilename = `ShopTrack-Compliance-${tenant.name.replace(/\s+/g, '-')}-${dateLabel}.xlsx`;

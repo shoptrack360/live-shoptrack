@@ -5,6 +5,7 @@
  * Visible only when useTenantFeatures().aiEnabled === true.
  */
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router';
 import { X, Send, Bot, Loader2, RotateCcw } from 'lucide-react';
 
 interface Message {
@@ -23,6 +24,7 @@ export default function AiAssistantPanel({ open, onClose }: AiAssistantPanelProp
   const [streaming, setStreaming] = useState(false);
   const [error, setError]         = useState<string | null>(null);
 
+  const navigate   = useNavigate();
   const bottomRef  = useRef<HTMLDivElement>(null);
   const inputRef   = useRef<HTMLTextAreaElement>(null);
   const abortRef   = useRef<AbortController | null>(null);
@@ -84,8 +86,17 @@ export default function AiAssistantPanel({ open, onClose }: AiAssistantPanelProp
           if (payload === '[DONE]') break;
 
           try {
-            const parsed = JSON.parse(payload) as { text?: string; error?: string };
+            const parsed = JSON.parse(payload) as {
+              text?: string;
+              error?: string;
+              navigate?: { type: string; path: string; description?: string };
+            };
             if (parsed.error) throw new Error(parsed.error);
+            if (parsed.navigate?.path) {
+              // Close the panel and navigate to the requested page
+              onClose();
+              navigate(String(parsed.navigate.path));
+            }
             if (parsed.text) {
               setMessages((prev) => {
                 const updated = [...prev];
