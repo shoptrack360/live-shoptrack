@@ -40,6 +40,13 @@ export async function migrateReceiving(): Promise<void> {
       )
     `);
     console.log('✅ receiving_log table ready.');
+
+    try {
+      await conn.execute('ALTER TABLE receiving_log MODIFY COLUMN result VARCHAR(16) NOT NULL, MODIFY COLUMN part_number VARCHAR(64) NULL');
+      console.log('✅ receiving_log columns result (VARCHAR(16)) and part_number (NULL) successfully altered!');
+    } catch (alterErr) {
+      console.log('ℹ️ receiving_log alter skipped or already applied:', String(alterErr));
+    }
   } catch (err) {
     console.warn('[migrate] migrateReceiving skipped (non-fatal):', String(err));
   } finally {
