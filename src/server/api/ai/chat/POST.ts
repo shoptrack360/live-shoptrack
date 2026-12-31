@@ -239,7 +239,7 @@ export default async function handler(req: Request, res: Response): Promise<void
 
     const vertex = getVertex();
     const model  = vertex.preview.getGenerativeModel({
-      model,
+      model: MODEL,
       tools,
       generationConfig: { maxOutputTokens: 1024, temperature: 0.3 },
       systemInstruction: {
