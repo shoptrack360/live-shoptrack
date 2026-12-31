@@ -137,9 +137,13 @@ function RncrPanel({ row, inspectorName, onDone, onSkip, isReadOnly = false }: R
     setError('');
     setLoading(true);
     try {
+      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
       const res = await fetch('/api/receiving/rncr', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Portal-Token': token
+        },
         body: JSON.stringify({ receivingLogId: row.id, ncDescription, ncType, severity, initiatedBy: inspectorName }),
       });
       const data = await res.json();
@@ -283,9 +287,13 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
     }
     setLoading(true);
     try {
+      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
       const res = await fetch('/api/receiving/log', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Portal-Token': token
+        },
         body: JSON.stringify({ inspectorName, inspectorStamp, sessionRole, poNumber, kitNumber: kitNumber || undefined, partNumber: partNumber || undefined, partDescription: partDescription || undefined, quantity: Number(quantity) || 1, lotNumber: lotNumber || undefined, serialNumber: serialNumber || undefined, conditionNotes: conditionNotes || undefined, result }),
       });
       const data = await res.json();
