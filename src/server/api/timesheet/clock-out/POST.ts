@@ -195,7 +195,10 @@ export default async function handler(req: Request, res: Response) {
       }
     }
 
-    return res.json({ ...updated, autoClosedCount });
+    if (!updated) {
+  return res.status(500).json({ error: 'Clock-out failed', message: 'Record not found after update' });
+}
+return res.json({ ...updated, autoClosedCount });
   } catch (error) {
     return res.status(500).json({ error: 'Clock-out failed', message: String(error) });
   }
