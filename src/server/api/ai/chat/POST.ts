@@ -11,7 +11,7 @@ import { taskTimesheets, ncrWorkflow, workOrders } from '../../../db/schema.js';
 import { sql } from 'drizzle-orm';
 
 const PROJECT_ID = 'live-shoptrack-bq';
-const LOCATION   = 'global';
+const LOCATION   = 'us-central1';
 const MODEL      = 'gemini-1.5-flash-002';
 
 // Lazy-init so the module loads even when ADC is unavailable (e.g. local dev)

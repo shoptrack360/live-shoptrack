@@ -1,31 +1,35 @@
 steps:
-  - name: 'node:22'
-    entrypoint: 'bash'
-    args:
-      - '-c'
-      - 'npm install && npm run build'
+  # 1. Build the Docker image once in Cloud Build
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'build',
+      '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/live-shoptrack:latest',
+      '.'
+    ]
 
+  # 2. Push the single image to the repository
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/live-shoptrack:latest']
+
+  # 3. Deploy that single pre-built image to shoptrack360 in us-west1
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: 'gcloud'
-    args:
-      - 'run'
-      - 'deploy'
-      - 'shoptrack360'
-      - '--source=.'
-      - '--region=us-west1'
-      - '--clear-base-image'
-      - '--quiet'
+    args: [
+      'run', 'deploy', 'shoptrack360',
+      '--image=us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/live-shoptrack:latest',
+      '--region=us-west1',
+      '--quiet'
+    ]
 
+  # 4. Deploy the exact same pre-built image to live-shoptrack in us-central1
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: 'gcloud'
-    args:
-      - 'run'
-      - 'deploy'
-      - 'live-shoptrack'
-      - '--source=.'
-      - '--region=us-central1'
-      - '--clear-base-image'
-      - '--quiet'
+    args: [
+      'run', 'deploy', 'live-shoptrack',
+      '--image=us-central1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/live-shoptrack:latest',
+      '--region=us-central1',
+      '--quiet'
+    ]
 
 options:
   logging: CLOUD_LOGGING_ONLY
