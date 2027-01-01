@@ -37,7 +37,7 @@ export default async function handler(_req: Request, res: Response) {
       .from(ncrWorkflow)
       .where(
         sql`${ncrWorkflow.tenantId} = ${tenant.id}
-          AND UPPER(${ncrWorkflow.ncrStatus}) = 'OPEN'`
+          AND UPPER(${ncrWorkflow.ncrStatus}) != 'CLOSED'`
       );
 
     const [openRecNcrRow] = await db
