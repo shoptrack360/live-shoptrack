@@ -12,7 +12,7 @@ import { sql } from 'drizzle-orm';
 
 const PROJECT_ID = 'live-shoptrack-bq';
 const LOCATION   = 'global';
-const MODEL      = 'gemini-3-flash-preview';
+const MODEL      = 'gemini-1.5-flash-002';
 
 // Lazy-init so the module loads even when ADC is unavailable (e.g. local dev)
 let vertexAi: VertexAI | null = null;
@@ -70,12 +70,7 @@ const toolDeclarations: FunctionDeclaration[] = [
   },
   {
     name: 'query_kpis',
-    description: 'Get live KPI summary metrics: open NCR count, closed NCR count, active timesheet count, rework hours, total actual hours.',
-    parameters: {
-      type: 'OBJECT' as const,
-      properties: {},
-      required: [],
-    },
+    description: 'Get live KPI summary metrics: open NCR count, closed NCR count, active timesheet count, rework hours, total actual hours.'
   },
   {
     name: 'navigate_to_page',
@@ -326,6 +321,7 @@ export default async function handler(req: Request, res: Response): Promise<void
     res.write('data: [DONE]\n\n');
     res.end();
   } catch (err) {
+    console.error("[ai/chat] unhandled error:", err);
     const msg = String(err);
     if (res.headersSent) {
       res.write('data: ' + JSON.stringify({ error: msg }) + '\n\n');
