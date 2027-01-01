@@ -38,7 +38,7 @@ const toolDeclarations: FunctionDeclaration[] = [
         endDate:   { type: 'STRING' as const, description: 'End date filter in YYYY-MM-DD format' },
         limit:     { type: 'NUMBER' as const, description: 'Max rows to return (default 20, max 50)' },
       },
-      required: [],
+      required: ,
     },
   },
   {
@@ -52,7 +52,7 @@ const toolDeclarations: FunctionDeclaration[] = [
         workOrder:  { type: 'STRING' as const, description: 'Filter by work order number (partial match)' },
         limit:      { type: 'NUMBER' as const, description: 'Max rows to return (default 20, max 50)' },
       },
-      required: [],
+      required: ,
     },
   },
   {
@@ -65,7 +65,7 @@ const toolDeclarations: FunctionDeclaration[] = [
         status:     { type: 'STRING' as const, description: 'Filter by status: RELEASED, CLOSED, DRAFT' },
         limit:      { type: 'NUMBER' as const, description: 'Max rows to return (default 20, max 50)' },
       },
-      required: [],
+      required: ,
     },
   },
   {
