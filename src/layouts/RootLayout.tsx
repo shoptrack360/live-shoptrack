@@ -11,7 +11,7 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   const isAiDomain = typeof window !== "undefined" && window.location.hostname.endsWith("shoptrack360.ai");
-  const faviconHref = isAiDomain ? "/favicon-ai.png" : "/airo-assets/images/logo/favicon";
+  const faviconHref = isAiDomain ? "/New-favican-ai.png" : "/airo-assets/images/logo/favicon";
   return (
     <Website>
       <Helmet>
