@@ -629,4 +629,97 @@ export const TABLE_DEFS: TableDef[] = [
       },
     }),
   },
+  // ncr_workflow (New Shop NCRs)
+  {
+    bqTableId: "ncr_workflow",
+    schema: { fields: [
+      { name: "id",                   type: "INTEGER" },
+      { name: "ncr_number",           type: "STRING" },
+      { name: "ncr_origin",           type: "STRING", mode: "NULLABLE" },
+      { name: "aircraft_sn",          type: "STRING" },
+      { name: "task_number",          type: "STRING", mode: "NULLABLE" },
+      { name: "work_order",           type: "STRING", mode: "NULLABLE" },
+      { name: "nc_description",       type: "STRING", mode: "NULLABLE" },
+      { name: "nc_type",              type: "STRING", mode: "NULLABLE" },
+      { name: "severity",             type: "STRING", mode: "NULLABLE" },
+      { name: "current_step",         type: "INTEGER" },
+      { name: "ncr_status",           type: "STRING" },
+      { name: "initiated_by",         type: "STRING" },
+      { name: "created_at",           type: "TIMESTAMP", mode: "NULLABLE" },
+    ]},
+    mysqlQuery: "SELECT * FROM ncr_workflow WHERE created_at > ? AND tenant_id = 1 ORDER BY created_at ASC LIMIT 500",
+    toRow: (r) => ({
+      insertId: `ncrw-${r.id}`,
+      json: {
+        id: num(r.id), ncr_number: str(r.ncr_number), ncr_origin: str(r.ncr_origin),
+        aircraft_sn: str(r.aircraft_sn), task_number: str(r.task_number), work_order: str(r.work_order),
+        nc_description: str(r.nc_description), nc_type: str(r.nc_type), severity: str(r.severity),
+        current_step: num(r.current_step), ncr_status: str(r.ncr_status), initiated_by: str(r.initiated_by),
+        created_at: ts(r.created_at),
+      },
+    }),
+  },
+
+  // rec_ncr_forms (New Receiving NCRs)
+  {
+    bqTableId: "rec_ncr_forms",
+    schema: { fields: [
+      { name: "id",                   type: "INTEGER" },
+      { name: "rec_ncr_number",       type: "STRING" },
+      { name: "po_number",            type: "STRING" },
+      { name: "rec_path",             type: "STRING" },
+      { name: "kit_number",           type: "STRING", mode: "NULLABLE" },
+      { name: "part_number",          type: "STRING", mode: "NULLABLE" },
+      { name: "part_description",     type: "STRING", mode: "NULLABLE" },
+      { name: "quantity",             type: "INTEGER" },
+      { name: "initiated_by",         type: "STRING" },
+      { name: "nc_type",              type: "STRING", mode: "NULLABLE" },
+      { name: "severity",             type: "STRING", mode: "NULLABLE" },
+      { name: "nc_description",       type: "STRING", mode: "NULLABLE" },
+      { name: "current_step",         type: "INTEGER" },
+      { name: "ncr_status",           type: "STRING" },
+      { name: "created_at",           type: "TIMESTAMP", mode: "NULLABLE" },
+    ]},
+    mysqlQuery: "SELECT * FROM rec_ncr_forms WHERE created_at > ? AND tenant_id = 1 ORDER BY created_at ASC LIMIT 500",
+    toRow: (r) => ({
+      insertId: `rncrf-${r.id}`,
+      json: {
+        id: num(r.id), rec_ncr_number: str(r.rec_ncr_number), po_number: str(r.po_number), rec_path: str(r.rec_path),
+        kit_number: str(r.kit_number), part_number: str(r.part_number), part_description: str(r.part_description),
+        quantity: num(r.quantity), initiated_by: str(r.initiated_by), nc_type: str(r.nc_type), severity: str(r.severity),
+        nc_description: str(r.nc_description), current_step: num(r.current_step), ncr_status: str(r.ncr_status),
+        created_at: ts(r.created_at),
+      },
+    }),
+  },
+
+  // receiving_log (Live Receiving Inspections)
+  {
+    bqTableId: "receiving_log",
+    schema: { fields: [
+      { name: "id",              type: "INTEGER" },
+      { name: "log_id",          type: "STRING" },
+      { name: "ri_number",       type: "STRING", mode: "NULLABLE" },
+      { name: "inspector_name",  type: "STRING" },
+      { name: "inspector_stamp", type: "STRING" },
+      { name: "po_number",       type: "STRING" },
+      { name: "kit_number",      type: "STRING", mode: "NULLABLE" },
+      { name: "part_number",     type: "STRING", mode: "NULLABLE" },
+      { name: "part_description",type: "STRING", mode: "NULLABLE" },
+      { name: "quantity",        type: "INTEGER" },
+      { name: "result",          type: "STRING" },
+      { name: "rncr_number",     type: "STRING", mode: "NULLABLE" },
+      { name: "created_at",      type: "TIMESTAMP", mode: "NULLABLE" },
+    ]},
+    mysqlQuery: "SELECT * FROM receiving_log WHERE created_at > ? AND tenant_id = 1 ORDER BY created_at ASC LIMIT 500",
+    toRow: (r) => ({ 
+      insertId: `recl-${r.id}`,
+      json: {
+        id: num(r.id), log_id: str(r.log_id), ri_number: str(r.ri_number), inspector_name: str(r.inspector_name),
+        inspector_stamp: str(r.inspector_stamp), po_number: str(r.po_number), kit_number: str(r.kit_number),
+        part_number: str(r.part_number), part_description: str(r.part_description), quantity: num(r.quantity),
+        result: str(r.result), rncr_number: str(r.rncr_number), created_at: ts(r.created_at),
+      },
+    }),
+  },
 ];
