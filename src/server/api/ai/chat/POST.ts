@@ -11,8 +11,8 @@ import { taskTimesheets, ncrWorkflow, workOrders } from '../../../db/schema.js';
 import { sql } from 'drizzle-orm';
 
 const PROJECT_ID = 'live-shoptrack-bq';
-const LOCATION   = 'us-central1';
-const MODEL      = 'gemini-1.5-flash-002';
+const LOCATION   = 'global';
+const MODEL      = 'gemini-3-flash-preview';
 
 // Lazy-init so the module loads even when ADC is unavailable (e.g. local dev)
 let vertexAi: VertexAI | null = null;
