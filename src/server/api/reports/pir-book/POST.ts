@@ -222,9 +222,9 @@ export default async function handler(req: Request, res: Response) {
     let receivingInspections: Array<Record<string, unknown>> = [];
     if (recNcrPoNumbers.length > 0) {
       const recInspRows = await db.execute(sql`
-        SELECT id, po_number, kit_number, part_number, part_description, quantity,
-               vendor, received_by, received_at, inspection_result, inspector_name,
-               inspector_stamp, notes, created_at
+        SELECT id, po_number, kit_number, NULL AS part_number, NULL AS part_description, quantity,
+               NULL AS vendor, name AS received_by, date_time AS received_at, status AS inspection_result, name AS inspector_name,
+               stamp_number AS inspector_stamp, NULL AS notes, created_at
         FROM receiving_inspection
         WHERE tenant_id = ${tenantId}
           AND po_number IN (${sql.raw(recNcrPoNumbers.map(p => `'${p.replace(/'/g, "''")}`).join(','))})
