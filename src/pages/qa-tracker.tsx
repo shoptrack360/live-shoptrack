@@ -197,8 +197,7 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
     const blob = new Blob([bytes], { type: mime });
     const token = sessionStorage.getItem("lst_portal_token") ?? localStorage.getItem("lst_portal_token") ?? "";
     const res = await fetch('/api/qa/inspect/photo', {
-      method: 'POST
-',
+      method: 'POST',
       headers: { 'Content-Type': mime, "X-Portal-Token": token },
       body: blob,
     });
