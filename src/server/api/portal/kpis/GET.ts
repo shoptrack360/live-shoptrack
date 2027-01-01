@@ -13,7 +13,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets, ncrWorkflow, qaTaskApprovals, receivingInspection, taskPlanning, recNcrForms } from '../../../db/schema.js';
+import { taskTimesheets, ncrWorkflow, qaTaskApprovals, receivingInspection, taskPlanning } from '../../../db/schema.js';
 import { sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -38,14 +38,6 @@ export default async function handler(_req: Request, res: Response) {
       .where(
         sql`${ncrWorkflow.tenantId} = ${tenant.id}
           AND UPPER(${ncrWorkflow.ncrStatus}) != 'CLOSED'`
-      );
-
-    const [openRecNcrRow] = await db
-      .select({ count: sql<number>`COUNT(*)` })
-      .from(recNcrForms)
-      .where(
-        sql`${recNcrForms.tenantId} = ${tenant.id}
-          AND UPPER(${recNcrForms.ncrStatus}) = 'OPEN'`
       );
 
     // 3. Productivity — actual hours (COMPLETE timesheets) vs planned hours (task_planning)
@@ -112,7 +104,7 @@ export default async function handler(_req: Request, res: Response) {
 
     res.json({
       reworkHours:          parseFloat(String(reworkRow.total ?? 0)).toFixed(1),
-      openNcrs:             Number(openNcrRow.count ?? 0) + Number(openRecNcrRow.count ?? 0),
+      openNcrs:             Number(openNcrRow.count ?? 0),
       productivityPct,
       productivityActual:   parseFloat(actualHours.toFixed(1)),
       productivityPlanned:  parseFloat(plannedHours.toFixed(1)),
