@@ -112,7 +112,7 @@ export default async function handler(req: Request, res: Response) {
       if (!ncrMap[sn]) ncrMap[sn] = { ncrCount: 0, closedNcrs: 0, qaInspector: 0, mfgEng: 0, mrbEng: 0, mfgEngPlan: 0, correctionBy: 0, qaApproval: 0 };
       const status = (r.ncrStatus ?? '').toUpperCase();
       // eslint-disable-next-line security/detect-object-injection
-      if (status !== 'CLOSED') { ncrMap[sn].ncrCount += 1; }
+      ncrMap[sn].ncrCount += 1;
       if (status === 'CLOSED') {
         // Closed NCRs: count toward closedNcrs only — not toward any pending step
         // eslint-disable-next-line security/detect-object-injection
