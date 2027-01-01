@@ -48,6 +48,8 @@ export default async function handler(req: Request, res: Response) {
         currentStep:   recNcrForms.currentStep,
         supersedes:    recNcrForms.supersedes,
         supersededBy:  recNcrForms.supersededBy,
+        step6SignedBy: recNcrForms.step6SignedBy,
+        step6SignedAt: recNcrForms.step6SignedAt,
         createdAt:     recNcrForms.createdAt,
       })
       .from(recNcrForms)
@@ -87,6 +89,9 @@ export default async function handler(req: Request, res: Response) {
                          : STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`,
       supersedes:      r.supersedes ?? null,
       supersededBy:    r.supersededBy ?? null,
+      discrepancy:     r.ncDescription ?? null,
+      qaClosingSign:   r.step6SignedBy ?? null,
+      dateClosed:      r.step6SignedAt ?? null,
       createdAt:       r.createdAt,
     })));
   } catch (error) {

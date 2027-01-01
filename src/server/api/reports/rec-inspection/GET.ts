@@ -33,7 +33,17 @@ export default async function handler(req: Request, res: Response) {
       .orderBy(desc(receivingLog.createdAt))
       .limit(1000);
 
-    res.json(rows);
+    res.json(rows.map(r => ({
+      id: r.id,
+      logId: r.logId,
+      name: r.inspectorName,
+      stampNumber: r.inspectorStamp,
+      poNumber: r.poNumber,
+      kitNumber: r.kitNumber,
+      recNcrNumber: r.rncrNumber,
+      status: r.result === "APPROVED" ? "Approved - move to Stockroom" : r.result === "REJECTED" ? "Rejected - need NCR" : "Rejected - move to Quarantine",
+      dateTime: r.createdAt
+    })));
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch receiving inspection log', message: String(err) });
   }
