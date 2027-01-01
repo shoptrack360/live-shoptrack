@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { ncrWorkflow, aircraft, recNcrForms } from '../../../db/schema.js';
+import { ncrWorkflow, aircraft } from '../../../db/schema.js';
 import { desc, and, eq, sql, SQL } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { getPeriodRange } from '../../../lib/periodRange.js';
@@ -101,16 +101,8 @@ export default async function handler(req: Request, res: Response) {
       .limit(1000);
 
     // ── KPIs ──────────────────────────────────────────────────────────────────
-    const [openRecNcrRow] = await db
-      .select({ count: sql<number>`COUNT(*)` })
-      .from(recNcrForms)
-      .where(
-        sql`${recNcrForms.tenantId} = ${tenant.id}
-          AND UPPER(${recNcrForms.ncrStatus}) = 'OPEN'`
-      );
-
     const total    = rows.length;
-    const open     = rows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED').length + Number(openRecNcrRow.count ?? 0);
+    const open     = rows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED').length;
     const closed   = total - open;
     const critical = rows.filter((r) => r.severity === 'Critical').length;
 
