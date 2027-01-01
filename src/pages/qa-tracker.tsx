@@ -195,9 +195,11 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     const blob = new Blob([bytes], { type: mime });
+    const token = sessionStorage.getItem("lst_portal_token") ?? localStorage.getItem("lst_portal_token") ?? "";
     const res = await fetch('/api/qa/inspect/photo', {
-      method: 'POST',
-      headers: { 'Content-Type': mime },
+      method: 'POST
+',
+      headers: { 'Content-Type': mime, "X-Portal-Token": token },
       body: blob,
     });
     if (!res.ok) throw new Error('Photo upload failed');
@@ -747,7 +749,8 @@ function SearchPanel({ onResults }: SearchPanelProps) {
         if (kitNumber) params.set('kitNumber', kitNumber);
         if (partNumber) params.set('partNumber', partNumber);
       }
-      const res = await fetch(`/api/qa/search?${params}`);
+      const token = sessionStorage.getItem("lst_portal_token") ?? localStorage.getItem("lst_portal_token") ?? "";
+      const res = await fetch(`/api/qa/search?${params}`, { headers: { "X-Portal-Token": token } });
       if (!res.ok) { const d = await res.json(); throw new Error(d.error || 'Search failed'); }
       const data: QueueItem[] = await res.json();
       onResults(data);
@@ -1196,9 +1199,10 @@ function WoReviewPanel({ items, loading, inspectorName, sessionRole, isReadOnly,
         fields.qaFinalResult = sec6Result[woId] ?? 'APPROVED';
         fields.qaFinalNotes = sec6Notes[woId] ?? '';
       }
+      const token = sessionStorage.getItem("lst_portal_token") ?? localStorage.getItem("lst_portal_token") ?? "";
       const res = await fetch(`/api/wo-template/${woId}/sign`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', "X-Portal-Token": token },
         body: JSON.stringify({ step, signedBy: inspectorName, stampNumber: stamp, role: sessionRole, fields }),
       });
       if (!res.ok) {
@@ -1470,7 +1474,8 @@ export default function QaTrackerPage() {
   const loadQueue = useCallback(async () => {
     setQueueLoading(true);
     try {
-      const res = await fetch('/api/qa/queue');
+      const token = sessionStorage.getItem("lst_portal_token") ?? localStorage.getItem("lst_portal_token") ?? "";
+      const res = await fetch('/api/qa/queue', { headers: { "X-Portal-Token": token } });
       if (res.ok) setQueue(await res.json());
     } finally {
       setQueueLoading(false);
@@ -1480,7 +1485,8 @@ export default function QaTrackerPage() {
   const loadWoQueue = useCallback(async () => {
     setWoQueueLoading(true);
     try {
-      const res = await fetch('/api/qa-tracker/wo-queue');
+      const token = sessionStorage.getItem("lst_portal_token") ?? localStorage.getItem("lst_portal_token") ?? "";
+      const res = await fetch('/api/qa-tracker/wo-queue', { headers: { "X-Portal-Token": token } });
       if (res.ok) setWoQueue(await res.json() as WoReviewItem[]);
     } finally {
       setWoQueueLoading(false);
