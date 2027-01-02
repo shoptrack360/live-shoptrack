@@ -102,6 +102,8 @@ export default async function handler(req: Request, res: Response) {
       .orderBy(desc(ncrWorkflow.createdAt))
       .limit(1000);
 
+    console.log("[DEBUG ncr-dashboard/GET] Row Statuses:", rows.map(r => ({ id: r.id, num: r.ncrNumber, status: r.ncrStatus, step: r.currentStep })));
+
     // ── KPIs ──────────────────────────────────────────────────────────────────
     const total    = rows.length;
     const open     = rows.filter((r) => (r.ncrStatus ?? '').toUpperCase().trim() !== 'CLOSED').length;

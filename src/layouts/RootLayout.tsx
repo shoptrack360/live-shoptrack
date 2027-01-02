@@ -12,10 +12,11 @@ interface RootLayoutProps {
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
-  const location = useLocation();
-  const isLoginPage = location.pathname === "/";
+
   const isAiDomain = typeof window !== "undefined" && window.location.hostname.endsWith("shoptrack360.ai");
   const faviconHref = isAiDomain ? "/favicon-ai.png" : "/airo-assets/images/logo/favicon";
+
+  const hasToken = typeof window !== "undefined" && !!(sessionStorage.getItem("lst_portal_token") || localStorage.getItem("lst_portal_token"));
 
   const [isAiOpen, setIsAiOpen] = useState(() => {
     if (typeof window !== "undefined") {
@@ -46,7 +47,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <div className="relative min-h-screen">
         {children}
 
-        {!isLoginPage && (
+        {hasToken && (
           <>
             {/* Global Floating AI Toggle Button (Desktop & Mobile) */}
             <button
