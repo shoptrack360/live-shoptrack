@@ -47,7 +47,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
         {/* Global Floating AI Toggle Button (Desktop & Mobile) */}
         <button
           onClick={toggleAi}
-          className="fixed bottom-5 right-5 z-50 flex items-center justify-center p-3.5 bg-sky-500 text-white rounded-full shadow-2xl hover:bg-sky-600 active:scale-95 transition-all duration-200"
+          className={`fixed z-50 flex items-center justify-center p-3.5 bg-sky-500 text-white rounded-full shadow-2xl hover:bg-sky-600 active:scale-95 transition-all duration-200 ${
+            isAiOpen ? "top-5 right-5" : "bottom-5 right-5"
+          }`}
           title="Toggle AI Assistant"
         >
           {isAiOpen ? <X size={22} /> : <Sparkles size={22} />}
