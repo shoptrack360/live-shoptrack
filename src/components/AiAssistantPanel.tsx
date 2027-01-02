@@ -158,7 +158,7 @@ export default function AiAssistantPanel({ open, onClose }: AiAssistantPanelProp
 
       {/* Panel */}
       <aside
-        aria-label="AI Assistant"
+        aria-label="Track"
         className="fixed top-0 right-0 h-full z-50 flex flex-col transition-transform duration-300 ease-in-out"
         style={{
           width:      'min(420px, 100vw)',
@@ -178,7 +178,7 @@ export default function AiAssistantPanel({ open, onClose }: AiAssistantPanelProp
               className="text-xs font-mono font-semibold tracking-widest uppercase"
               style={{ color: 'hsl(var(--foreground))' }}
             >
-              AI Assistant
+              Track
             </span>
             <span
               className="text-[9px] font-mono px-1.5 py-0.5 rounded"
