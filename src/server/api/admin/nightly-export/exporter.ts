@@ -30,6 +30,7 @@ import {
   ncrWorkflow,
   recNcrForms,
   receivingInspection,
+  receivingLog,
   toolingCertifications,
   employeeTraining,
   taskPlanning,
@@ -117,6 +118,11 @@ function makeTrackers(tenantId: number): TrackerTable[] {
       label: 'Receiving Inspection',
       filename: 'receiving-inspection.csv',
       fetch: (tid) => db.select().from(receivingInspection).where(eq(receivingInspection.tenantId, tid)).orderBy(desc(receivingInspection.id)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'Receiving Log',
+      filename: 'receiving-log.csv',
+      fetch: (tid) => db.select().from(receivingLog).where(eq(receivingLog.tenantId, tid)).orderBy(desc(receivingLog.id)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'Tooling Certifications',
@@ -446,7 +452,7 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
             `Tables included:`,
             tableList,
             ``,
-            `All 13 tracker tables are attached as a single Excel workbook (.xlsx).`,
+            `All 14 tracker tables are attached as a single Excel workbook (.xlsx).`,
             `Each table appears on its own sheet. A 90-day rolling CSV archive is`,
             `also stored on-platform.`,
             ``,
@@ -471,7 +477,7 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
                 ${tableResults.map(t => `<li><strong>${t.label}</strong> — ${t.rowCount >= 0 ? t.rowCount + ' records' : '<span style="color:red;">export failed</span>'}</li>`).join('')}
               </ul>
               <p style="font-size:13px;color:#444;margin-top:16px;">
-                All 13 tables are attached as a single Excel workbook — one sheet per table.
+                All 14 tables are attached as a single Excel workbook — one sheet per table.
               </p>
               <p style="font-size:12px;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:12px;">
                 This export satisfies AS9100 Rev D Clause 7.5 documented information protection requirements
