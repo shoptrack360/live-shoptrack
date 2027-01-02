@@ -1,9 +1,11 @@
-import { Helmet } from '@dr.pogodin/react-helmet';
-import { type ReactElement } from 'react';
-import { ScrollRestoration } from 'react-router';
+import { Helmet } from "@dr.pogodin/react-helmet";
+import { type ReactElement, useState } from "react";
+import { ScrollRestoration } from "react-router";
 
-import HomepageSameAsJsonLd from '@/components/HomepageSameAsJsonLd';
-import Website from '@/layouts/Website';
+import HomepageSameAsJsonLd from "@/components/HomepageSameAsJsonLd";
+import Website from "@/layouts/Website";
+import AiAssistantPanel from "@/components/AiAssistantPanel";
+import { Sparkles, X } from "lucide-react";
 
 interface RootLayoutProps {
   children: ReactElement;
@@ -11,7 +13,23 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   const isAiDomain = typeof window !== "undefined" && window.location.hostname.endsWith("shoptrack360.ai");
-  const faviconHref = isAiDomain ? "/New-favican-ai.png" : "/airo-assets/images/logo/favicon";
+  const faviconHref = isAiDomain ? "/favicon-ai.png" : "/airo-assets/images/logo/favicon";
+
+  const [isAiOpen, setIsAiOpen] = useState(() => {
+    if (typeof window !== "undefined") {
+      return sessionStorage.getItem("lst_ai_chat_open") === "true";
+    }
+    return false;
+  });
+
+  const toggleAi = () => {
+    setIsAiOpen((prev) => {
+      const next = !prev;
+      sessionStorage.setItem("lst_ai_chat_open", String(next));
+      return next;
+    });
+  };
+
   return (
     <Website>
       <Helmet>
@@ -23,7 +41,40 @@ export default function RootLayout({ children }: RootLayoutProps) {
       </Helmet>
       <HomepageSameAsJsonLd />
       <ScrollRestoration />
-      {children}
+      <div className="relative min-h-screen">
+        {children}
+
+        {/* Global Floating AI Toggle Button (Desktop & Mobile) */}
+        <button
+          onClick={toggleAi}
+          className="fixed bottom-5 right-5 z-50 flex items-center justify-center p-3.5 bg-sky-500 text-white rounded-full shadow-2xl hover:bg-sky-600 active:scale-95 transition-all duration-200"
+          title="Toggle AI Assistant"
+        >
+          {isAiOpen ? <X size={22} /> : <Sparkles size={22} />}
+        </button>
+
+        {/* Global Responsive AI Assistant Panel */}
+        <div
+          className={`fixed top-0 right-0 z-40 h-full w-full sm:w-[420px] bg-background border-l border-border shadow-2xl transition-transform duration-300 ease-in-out ${
+            isAiOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          {isAiOpen && (
+            <div className="h-full flex flex-col relative pt-14 sm:pt-0">
+              {/* Mobile-only Close button at the top-right */}
+              <div className="sm:hidden absolute top-2 right-2 z-50">
+                <button
+                  onClick={toggleAi}
+                  className="p-2 text-muted-foreground hover:text-foreground rounded-lg bg-secondary"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              <AiAssistantPanel />
+            </div>
+          )}
+        </div>
+      </div>
     </Website>
   );
 }
