@@ -4,6 +4,7 @@ import {
   qaTaskApprovals,
   ncrWorkflow,
   recNcrForms,
+  receivingInspection,
   aircraft,
 } from '../../../db/schema.js';
 import { and, eq, gte, lt, sql, SQL } from 'drizzle-orm';
@@ -52,10 +53,15 @@ export interface PlanningReportResult {
   taskCount: number;
   ncrCount: number;
   rncrCount: number;
+  recInspCount: number;
+  recInspCount: number;
+  recInspCount: number;
   dateLabel: string;
   taskRows: Record<string, unknown>[];
   shopNcrRows: Record<string, unknown>[];
   recNcrRows: Record<string, unknown>[];
+  recInspRows: Record<string, unknown>[];
+  recInspRows: Record<string, unknown>[];
 }
 
 /**
@@ -224,7 +230,45 @@ export async function buildPlanningCSV(
     'Status':               'CLOSED',
   }));
 
-  const allRows  = [...taskCsvRows, ...shopNcrCsvRows, ...recNcrCsvRows];
+  // ── 4. Receiving Inspections ─────────────────────────────────────────────
+  const recInspDbRows = await db
+    .select({
+      createdAt:       receivingInspection.createdAt,
+      poNumber:        receivingInspection.poNumber,
+      kitNumber:       receivingInspection.kitNumber,
+      quantity:        receivingInspection.quantity,
+      name:            receivingInspection.name,
+      stampNumber:     receivingInspection.stampNumber,
+      status:          receivingInspection.status,
+    })
+    .from(receivingInspection)
+    .where(and(
+      eq(receivingInspection.tenantId, tenantId),
+      gte(receivingInspection.createdAt, windowStart) as SQL,
+      lt(receivingInspection.createdAt, windowEnd) as SQL,
+    ))
+    .orderBy(receivingInspection.id);
+
+  const recInspCsvRows = recInspDbRows.map(r => ({
+    'Report Date':          dateLabel,
+    'Approval Date/Time':   fmtPhxDateTime(r.createdAt),
+    'Product Line':         '',
+    'Model':                '',
+    'S/N':                  '',
+    'Task #':               '',
+    'WO #':                 '',
+    'NCR #':                '',
+    'RNCR #':               '',
+    'Tech Stamp #':         '',
+    'Task Completion Date': fmtPhxDate(r.createdAt),
+    'QA Stamp #':           r.stampNumber ?? '',
+    'QA Inspector':         r.name ?? '',
+    'QA Approval Date':     fmtPhxDate(r.createdAt),
+    'Record Type':          'Receiving Inspection',
+    'Status':               r.status ?? 'APPROVED',
+  }));
+
+  const allRows  = [...taskCsvRows, ...shopNcrCsvRows, ...recNcrCsvRows, ...recInspCsvRows];
   const csv      = toCSV(allRows);
   const filename = 'ShopTrack-QA-Approval-Record-' + dateLabel + '.csv';
 
@@ -234,10 +278,12 @@ export async function buildPlanningCSV(
     taskCount:  taskCsvRows.length,
     ncrCount:   shopNcrCsvRows.length,
     rncrCount:  recNcrCsvRows.length,
+    recInspCount: recInspCsvRows.length,
     dateLabel,
     taskRows:     taskCsvRows,
     shopNcrRows:  shopNcrCsvRows,
     recNcrRows:   recNcrCsvRows,
+    recInspRows:  recInspCsvRows,
   };
 }
 
@@ -251,7 +297,7 @@ export function buildEmailBody(opts: {
   total: number;
   htmlFilename: string;
 }): string {
-  const { dateLabel, tenantName, taskCount, ncrCount, rncrCount, total, htmlFilename } = opts;
+  const { dateLabel, tenantName, taskCount, ncrCount, rncrCount, recInspCount, total, htmlFilename } = opts;
   // Company name — swap 'ShopTrack 360' for the client name when ready
   const COMPANY = 'ShopTrack 360';
   const genTime = new Date().toLocaleString('en-US', { timeZone: 'America/Phoenix', hour12: true });
@@ -493,6 +539,9 @@ export function buildHtmlReport(opts: {
   <!-- Section 3 -->
   ${section('Section 3 — Receiving NCRs Closed', rncrCount, recNcrRows, '#7c3aed')}
 
+  <!-- Section 4 -->
+  ${section('Section 4 — Receiving Inspections', recInspCount, recInspRows, '#f43f5e')}
+
   <!-- Footer -->
   <table width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid #0c1a2e;margin-top:8px">
     <tr>
@@ -522,13 +571,13 @@ export default async function handler(req: Request, res: Response) {
 
     console.log(
       '[planning-report] Manual trigger | tasks: ' + taskCount +
-      ' | NCRs: ' + ncrCount + ' | RNCRs: ' + rncrCount +
+      ' | NCRs: ' + ncrCount + ' | RNCRs: ' + rncrCount + ' | Inspections: ' + recInspCount +
       (overrideTo ? ' | email override: ' + overrideTo : ''),
     );
 
     if (overrideTo) {
       const subject = 'ShopTrack QA Approval Record \u2014 ' + dateLabel + ' [' + tenant.name + ']';
-      const total = taskCount + ncrCount + rncrCount;
+      const total = taskCount + ncrCount + rncrCount + recInspCount;
 
       // ── Branded summary email body ────────────────────────────────────────
       const emailHtml = buildEmailBody({ dateLabel, tenantName: tenant.name, taskCount, ncrCount, rncrCount, total, htmlFilename: filename.replace('.csv', '.html') });
