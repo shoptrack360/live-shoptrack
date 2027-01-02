@@ -104,7 +104,7 @@ export default async function handler(req: Request, res: Response) {
 
     // ── KPIs ──────────────────────────────────────────────────────────────────
     const total    = rows.length;
-    const open     = rows.filter((r) => (r.ncrStatus ?? '').toUpperCase() !== 'CLOSED').length;
+    const open     = rows.filter((r) => (r.ncrStatus ?? '').toUpperCase().trim() !== 'CLOSED').length;
     const closed   = total - open;
     const critical = rows.filter((r) => r.severity === 'Critical').length;
 
@@ -165,7 +165,7 @@ export default async function handler(req: Request, res: Response) {
       dispositionNotes: r.dispositionNotes ?? null,
       ncDescription:    r.ncDescription ?? null,
       correctiveAction: r.correctiveAction ?? null,
-      stepStatus:       (r.ncrStatus ?? '').toUpperCase() === 'CLOSED'
+      stepStatus:       (r.ncrStatus ?? '').toUpperCase().trim() === 'CLOSED'
                           ? 'Closed'
                           : STEP_LABELS[r.currentStep ?? 1] ?? `Step ${r.currentStep}`,
       ncrStatus:        r.ncrStatus,
