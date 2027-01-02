@@ -4,7 +4,7 @@ import { ScrollRestoration } from "react-router";
 
 import HomepageSameAsJsonLd from "@/components/HomepageSameAsJsonLd";
 import Website from "@/layouts/Website";
-import { AiAssistantPanel } from "@/components/AiAssistantPanel";
+import AiAssistantPanel from "@/components/AiAssistantPanel";
 import { Sparkles, X } from "lucide-react";
 
 interface RootLayoutProps {
@@ -70,7 +70,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
                   <X size={20} />
                 </button>
               </div>
-              <AiAssistantPanel />
+              <AiAssistantPanel open={isAiOpen} onClose={toggleAi} />
             </div>
           )}
         </div>
