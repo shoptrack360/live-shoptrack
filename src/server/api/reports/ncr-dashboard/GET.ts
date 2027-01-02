@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { ncrWorkflow, aircraft } from '../../../db/schema.js';
-import { desc, and, eq, ne, sql, SQL } from 'drizzle-orm';
+import { desc, and, eq, ne, notLike, sql, SQL } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 
@@ -28,6 +28,7 @@ export default async function handler(req: Request, res: Response) {
       eq(ncrWorkflow.tenantId, tenant.id) as SQL,
       eq(ncrWorkflow.source, 'shop') as SQL,
       ne(ncrWorkflow.ncrStatus, 'SUPERSEDED') as SQL,
+      notLike(ncrWorkflow.ncrNumber, 'RNCR-%') as SQL,
     ];
 
     // ── Filtered conditions (includes S/N + date) — used for data rows ────────
